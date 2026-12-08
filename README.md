@@ -1,0 +1,92 @@
+# BAÜN Oyun Geliştirme Kampı ve Game Jam Yönetim Platformu
+
+Balıkesir Üniversitesi bünyesinde düzenlenen oyun geliştirme kampı ve Game Jam etkinliklerini **başvurudan arşive** kadar yöneten, yıllar boyunca yeniden kullanılabilir, yapılandırılabilir web uygulaması.
+*İleri İnternet Programlama — Dönem Projesi*
+
+## Özellikler (modüller)
+
+| # | Modül | Öne çıkanlar |
+|---|---|---|
+| 01 | Kullanıcı ve yetki | 8 rol, etkinlik bazlı çoklu rol, çoklu organizatör, hesap etkinleştir/pasifleştir, şifre değiştir/sıfırla, oturum iptali |
+| 02 | Etkinlik ve tema | Taslak/yayın/arşiv, aynı yılda çoklu etkinlik, önceki etkinlikten kopyalama, **versiyonlu tema** (logo, kapak, renk, font, düzen), SSS, sponsor, geri sayım, yayın önizlemesi |
+| 03 | Başvuru | Yalnızca doğrulanmış BAÜN e-postası, transkript (PDF ≤10 MB, içerik kontrolü), dinamik alanlar/zorunluluklar, mükerrer engeli, süre içinde güncelleme, e-posta |
+| 04 | Değerlendirme ve seçim | Filtreleme, transkript inceleme, GitHub API özeti, bağımsız organizatör puanları + özel notlar, dinamik ağırlıklı kriterler, 2./3. sınıf ve önceki ret önceliği, asil/yedek, gerekçeli manuel seçim, CSV |
+| 05 | Kabul ve onay | Kontenjan korumalı transaction, onay son tarihi, süresi dolan davetler, yedekten davet, e-posta outbox + yeniden deneme |
+| 06 | Eğitim kampı | Takvim, çoklu eğitmen, değişiklik bildirimi, materyal (not/sunum/PDF/kod/video/bağlantı), soru-cevap, değerlendirme |
+| 07 | Ücret / hakediş | Kişi ve oturum bazlı tarifeler, gerçekleşen süre onayı, otomatik hesap, snapshot ile korunan onaylı hakediş, düzeltme denetimi, rapor |
+| 08 | Yoklama | Süreli QR + manuel, mükerrer engeli, geç/mazeretli, yapılandırılabilir eşik, uyarılar, değişiklik geçmişi |
+| 09 | Yaratıcı girdiler | 2 kavram, 2 renk, 1 cümle (yapılandırılabilir), takım kurulana kadar gizli |
+| 10 | Takım oluşturma | Kural tabanlı dengeli rastgele atama, ön izleme, yeniden oluşturma, gerekçeli değişiklik, geçmiş |
+| 11 | Game Jam | Zamanında otomatik tema açıklama (erken erişim yok), geri sayım, süre uzatma, görevler, devlog, destek talepleri, izleme |
+| 12 | Oyun teslimi | Sürümlü teslim, son tarih kontrolü, kesin sürüm, organizatör onayıyla yayın, **izole HTML5 oynatma** |
+| 13 | Jüri | Dinamik kriterler/ağırlıklar, taslak/gönderim, korunan değerlendirmeler, eşitlik kuralları, ödüller, planlı sonuç açıklama, halkın favorisi |
+| 14 | Duyuru ve bildirim | Rol bazlı, planlı yayın, uygulama içi + e-posta, okunma durumu, şablonlar, hatırlatmalar |
+| 15 | Medya | Fotoğraf/video, beğeni, yorum, etiket, bildir/moderasyon, albüm, canlı duvar |
+| 16 | Sertifika | Koşula bağlı otomatik tanımlama, PDF (Türkçe font), QR doğrulama, iptal |
+| 17 | Sponsor ve bütçe | Nakdi/ayni destek, gelir/gider, otomatik eğitmen maliyeti, envanter, ikram, görev dağılımı |
+| 18 | Arşiv | Kendi temasını koruyan kalıcı sayfalar, kişisel veri içermez, yıla göre arama |
+| 19 | Raporlar | Grafikler, filtreler, yıllar arası karşılaştırma, CSV ve PDF |
+
+## Hızlı başlangıç
+
+Gereksinim: Node.js 20+.
+
+```powershell
+npm install
+copy .env.example .env      # SESSION_SECRET'ı uzun rastgele bir değerle değiştirin
+npx prisma migrate deploy
+npm run db:seed
+npm run dev
+```
+
+Uygulama: http://localhost:3000 — HTML5 oyunlar izolasyon için `GAME_ORIGIN` (varsayılan http://127.0.0.1:3000) üzerinden yüklenir.
+
+### Demo hesaplar (sentetik veri, şifre: `Demo12345!`)
+
+| Rol | E-posta |
+|---|---|
+| Sistem yöneticisi | admin@balikesir.edu.tr |
+| Organizatör | organizator@balikesir.edu.tr |
+| Eğitmen | egitmen@balikesir.edu.tr |
+| Yardımcı eğitmen | yardimci@balikesir.edu.tr |
+| Jüri | juri@example.com |
+| Katılımcı (Jam aşamasındaki etkinlik) | katilimci@ogr.balikesir.edu.tr |
+| Başvuru sahibi | ogrenci@ogr.balikesir.edu.tr |
+
+### Örnek etkinlikler
+1. **Bahar Game Jam 2027** — başvurular açık
+2. **Kış Kampı & Game Jam 2026** — Game Jam aşamasında (eğitimler, yoklama, takımlar, teslimler)
+3. **BAÜN Game Jam 2025** — tamamlanmış (sonuçlar, ödüller, sertifikalar)
+4. **BAÜN Game Jam 2024** — arşivlenmiş
+5. **Yaz Oyun Okulu 2027** — taslak (yayın önizlemesi)
+
+## Komutlar
+
+| Komut | Açıklama |
+|---|---|
+| `npm run dev` | Geliştirme sunucusu |
+| `npm run build && npm start` | Üretim derlemesi |
+| `npm test` | Birim + entegrasyon testleri (ayrı `test.db`, JSON rapor: `tests/report.json`) |
+| `npm run typecheck` | TypeScript kontrolü |
+| `npm run db:seed` | Sentetik demo verisi |
+| `npm run backup` / `npm run backup -- --restore backups/<klasör>` | Yedekleme / geri yükleme |
+
+## Canlıya alma (üretim)
+
+1. `prisma/schema.prisma` içinde `provider = "postgresql"` yapın, `DATABASE_URL`'i PostgreSQL'e yönlendirin, `npx prisma migrate dev --name init-pg` ile PostgreSQL migrasyonu üretin.
+2. Ortam değişkenleri: `DATABASE_URL`, `APP_URL` (https), `GAME_ORIGIN` (**ana alan adından farklı** bir alt alan adı, ör. `https://play.example.com`), `SESSION_SECRET`, `SMTP_*`, `MAIL_FROM`, `GITHUB_TOKEN` (isteğe bağlı).
+3. `npm run build` → `npx prisma migrate deploy` → `npm run db:seed` (demo) → `npm start`.
+4. HTTPS reverse proxy (Caddy/Nginx) ya da Railway/Render/Fly.io; `storage/` kalıcı diske bağlanmalı.
+5. E-posta kuyruğu: istekler sırasında otomatik tetiklenir; ayrıca yönetim panelindeki "Kuyruğu işle" veya bir cron ile `processOutbox` çağrılabilir.
+
+## Belgeler
+- [Mimari, veri modeli, ER diyagramı, yetki matrisi](docs/ARCHITECTURE.md)
+- [Güvenlik ve tehdit analizi](docs/SECURITY.md)
+- [Test raporu](docs/TEST_REPORT.md)
+- [Kod kuralları](docs/CONVENTIONS.md)
+
+## Bilinen sınırlılıklar
+- OBS entegrasyonu yoktur (şartname gereği varsayılmaz): öğrencilik durumu üniversite e-postası doğrulaması + organizatörün transkript incelemesiyle ("öğrenci durumu doğrulandı") teyit edilir.
+- Başvuru için önce hesap gerekir; kabul edilen başvuru sahibinin mevcut hesabı katılım onayıyla **katılımcı** rolüne yükseltilir. Harici personel (eğitmen/jüri) hesapları süreli aktivasyon bağlantısıyla açılır.
+- Zararlı dosya kontrolü imza/sezgisel düzeydedir; üretimde ClamAV gibi bir tarayıcı eklenmesi önerilir.
+- Geliştirmede SMTP yoksa e-postalar gönderilmiş sayılır (JSON transport) ve içerikleri yönetim panelindeki e-posta kuyruğundan görülebilir.

@@ -8,8 +8,12 @@ const securityHeaders = [
 ];
 export default {
   poweredByHeader: false,
-  experimental: { serverActions: { bodySizeLimit: "12mb" } },
+  experimental: { serverActions: { bodySizeLimit: "105mb" } },
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    // /play/* (izole HTML5 oyunlar) farklı origin'den iframe'lenir: X-Frame-Options yerine kendi CSP'sini kullanır
+    return [
+      { source: "/((?!play/).*)", headers: securityHeaders },
+      { source: "/play/:path*", headers: securityHeaders.filter((h) => h.key !== "X-Frame-Options") },
+    ];
   },
 };

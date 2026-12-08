@@ -11,3 +11,5 @@ prisma/*.db-journal
 backups
 coverage
 *.log
+tests/report.json
+storage/games
