@@ -3,7 +3,7 @@ import { AlertTriangle, Megaphone, Inbox, UserCheck, Users, Gamepad2, CheckCircl
 import { db } from "@/lib/db";
 import { eventPage } from "@/lib/event-context";
 import { EVENT_SECTIONS } from "@/lib/nav";
-import { fmtDateTime, fmtMoney } from "@/lib/format";
+import { fmtDate, fmtDateTime, fmtMoney } from "@/lib/format";
 import { eventPhase, PHASE_LABEL } from "@/lib/settings";
 import { Card, CardBody, CardHeader, EmptyState, PageHeader, Stat } from "@/components/ui";
 import { Countdown } from "@/components/ui/client";
@@ -12,6 +12,7 @@ import { nextMilestone } from "@/components/events/data";
 import { Icon } from "@/components/layout/Icon";
 import { attendanceStats, getAttendanceConfig } from "@/server/attendance";
 import { creativeFieldsOf } from "@/server/teams";
+import { eligibleGames } from "@/server/results";
 
 export default async function EventOverview({ params, searchParams }: { params: Promise<{ eventId: string }>; searchParams: Promise<{ yetkisiz?: string }> }) {
   const [{ eventId }, sp] = await Promise.all([params, searchParams]);
@@ -55,6 +56,16 @@ export default async function EventOverview({ params, searchParams }: { params: 
     const total = payouts.reduce((n, x) => n + x.amount, 0);
     const waiting = payouts.filter((x) => x.status !== "PAID").reduce((n, x) => n + x.amount, 0);
     return { sessions, upcoming, openQ, total, waiting, tickets };
+  })() : null;
+  const jury = !org && ctx.roles.includes("JURY") ? await (async () => {
+    const [{ items }, reviews] = await Promise.all([
+      eligibleGames(eventId),
+      db.juryReview.findMany({ where: { juryId: ctx.user.id, game: { eventId } }, select: { gameId: true, status: true } }),
+    ]);
+    const st = new Map(reviews.map((r) => [r.gameId, r.status]));
+    const done = items.filter((i) => st.get(i.game.id) === "SUBMITTED").length;
+    const drafts = items.filter((i) => st.get(i.game.id) === "DRAFT").length;
+    return { total: items.length, done, drafts, waiting: items.length - done - drafts };
   })() : null;
   const pending = org ? await Promise.all([
     db.application.count({ where: { eventId, status: "SUBMITTED" } }),
@@ -110,6 +121,20 @@ export default async function EventOverview({ params, searchParams }: { params: 
             <MyTile href={`/panel/e/${eventId}/yaratici`} icon="Palette" label="Yaratıcı girdiler"
               value={`${Math.min(mine.inputs, mine.inputTotal)} / ${mine.inputTotal}`} note={mine.inputs >= mine.inputTotal ? "Tüm girdiler tamam" : "Eksik girdi var"}
               tone={mine.inputs >= mine.inputTotal ? "success" : "warning"} progress={mine.inputTotal ? (Math.min(mine.inputs, mine.inputTotal) / mine.inputTotal) * 100 : undefined} />
+          </div>
+        </section>
+      )}
+
+      {jury && (
+        <section aria-label="Benim durumum" className="mb-8">
+          <h2 className="eyebrow mb-3">Benim durumum</h2>
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            <MyTile href={`/panel/e/${eventId}/juri`} icon="Gavel" label="Değerlendirme"
+              value={`${jury.done} / ${jury.total}`} note={jury.total === 0 ? "Henüz jüriye sunulan oyun yok" : jury.done === jury.total ? "Tüm değerlendirmeler gönderildi" : "Gönderilen değerlendirme"}
+              tone={jury.total === 0 ? "muted" : jury.done === jury.total ? "success" : "brand"} progress={jury.total ? (jury.done / jury.total) * 100 : undefined} />
+            <MyTile href={`/panel/e/${eventId}/juri`} icon="FileText" label="Taslak" value={String(jury.drafts)} note={jury.drafts ? "Gönderilmeyi bekliyor" : "Taslak yok"} tone={jury.drafts ? "warning" : "muted"} />
+            <MyTile href={`/panel/e/${eventId}/juri`} icon="Gamepad2" label="Başlanmamış" value={String(jury.waiting)} note={jury.waiting ? "Henüz puanlanmadı" : "Hepsine başlandı"} tone={jury.waiting ? "warning" : "success"} />
+            <MyTile href={`/etkinlik/${event.slug}/sonuclar`} icon="Trophy" label="Sonuç ilanı" value={fmtDate(event.resultsAt)} note={event.resultsAt > now ? "Planlanan açıklama zamanı" : "Sonuçlar açıklandı"} tone={event.resultsAt > now ? "brand" : "success"} />
           </div>
         </section>
       )}
