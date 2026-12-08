@@ -296,6 +296,7 @@ model Application {
   tools        String?
   motivation   String?
   extra        String   @default("{}")
+  transcriptData String? // Transkriptten ayrıştırılan veriler (JSON; TC kimlik no/doğum tarihi içermez)
 
   status              String    @default("SUBMITTED") // SUBMITTED | ACCEPTED | WAITLIST | REJECTED | WITHDRAWN
   studentVerified     Boolean   @default(false)
@@ -323,7 +324,8 @@ model Criterion {
   eventId  String
   event    Event  @relation(fields: [eventId], references: [id], onDelete: Cascade)
   scope    String // SELECTION | JURY
-  source   String @default("MANUAL") // MANUAL (organizatör puanlar) | GITHUB | GPA (otomatik hesaplanır)
+  source   String @default("MANUAL") // MANUAL (organizatör puanlar) | GITHUB | GPA | PROG (otomatik hesaplanır)
+  category String @default("ALL") // ALL | PROGRAMMER | DESIGNER — kriterin uygulandığı başvuru kategorisi
   name     String
   weight   Float  @default(1)
   minScore Int    @default(0)

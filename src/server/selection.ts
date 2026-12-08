@@ -20,7 +20,8 @@ const critSchema = z.object({
   weight: z.coerce.number({ invalid_type_error: "Ağırlık sayı olmalı." }).gt(0, "Ağırlık 0'dan büyük olmalı.").max(1000, "Ağırlık en fazla 1000."),
   minScore: z.coerce.number().int("Alt sınır tam sayı olmalı.").min(0).max(1000),
   maxScore: z.coerce.number().int("Üst sınır tam sayı olmalı.").min(1).max(1000),
-  source: z.enum(["MANUAL", "GITHUB", "GPA"]).default("MANUAL"),
+  source: z.enum(["MANUAL", "GITHUB", "GPA", "PROG"]).default("MANUAL"),
+  category: z.enum(["ALL", "PROGRAMMER", "DESIGNER"]).default("ALL"),
 }).refine((c) => c.minScore < c.maxScore, { message: "Alt sınır, üst sınırdan küçük olmalı.", path: ["maxScore"] });
 
 export async function createCriterion(_: Prev, fd: FormData): R {
@@ -29,7 +30,7 @@ export async function createCriterion(_: Prev, fd: FormData): R {
     const ctx = await eventAction(d.eventId, ["ORGANIZER"]);
     assertNotArchived(ctx.event);
     const last = await db.criterion.findFirst({ where: { eventId: d.eventId, scope: "SELECTION" }, orderBy: { order: "desc" }, select: { order: true } });
-    const c = await db.criterion.create({ data: { eventId: d.eventId, scope: "SELECTION", source: d.source, name: d.name, weight: d.weight, minScore: d.minScore, maxScore: d.maxScore, order: (last?.order ?? 0) + 1 } });
+    const c = await db.criterion.create({ data: { eventId: d.eventId, scope: "SELECTION", source: d.source, category: d.category, name: d.name, weight: d.weight, minScore: d.minScore, maxScore: d.maxScore, order: (last?.order ?? 0) + 1 } });
     await audit({ actorId: ctx.user.id, eventId: d.eventId, action: "CRITERION_CREATED", entity: "Criterion", entityId: c.id });
     reval(d.eventId);
     return { ok: true, message: "Kriter eklendi. Puanları yeniden hesaplamayı unutmayın." };
@@ -48,7 +49,7 @@ export async function updateCriterion(_: Prev, fd: FormData): R {
     // Verilmiş puanlar yeni aralığın dışında kalıyorsa reddet
     const out = await db.applicationScore.count({ where: { criterionId, OR: [{ score: { lt: d.minScore } }, { score: { gt: d.maxScore } }] } });
     if (out > 0) throw new AppError(`Mevcut ${out} puan yeni aralığın dışında kalıyor; önce aralığı genişletin.`);
-    await db.criterion.update({ where: { id: criterionId }, data: { name: d.name, source: d.source, weight: d.weight, minScore: d.minScore, maxScore: d.maxScore } });
+    await db.criterion.update({ where: { id: criterionId }, data: { name: d.name, source: d.source, category: d.category, weight: d.weight, minScore: d.minScore, maxScore: d.maxScore } });
     await audit({ actorId: ctx.user.id, eventId: d.eventId, action: "CRITERION_UPDATED", entity: "Criterion", entityId: criterionId });
     reval(d.eventId);
     return { ok: true, message: "Kriter güncellendi. Puanları yeniden hesaplayın." };

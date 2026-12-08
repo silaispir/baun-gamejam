@@ -1,8 +1,7 @@
 import { Info } from "lucide-react";
 import { Field } from "@/components/ui";
-import { FileInput } from "@/components/ui/client";
-import { FacultyDeptSelect } from "./FacultyDeptSelect";
-import { FIXED_OPTIONAL_FIELDS, FIXED_KEYS, parseOptions, parseExtra } from "./shared";
+import { TranscriptPicker } from "./TranscriptPicker";
+import { FIXED_OPTIONAL_FIELDS, FIXED_KEYS, parseOptions, parseExtra, type TranscriptPreview } from "./shared";
 import { fileUrl } from "@/lib/files";
 
 export type FormFieldRow = { key: string; label: string; type: string; options: string | null; required: boolean; enabled: boolean };
@@ -12,8 +11,8 @@ export type AppDefaults = {
 };
 
 /** Başvuru formu alanları (sunucu bileşeni). Yeni başvuru ve düzenleme için ortak. */
-export function ApplicationFields({ eventId, email, faculties, fields, defaults }: {
-  eventId: string; email: string; faculties: { id: string; name: string; departments: { id: string; name: string }[] }[]; fields: FormFieldRow[]; defaults?: AppDefaults;
+export function ApplicationFields({ eventId, email, fields, defaults, current }: {
+  eventId: string; email: string; fields: FormFieldRow[]; defaults?: AppDefaults; current?: TranscriptPreview | null;
 }) {
   const reqOf = (k: string) => !!fields.find((f) => f.key === k && f.enabled)?.required;
   const extra = parseExtra(defaults?.extra);
@@ -25,20 +24,23 @@ export function ApplicationFields({ eventId, email, faculties, fields, defaults 
       {d && <input type="hidden" name="appId" value={d.id} />}
 
       <section className="space-y-4">
-        <h2 className="text-base font-semibold">Kişisel ve akademik bilgiler</h2>
+        <div>
+          <h2 className="text-base font-semibold">Transkript</h2>
+          <p className="mt-1 text-sm text-muted">Ad soyad, öğrenci numarası, fakülte/bölüm, sınıf ve GNO ayrıca sorulmaz; yüklediğiniz e-Devlet not döküm belgesinden otomatik okunur. Programcı adayları transkriptteki programlama dersleri notlarıyla da değerlendirilir.</p>
+        </div>
+        <TranscriptPicker required={!d} current={current} />
+        {d && <p className="text-xs text-muted">Mevcut transkript: <a href={fileUrl(d.transcriptId)} target="_blank" rel="noopener noreferrer" className="link">görüntüle</a>. Yeni dosya seçerseniz bilgileriniz yeniden okunur (öğrenci doğrulaması yeniden yapılır).</p>}
+        <div className="flex gap-2 rounded-xl border border-brand/20 bg-brand/5 p-3 text-xs text-muted">
+          <Info className="mt-0.5 h-4 w-4 shrink-0 text-brand" aria-hidden />
+          <p>Yalnızca Balıkesir Üniversitesi&apos;nin aktif öğrencileri başvurabilir. T.C. kimlik numaranız ve doğum tarihiniz okunmaz, saklanmaz. Belgenin doğruluğu organizatörlerce barkod numarasıyla e-Devlet üzerinden kontrol edilir.</p>
+        </div>
+      </section>
+
+      <section className="space-y-4">
+        <h2 className="text-base font-semibold">İletişim ve kategori</h2>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Ad soyad" htmlFor="fullName" required><input id="fullName" name="fullName" className="input" required minLength={3} maxLength={80} autoComplete="name" defaultValue={d?.fullName} /></Field>
-          <Field label="Öğrenci numarası" htmlFor="studentNo" required hint="9-12 haneli, yalnızca rakam."><input id="studentNo" name="studentNo" className="input" required inputMode="numeric" pattern="\d{9,12}" defaultValue={d?.studentNo} /></Field>
           <Field label="Telefon" htmlFor="phone" required hint="5xx xxx xx xx"><input id="phone" name="phone" type="tel" className="input" required autoComplete="tel" defaultValue={d?.phone} placeholder="5xx xxx xx xx" /></Field>
           <Field label="E-posta" htmlFor="email" hint="Doğrulanmış üniversite e-postanız kullanılır; değiştirilemez."><input id="email" className="input" value={email} disabled readOnly /></Field>
-          <FacultyDeptSelect faculties={faculties} defaultFacultyId={d?.facultyId} defaultDepartmentId={d?.departmentId} />
-          <Field label="Sınıf" htmlFor="classYear" required hint="Hazırlık sınıfı öğrencileri başvuramaz.">
-            <select id="classYear" name="classYear" className="input" required defaultValue={d?.classYear ?? ""}>
-              <option value="">Seçiniz…</option>
-              {[1, 2, 3, 4, 5, 6].map((n) => <option key={n} value={n}>{n}. sınıf</option>)}
-            </select>
-          </Field>
-          <Field label="GNO" htmlFor="gpa" required hint="0 - 4 arası, ondalık (örn. 3,25)."><input id="gpa" name="gpa" className="input" required inputMode="decimal" pattern="[0-4]([.,][0-9]{1,2})?" defaultValue={d ? String(d.gpa) : undefined} /></Field>
           <Field label="Başvuru kategorisi" htmlFor="category" required>
             <select id="category" name="category" className="input" required defaultValue={d?.category ?? ""}>
               <option value="">Seçiniz…</option>
@@ -46,14 +48,6 @@ export function ApplicationFields({ eventId, email, faculties, fields, defaults 
               <option value="DESIGNER">Tasarımcı</option>
             </select>
           </Field>
-        </div>
-        <Field label="Transkript (PDF)" htmlFor="transcript" required={!d} hint="En fazla 10 MB, yalnızca PDF. Yalnızca organizatörler görebilir.">
-          <FileInput id="transcript" name="transcript" accept="application/pdf,.pdf" maxMb={10} required={!d} />
-          {d && <p className="mt-1 text-xs text-muted">Mevcut transkript: <a href={fileUrl(d.transcriptId)} target="_blank" rel="noopener noreferrer" className="link">görüntüle</a>. Yeni dosya seçerseniz değiştirilir (öğrenci doğrulaması yeniden yapılır).</p>}
-        </Field>
-        <div className="flex gap-2 rounded-xl border border-brand/20 bg-brand/5 p-3 text-xs text-muted">
-          <Info className="mt-0.5 h-4 w-4 shrink-0 text-brand" aria-hidden />
-          <p>Öğrenci Bilgi Sistemi (OBS) ile entegrasyon yoktur. Öğrencilik durumunuz, yüklediğiniz transkript organizatörler tarafından incelenerek “öğrenci doğrulandı” olarak işaretlenir. Okunaklı ve güncel bir transkript yükleyin.</p>
         </div>
       </section>
 

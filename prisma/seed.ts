@@ -8,24 +8,11 @@ import bcrypt from "bcryptjs";
 import { randomBytes, createHash } from "node:crypto";
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { synthTranscriptPdf, synthTranscriptLines, type SynthTranscript, type SynthCourse } from "../src/server/transcript-synth";
+import { parseBaunTranscript } from "../src/server/transcript";
 
 const PRIVATE_DIR = path.join(process.cwd(), "storage", "private");
 mkdirSync(PRIVATE_DIR, { recursive: true });
-/** Sentetik, tek sayfalık geçerli PDF (gerçek transkript değildir). */
-function fakePdf(name: string) {
-  const body = `BT /F1 18 Tf 72 720 Td (SENTETIK TRANSKRIPT - ${name.replace(/[^A-Za-z0-9 ]/g, "")}) Tj ET`;
-  return `%PDF-1.4
-1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj
-2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj
-3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 612 792]/Contents 4 0 R/Resources<</Font<</F1 5 0 R>>>>>>endobj
-4 0 obj<</Length ${body.length}>>stream
-${body}
-endstream endobj
-5 0 obj<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>endobj
-trailer<</Root 1 0 R>>
-%%EOF`;
-}
-
 const db = new PrismaClient();
 const DAY = 864e5;
 const now = Date.now();
@@ -46,6 +33,55 @@ const FACULTIES: Record<string, string[]> = {
   "Balıkesir Meslek Yüksekokulu": ["Bilgisayar Programcılığı", "Grafik Tasarımı"],
 };
 
+
+// ── Sentetik transkript üretimi (BAÜN e-Devlet not döküm belgesi formatında; gerçek veri yok) ──
+const GRADES = ["AA", "BA", "BB", "CB", "CC", "DC", "DD", "FF"];
+const GP: Record<string, number> = { AA: 4, BA: 3.5, BB: 3, CB: 2.5, CC: 2, DC: 1.5, DD: 1, FF: 0 };
+const gradeFor = (level: number) => GRADES[Math.max(0, Math.min(7, Math.round((1 - level) * 5 + (rnd() - 0.5) * 3)))]!;
+const CS_TERMS: [string, string, boolean?][][] = [
+  [["BIL1103", "Programlama I", true], ["BIL1105", "Lineer Cebir"], ["MAT1101", "Matematik I"], ["FIZ1101", "Fizik I"], ["TDI1101", "Türk Dili I"]],
+  [["BIL1208", "Programlama II", true], ["BIL1206", "Ayrık Matematik"], ["MAT1202", "Matematik II"], ["IST1202", "İstatistik"]],
+  [["BIL2107", "Veri Yapıları ve Algoritmalar", true], ["BIL2109", "Nesneye Yönelik Programlama", true], ["BIL2103", "Elektronik Devreler"], ["BIL2101", "Diferansiyel Denklemler"]],
+  [["BIL2206", "Görsel Programlama", true], ["BIL2210", "İnternet Programlama", true], ["BIL2208", "Nümerik Analiz"], ["BIL2202", "Sayısal Tasarım"]],
+  [["BIL3109", "Veritabanı Yönetim Sistemleri", true], ["BMM3105", "Python Programlama", true], ["BIL3103", "Bilgisayar Ağları"], ["BIL3101", "Bilgisayar Organizasyonu"]],
+  [["BIL3208", "İşletim Sistemleri", true], ["BIL3210", "Algoritma Analizi", true], ["BIL3202", "Mikroişlemciler ve Denetleyiciler"]],
+  [["BIL4101", "Oyun Programlama", true], ["BIL4103", "Yapay Zeka", true], ["BIL4105", "Yazılım Mühendisliği", true]],
+];
+const OTHER_TERMS: [string, string, boolean?][][] = [
+  [["MAT1101", "Matematik I"], ["BIL1001", "Temel Bilgi Teknolojileri"], ["TDI1101", "Türk Dili I"], ["YDI1101", "Yabancı Dil I"]],
+  [["MAT1202", "Matematik II"], ["PRG1202", "Algoritma ve Programlamaya Giriş", true], ["TDI1201", "Türk Dili II"]],
+  [["GRT2101", "Temel Tasarım"], ["GRT2103", "Tipografi"], ["GRT2105", "Desen"]],
+  [["GRT2202", "Dijital Görüntü İşleme"], ["WEB2204", "Web Tasarımı", true], ["GRT2206", "İllüstrasyon"]],
+  [["GRT3101", "Hareketli Grafik"], ["GRT3103", "3B Modelleme"], ["MOB3105", "Mobil Uygulama Geliştirme", true]],
+  [["GRT3202", "Kullanıcı Arayüzü Tasarımı"], ["GRT3204", "Animasyon"]],
+  [["GRT4101", "Oyun Sanatı ve Karakter Tasarımı"], ["GRT4103", "Portfolyo"]],
+];
+function makeTranscript(st: { studentNo: string; name: string; year: number; dep: string; cat: string }, faculty: string, skill: number, gpaHint?: number): SynthTranscript {
+  const cs = /Bilgisayar|Programcılığı/.test(st.dep);
+  const pool = cs ? CS_TERMS : OTHER_TERMS;
+  const nTerms = Math.min(pool.length, Math.max(1, st.year * 2 - 1));
+  const terms: SynthTranscript["terms"] = [];
+  const all: SynthCourse[] = [];
+  for (let i = 0; i < nTerms; i++) {
+    const y = 2026 - st.year + Math.floor(i / 2);
+    const courses: SynthCourse[] = pool[i]!.map(([code, name, prog]) => ({ code, name, grade: gradeFor(prog ? skill : (gpaHint ?? 3) / 4) }));
+    terms.push({ title: `${y}-${y + 1} ${i % 2 === 0 ? "Güz" : "Bahar"} Dönemi`, courses });
+    all.push(...courses);
+  }
+  // Kalınan dersler bir sonraki dönemde tekrar alınır
+  const failed = all.filter((c) => c.grade === "FF");
+  if (failed.length && terms.length > 1) terms[terms.length - 1]!.courses.push(...failed.map((c) => ({ ...c, grade: gradeFor(skill) === "FF" ? "DD" : gradeFor(skill) })));
+  const last = new Map<string, string>();
+  for (const t of terms) for (const c of t.courses) last.set(c.code, c.grade);
+  const gs = [...last.values()];
+  const gpa = Math.round((gs.reduce((a, g) => a + GP[g]!, 0) / gs.length) * 100) / 100;
+  const [firstName, ...rest] = st.name.split(" ");
+  return {
+    studentNo: st.studentNo, firstName: firstName!, lastName: rest.join(" ") || "Öğrenci", faculty, program: st.dep, classYear: st.year, semester: st.year * 2 - 1,
+    gpa, credits: gs.filter((g) => g !== "FF").length * 3, issued: new Date(now - 3 * DAY).toLocaleDateString("tr-TR", { day: "2-digit", month: "2-digit", year: "numeric" }), terms,
+  };
+}
+
 async function main() {
   console.log("Veritabanı temizleniyor…");
   // Bağımlılık sırasına göre temizlik (cascade çoğunu halleder)
@@ -62,6 +98,7 @@ async function main() {
     for (const name of ds) deps.push(await db.department.create({ data: { name, facultyId: fac.id } }));
   }
   const depBy = (name: string) => deps.find((x) => x.name === name)!;
+  const facName = new Map((await db.faculty.findMany()).map((f) => [f.id, f.name]));
 
   // Personel
   const mk = (email: string, name: string, extra: Record<string, unknown> = {}) =>
@@ -76,7 +113,7 @@ async function main() {
   const jury2 = await mk("juri2@example.com", "Seda Uçar (Jüri)");
 
   // Öğrenciler
-  const students: { id: string; name: string; email: string; studentNo: string; cat: string; year: number; gpa: number; dep: string }[] = [];
+  const students: { id: string; name: string; email: string; studentNo: string; cat: string; year: number; gpa: number; dep: string; skill: number }[] = [];
   for (let i = 0; i < 40; i++) {
     const name = `${FIRST[i % FIRST.length]} ${LAST[(i * 7) % LAST.length]}`;
     const studentNo = `2022${String(100000 + i * 37).slice(-5)}${i % 10}`.slice(0, 10);
@@ -84,7 +121,7 @@ async function main() {
     const cat = i % 3 === 2 ? "DESIGNER" : "PROGRAMMER";
     const dep = cat === "DESIGNER" ? pick(["Grafik Tasarımı", "Resim", "Bilgisayar ve Öğretim Teknolojileri Eğitimi"]) : pick(["Bilgisayar Mühendisliği", "Bilgisayar Mühendisliği", "Elektrik-Elektronik Mühendisliği", "Bilgisayar Programcılığı", "Matematik"]);
     const u = await mk(email, name, { studentNo, phone: `05${30 + (i % 9)}${String(1000000 + i * 7919).slice(-7)}` });
-    students.push({ id: u.id, name, email, studentNo, cat, year: 1 + (i % 4), gpa: Math.round((2 + rnd() * 2) * 100) / 100, dep });
+    students.push({ id: u.id, name, email, studentNo, cat, year: 1 + (i % 4), gpa: Math.round((2 + rnd() * 2) * 100) / 100, dep, skill: 0.25 + rnd() * 0.75 });
   }
   const demoStudent = await mk("ogrenci@ogr.balikesir.edu.tr", "Demo Öğrenci", { studentNo: "202299999" });
   const demoParticipant = students[0]!; // Jam etkinliğinde katılımcı
@@ -131,8 +168,8 @@ async function main() {
       { eventId: e.id, type: "EXPENSE", category: "Ödül", amount: 600000, description: "Ödül kartları" },
     ] });
     // Kriterler
-    for (const [i, [n, w, src]] of ([["Motivasyon", 2, "MANUAL"], ["Teknik yetkinlik / Portfolyo", 3, "MANUAL"], ["GitHub aktivitesi", 2, "GITHUB"], ["Akademik başarı (GNO)", 1, "GPA"]] as const).entries())
-      await db.criterion.create({ data: { eventId: e.id, scope: "SELECTION", source: src, name: n, weight: w, order: i } });
+    for (const [i, [n, w, src, cat]] of ([["Motivasyon", 2, "MANUAL", "ALL"], ["Teknik yetkinlik / Portfolyo", 3, "MANUAL", "ALL"], ["GitHub aktivitesi", 2, "GITHUB", "PROGRAMMER"], ["Programlama dersleri (transkript)", 2, "PROG", "PROGRAMMER"], ["Akademik başarı (GNO)", 1, "GPA", "ALL"]] as const).entries())
+      await db.criterion.create({ data: { eventId: e.id, scope: "SELECTION", source: src, category: cat, name: n, weight: w, order: i } });
     for (const [i, [n, w]] of ([["Temaya uygunluk", 2], ["Oynanış", 3], ["Görsel/işitsel", 2], ["Özgünlük", 2], ["Teknik", 1]] as const).entries())
       await db.criterion.create({ data: { eventId: e.id, scope: "JURY", name: n, weight: w, order: i } });
     // Tarifeler (kuruş/saat)
@@ -142,12 +179,16 @@ async function main() {
 
   async function addApplication(eventId: string, st: (typeof students)[number], status: string, extra: Record<string, unknown> = {}) {
     const dep = depBy(st.dep);
+    const synth = makeTranscript(st, facName.get(dep.facultyId)!, st.skill, st.gpa);
+    const tr = parseBaunTranscript(synthTranscriptLines(synth).join("\n"));
+    st.gpa = tr.gpa;
+    const pdf = await synthTranscriptPdf(synth);
     const storageKey = `seed-${randomBytes(8).toString("hex")}.pdf`;
-    writeFileSync(path.join(PRIVATE_DIR, storageKey), fakePdf(st.studentNo));
-    const f = await db.storedFile.create({ data: { ownerId: st.id, kind: "TRANSCRIPT", visibility: "PRIVATE", storageKey, originalName: "transkript.pdf", mime: "application/pdf", size: 120000, sha256: createHash("sha256").update(st.studentNo).digest("hex") } });
+    writeFileSync(path.join(PRIVATE_DIR, storageKey), pdf);
+    const f = await db.storedFile.create({ data: { ownerId: st.id, kind: "TRANSCRIPT", visibility: "PRIVATE", storageKey, originalName: "not-doküm-belgesi.pdf", mime: "application/pdf", size: pdf.length, sha256: createHash("sha256").update(pdf).digest("hex") } });
     return db.application.create({ data: {
-      eventId, userId: st.id, fullName: st.name, studentNo: st.studentNo, phone: "05300000000", email: st.email, facultyId: dep.facultyId, departmentId: dep.id,
-      classYear: st.year, gpa: st.gpa, category: st.cat, transcriptId: f.id, github: st.cat === "PROGRAMMER" ? "https://github.com/octocat" : null,
+      eventId, userId: st.id, fullName: tr.fullName, studentNo: st.studentNo, phone: "05300000000", email: st.email, facultyId: dep.facultyId, departmentId: dep.id,
+      classYear: tr.classYear, gpa: tr.gpa, transcriptData: JSON.stringify({ ...tr, parsedAt: new Date().toISOString() }), category: st.cat, transcriptId: f.id, github: st.cat === "PROGRAMMER" ? "https://github.com/octocat" : null,
       portfolio: st.cat === "DESIGNER" ? "https://www.behance.net/" : null, experience: pick(["Unity ile küçük bir platform oyunu yaptım.", "Daha önce oyun geliştirmedim ama Python biliyorum.", "Godot ile 2 jam'e katıldım.", "Illustrator ve Aseprite ile piksel sanat çalışıyorum."]),
       tools: st.cat === "PROGRAMMER" ? "C#, Unity, Git" : "Figma, Aseprite, Blender", motivation: "Takım halinde gerçek bir oyun üretme deneyimi kazanmak istiyorum.",
       status, studentVerified: status !== "SUBMITTED", ...extra,
@@ -171,7 +212,12 @@ async function main() {
   for (const st of students.slice(30, 36)) await addApplication(ev4.id, st, "ACCEPTED");
 
   // Demo öğrencinin 2025'te reddedilmiş başvurusu → 2027 başvurusunda "önceki ret" önceliği alır
-  await addApplication(ev3.id, { id: demoStudent.id, name: demoStudent.name, email: demoStudent.email, studentNo: "202299999", cat: "PROGRAMMER", year: 2, gpa: 2.9, dep: "Bilgisayar Mühendisliği" }, "REJECTED");
+  await addApplication(ev3.id, { id: demoStudent.id, name: demoStudent.name, email: demoStudent.email, studentNo: "202299999", cat: "PROGRAMMER", year: 2, gpa: 2.9, dep: "Bilgisayar Mühendisliği", skill: 0.6 }, "REJECTED");
+
+  // Demo öğrencinin başvuru formunda yükleyebileceği SENTETİK transkript (bir yıl sonrası: 3. sınıf)
+  const demoPdf = await synthTranscriptPdf(makeTranscript({ studentNo: "202299999", name: "Demo Öğrenci", year: 3, dep: "Bilgisayar Mühendisliği", cat: "PROGRAMMER" }, "Mühendislik Fakültesi", 0.85, 3.2));
+  mkdirSync(path.join(process.cwd(), "public", "demo"), { recursive: true });
+  writeFileSync(path.join(process.cwd(), "public", "demo", "sentetik-transkript-demo-ogrenci.pdf"), demoPdf);
 
   // Başvurusu açık etkinlik: 24 başvuru (bazıları önceki ret), iki organizatörün bağımsız puanları, önbellekli GitHub özetleri
   const ev1Manual = await db.criterion.findMany({ where: { eventId: ev1.id, scope: "SELECTION", source: "MANUAL" } });

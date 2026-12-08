@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { CalendarClock, MailWarning, Lock, CheckCircle2 } from "lucide-react";
+import { CalendarClock, MailWarning, CheckCircle2 } from "lucide-react";
 import { db } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { isUniversityEmail, allowedEmailDomains } from "@/lib/validators";
@@ -10,6 +10,7 @@ import { Card, CardBody, CardHeader, StatusBadge } from "@/components/ui";
 import { ActionForm, SubmitButton } from "@/components/ui/client";
 import { ApplicationFields } from "@/components/applications/ApplicationFields";
 import { submitApplication, updateApplication } from "@/server/applications";
+import { parseStoredTranscript, transcriptPreview } from "@/server/transcript";
 
 export const metadata = { title: "Başvuru" };
 export const dynamic = "force-dynamic";
@@ -65,7 +66,7 @@ export default async function ApplyPage({ params }: { params: Promise<{ slug: st
         <CardHeader title="Başvurunuz" description={open ? "Değerlendirme başladığı için başvurunuz artık düzenlenemez." : "Başvuru süresi sona erdi; başvurunuz salt okunurdur."} action={<StatusBadge status={existing.status} labels={APP_STATUS_LABEL} />} />
         <CardBody>
           <dl className="grid gap-4 text-sm sm:grid-cols-2">
-            {[["Ad soyad", existing.fullName], ["Kategori", CATEGORY_LABEL[existing.category]], ["Fakülte", existing.faculty.name], ["Bölüm", existing.department.name], ["Sınıf", `${existing.classYear}. sınıf`], ["Başvuru tarihi", fmtDateTime(existing.createdAt)]].map(([k, v]) => (
+            {[["Ad soyad", existing.fullName], ["Kategori", CATEGORY_LABEL[existing.category]], ["Fakülte", existing.faculty.name], ["Bölüm", existing.department.name], ["Sınıf", `${existing.classYear}. sınıf`], ["GNO", existing.gpa.toFixed(2)], ["Başvuru tarihi", fmtDateTime(existing.createdAt)]].map(([k, v]) => (
               <div key={k}><dt className="text-xs text-muted">{k}</dt><dd className="font-medium">{v}</dd></div>
             ))}
           </dl>
@@ -82,13 +83,9 @@ export default async function ApplyPage({ params }: { params: Promise<{ slug: st
     </Notice>);
   }
 
-  const [faculties, fields] = await Promise.all([
-    db.faculty.findMany({ orderBy: { name: "asc" }, include: { departments: { orderBy: { name: "asc" }, select: { id: true, name: true } } } }),
-    db.formField.findMany({ where: { eventId: event.id, enabled: true }, orderBy: { order: "asc" } }),
-  ]);
-  if (faculties.length === 0) {
-    return wrap(<Notice icon={<Lock className="h-6 w-6" />} title="Form henüz hazır değil">Fakülte/bölüm listesi tanımlanmamış. Lütfen daha sonra tekrar deneyin veya organizatörlerle iletişime geçin ({event.contact}).</Notice>);
-  }
+  const fields = await db.formField.findMany({ where: { eventId: event.id, enabled: true }, orderBy: { order: "asc" } });
+  const stored = parseStoredTranscript(existing?.transcriptData);
+  const current = stored ? transcriptPreview(stored) : null;
 
   return wrap(
     <Card>
@@ -98,8 +95,13 @@ export default async function ApplyPage({ params }: { params: Promise<{ slug: st
             <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" /> Başvurunuz alındı. {fmtDateTime(event.applicationEnd)} tarihine kadar aşağıdaki bilgileri güncelleyebilirsiniz.
           </p>
         )}
+        {process.env.DEMO_MODE === "1" && (
+          <p className="mb-6 rounded-xl border border-warning/30 bg-warning/10 px-3 py-2 text-xs text-warning">
+            Demo modu: Demo öğrenci hesabı (öğrenci no 202299999) için <a href="/demo/sentetik-transkript-demo-ogrenci.pdf" download className="font-semibold underline">sentetik transkript PDF&apos;ini indirip</a> aşağıya yükleyebilirsiniz. Gerçek öğrenci verisi değildir.
+          </p>
+        )}
         <ActionForm action={existing ? updateApplication : submitApplication}>
-          <ApplicationFields eventId={event.id} email={user.email} faculties={faculties} fields={fields} defaults={existing ?? undefined} />
+          <ApplicationFields eventId={event.id} email={user.email} fields={fields} defaults={existing ?? undefined} current={current} />
           <div className="mt-8 flex flex-wrap items-center gap-3 border-t border-border pt-6">
             <SubmitButton className="btn-primary" pendingText="Gönderiliyor…">{existing ? "Başvuruyu güncelle" : "Başvuruyu gönder"}</SubmitButton>
             <p className="text-xs text-muted">Gönderdiğiniz bilgiler yalnızca etkinlik organizatörleri tarafından değerlendirme amacıyla kullanılır.</p>

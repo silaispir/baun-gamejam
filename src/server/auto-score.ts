@@ -1,14 +1,19 @@
 /**
  * Otomatik seçim kriterleri — organizatör puanlamaz, sistem hesaplar (0-100).
  *  GITHUB: GitHub API özetinden (herkese açık depo, son aktivite, dil çeşitliliği, takipçi)
- *  GPA:    genel not ortalaması (4'lük sistem)
+ *  GPA:    genel not ortalaması (4'lük sistem; transkriptten okunur)
+ *  PROG:   transkriptteki programlama derslerinin AKTS ağırlıklı not ortalaması (son denemeler)
  * Saf fonksiyonlar: test edilebilir, kriter ağırlığı ile ağırlıklı ortalamaya girer.
  */
 import type { GithubSummary } from "./github";
+import { parseStoredTranscript, programmingSummary } from "./transcript";
 
-export const CRITERION_SOURCES = ["MANUAL", "GITHUB", "GPA"] as const;
+export const CRITERION_SOURCES = ["MANUAL", "GITHUB", "GPA", "PROG"] as const;
 export type CriterionSource = (typeof CRITERION_SOURCES)[number];
-export const SOURCE_LABEL: Record<string, string> = { MANUAL: "Organizatör puanı", GITHUB: "GitHub (otomatik)", GPA: "GNO (otomatik)" };
+export const SOURCE_LABEL: Record<string, string> = { MANUAL: "Organizatör puanı", GITHUB: "GitHub (otomatik)", GPA: "GNO (transkript, otomatik)", PROG: "Programlama dersleri (transkript, otomatik)" };
+export const CRITERION_CATEGORIES = ["ALL", "PROGRAMMER", "DESIGNER"] as const;
+export const CRITERION_CATEGORY_LABEL: Record<string, string> = { ALL: "Tüm adaylar", PROGRAMMER: "Yalnızca programcılar", DESIGNER: "Yalnızca tasarımcılar" };
+export const appliesTo = (c: { category: string }, cat: string) => c.category === "ALL" || c.category === cat;
 
 export type GithubBreakdown = { total: number; repos: number; activity: number; languages: number; followers: number };
 
@@ -29,7 +34,8 @@ export function parseGithubSummary(raw: string | null): GithubSummary | null {
 }
 
 /** Otomatik kriter değeri (0-100). GitHub bağlantısı/verisi yoksa 0. */
-export function autoCriterionValue(source: string, app: { gpa: number; githubSummary: string | null }): number | null {
+export function autoCriterionValue(source: string, app: { gpa: number; githubSummary: string | null; transcriptData?: string | null }): number | null {
+  if (source === "PROG") { const tr = parseStoredTranscript(app.transcriptData); return tr ? programmingSummary(tr.courses).score : 0; }
   if (source === "GPA") return Math.max(0, Math.min(100, (app.gpa / 4) * 100));
   if (source === "GITHUB") return githubScore(parseGithubSummary(app.githubSummary))?.total ?? 0;
   return null;

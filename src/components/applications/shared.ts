@@ -27,3 +27,10 @@ export function parseExtra(raw: string | null | undefined): Record<string, strin
     return {};
   }
 }
+
+/** Transkript önizlemesi (başvuru formunda dosya seçilince gösterilir). */
+export type TranscriptPreview = {
+  fullName: string; studentNo: string; faculty: string; program: string; classYear: number; semester: number | null;
+  gpa: number; credits: number | null; statusText: string; issuedAt: string | null; courseCount: number;
+  progAvg: number | null; progCourses: string[];
+};

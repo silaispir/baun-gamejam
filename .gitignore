@@ -13,3 +13,4 @@ coverage
 *.log
 tests/report.json
 storage/games
+public/demo

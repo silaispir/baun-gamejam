@@ -64,10 +64,22 @@ Her `SELECTION` kriterinin bir **kaynağı** vardır:
 |---|---|
 | `MANUAL` | Organizatörlerin **bağımsız** puanlarının ortalaması → `(ort − min) / (maks − min) × 100` |
 | `GITHUB` | GitHub API özeti: depo sayısı (≤20 → 35 p) + son aktivite (≤30 gün 30 p, ≤180 gün 20 p, ≤1 yıl 10 p) + dil çeşitliliği (≤4 → 20 p) + takipçi (≤20 → 15 p). Veri yoksa 0 |
-| `GPA` | `GNO / 4 × 100` |
+| `GPA` | `GNO / 4 × 100` (GNO transkriptten okunur) |
+| `PROG` | Transkriptteki programlama derslerinin (programlama, algoritma, veri yapıları, nesneye yönelik, veritabanı, işletim sistemleri, web/mobil, yapay zekâ, oyun…) **son denemelerinin** AKTS ağırlıklı ortalaması `/ 4 × 100`. Transkript yoksa 0 |
+
+Kriterin bir **kategorisi** de vardır (`ALL | PROGRAMMER | DESIGNER`): örn. "Programlama dersleri" ve "GitHub" yalnızca programcı adaylarına uygulanır; ağırlık toplamı her aday için kendi kategorisine uygulanan kriterlerden hesaplanır.
 
 `Temel puan = Σ(ağırlık × değer) / Σ ağırlık`, `Toplam = temel + sınıf önceliği bonusu (selectionConfig.priorityYears, varsayılan 2. ve 3. sınıf) + önceki ret bonusu`.
 Sıralama: toplam ↓, GNO ↓, başvuru zamanı ↑. Kategori kontenjanı kadar aday **Asil**, kalanı **Yedek** önerilir; manuel karar gerekçe ister ve denetim kaydına yazılır.
+### 3.2 Transkriptten otomatik başvuru bilgileri
+
+Başvuru formu ad soyad, öğrenci no, fakülte/bölüm, sınıf ve GNO **sormaz**. Öğrencinin yüklediği e-Devlet "Not Döküm Belgesi" PDF'inin metin katmanı `unpdf` ile çıkarılır ve `src/server/transcript.ts` (`parseBaunTranscript`) ile ayrıştırılır:
+öğrenci no, ad/soyad, eğitim birimi, program, öğrenim durumu, sınıf/dönem, GNO, başarılan kredi, belge tarihi, barkod ve tüm ders satırları (kod, ad, dönem, Z/S, kredi, AKTS, harf notu).
+Kurallar: belge Balıkesir Üniversitesi not döküm belgesi olmalı, öğrenim durumu "Aktif Öğrenci" olmalı, hazırlık sınıfı başvuramaz, öğrenci no hesaptaki numara / `numara@ogr…` e-postasıyla eşleşmeli.
+Fakülte/program sistemdeki listeyle Türkçe-harf duyarsız eşlenir, yoksa eklenir. Ayrıştırılan veri `Application.transcriptData` (JSON) alanında saklanır; **T.C. kimlik no ve doğum tarihi okunmaz/saklanmaz**.
+Metin katmanı taklit edilebileceğinden organizatör, detay sayfasındaki barkodla turkiye.gov.tr/belge-dogrulama üzerinden doğrulayıp "öğrenci doğrulandı" işaretler.
+Seed ve testler aynı düzende **sentetik** transkript üretir (`src/server/transcript-synth.ts`).
+
 Önceki ret tespiti: aynı öğrenci numarası veya kullanıcıyla başka etkinlikte `REJECTED` başvuru varsa başvuru anında `previouslyRejected = true`.
 
 ## 4. ER diyagramı

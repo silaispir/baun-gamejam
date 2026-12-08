@@ -7,7 +7,7 @@ import { queueEmail, kickOutbox } from "@/lib/mail";
 import { audit } from "@/lib/audit";
 import { fmtDateTime } from "@/lib/format";
 import { parseCfg, selectionConfigSchema } from "@/lib/settings";
-import { autoCriterionValue } from "@/server/auto-score";
+import { autoCriterionValue, appliesTo } from "@/server/auto-score";
 
 const APP_URL = () => process.env.APP_URL ?? "http://localhost:3000";
 type Category = "PROGRAMMER" | "DESIGNER";
@@ -160,15 +160,17 @@ export async function computeRanking(eventId: string) {
     where: { eventId, status: { in: ["SUBMITTED", "WAITLIST", "ACCEPTED", "REJECTED"] } },
     select: {
       id: true, fullName: true, studentNo: true, classYear: true, gpa: true, category: true, status: true, previouslyRejected: true, studentVerified: true,
-      manualReason: true, computedScore: true, createdAt: true, github: true, githubSummary: true, scores: { select: { criterionId: true, score: true } }, invitation: { select: { status: true } },
+      manualReason: true, computedScore: true, createdAt: true, github: true, githubSummary: true, transcriptData: true, scores: { select: { criterionId: true, score: true } }, invitation: { select: { status: true } },
     },
   });
-  const wsum = criteria.reduce((s, c) => s + c.weight, 0);
-  const manualCriteria = criteria.filter((c) => c.source === "MANUAL");
   const rows = apps.map((a) => {
+    // Kriter kategoriye özel olabilir (örn. "Programlama dersleri" yalnızca programcı adaylarına uygulanır)
+    const crit = criteria.filter((c) => appliesTo(c, a.category));
+    const wsum = crit.reduce((s, c) => s + c.weight, 0);
+    const manualCriteria = crit.filter((c) => c.source === "MANUAL");
     let acc = 0;
     const parts: RankRow["parts"] = [];
-    for (const c of criteria) {
+    for (const c of crit) {
       // Otomatik kriterler (GitHub/GNO) sistemce 0-100 hesaplanır; manuel kriterlerde organizatörlerin bağımsız puanlarının ortalaması normalize edilir
       let v: number | null = autoCriterionValue(c.source, a);
       if (v === null) {
@@ -186,7 +188,7 @@ export async function computeRanking(eventId: string) {
     const bonus = (cfg.priorityYears.includes(a.classYear) ? cfg.priorityBonus : 0) + (a.previouslyRejected ? cfg.rejectedBonus : 0);
     const total = Math.round((base + bonus) * 100) / 100;
     const scoredCount = manualCriteria.filter((c) => a.scores.some((s) => s.criterionId === c.id)).length;
-    return { a, base: Math.round(base * 100) / 100, bonus, total, scoredCount, parts };
+    return { a, base: Math.round(base * 100) / 100, bonus, total, scoredCount, manualCount: manualCriteria.length, parts };
   });
   const out: RankRow[] = [];
   const quotas: Record<string, { quota: number; occupied: number; free: number }> = {};
@@ -206,7 +208,7 @@ export async function computeRanking(eventId: string) {
       out.push({
         id: r.a.id, fullName: r.a.fullName, studentNo: r.a.studentNo, classYear: r.a.classYear, gpa: r.a.gpa, category: cat, status: r.a.status,
         previouslyRejected: r.a.previouslyRejected, studentVerified: r.a.studentVerified, manualReason: r.a.manualReason, computedScore: r.a.computedScore,
-        base: r.base, bonus: r.bonus, total: r.total, scoredCount: r.scoredCount, manualCount: manualCriteria.length, parts: r.parts, hasGithub: !!r.a.github, rank: i + 1, suggestion, invitationStatus: r.a.invitation?.status ?? null,
+        base: r.base, bonus: r.bonus, total: r.total, scoredCount: r.scoredCount, manualCount: r.manualCount, parts: r.parts, hasGithub: !!r.a.github, rank: i + 1, suggestion, invitationStatus: r.a.invitation?.status ?? null,
       });
     });
   }

@@ -8,7 +8,7 @@ import { Badge, Card, CardBody, CardHeader, EmptyState, Field, PageHeader, Stat,
 import { ActionButton, ActionForm, SubmitButton } from "@/components/ui/client";
 import { ManualDecisionForm } from "@/components/applications/ManualDecisionForm";
 import { applyRecommendation, createCriterion, deleteCriterion, inviteNextWaitlist, manualDecision, processExpiredInvitations, recomputeScores, refreshAllGithub, updateCriterion } from "@/server/selection";
-import { SOURCE_LABEL } from "@/server/auto-score";
+import { SOURCE_LABEL, CRITERION_CATEGORY_LABEL } from "@/server/auto-score";
 import { computeRanking, expireInvitations } from "@/server/invitations";
 
 export const metadata = { title: "Seçim ve kabul" };
@@ -158,11 +158,12 @@ async function CriteriaTab({ eventId, archived }: { eventId: string; archived: b
         <CardBody className="space-y-4">
           {criteria.length === 0 ? <EmptyState title="Kriter tanımlı değil" description="Sağdaki formdan ilk kriteri ekleyin." /> : criteria.map((c) => (
             <div key={c.id} className="rounded-xl border border-border p-4">
-              <ActionForm action={updateCriterion} className="grid gap-3 sm:grid-cols-[1fr_150px_80px_70px_70px_auto] sm:items-end">
+              <ActionForm action={updateCriterion} className="grid gap-3 sm:grid-cols-[1fr_170px_150px_75px_65px_65px_auto] sm:items-end">
                 <input type="hidden" name="eventId" value={eventId} />
                 <input type="hidden" name="criterionId" value={c.id} />
                 <Field label="Ad" htmlFor={`n${c.id}`}><input id={`n${c.id}`} name="name" defaultValue={c.name} required minLength={2} maxLength={80} className="input" disabled={archived} /></Field>
                 <Field label="Kaynak" htmlFor={`s${c.id}`}><SourceSelect id={`s${c.id}`} value={c.source} disabled={archived} /></Field>
+                <Field label="Uygulanan" htmlFor={`c${c.id}`}><CategorySelect id={`c${c.id}`} value={c.category} disabled={archived} /></Field>
                 <Field label="Ağırlık" htmlFor={`w${c.id}`}><input id={`w${c.id}`} name="weight" type="number" step="0.1" min="0.1" defaultValue={c.weight} required className="input" disabled={archived} /></Field>
                 <Field label="Min" htmlFor={`a${c.id}`}><input id={`a${c.id}`} name="minScore" type="number" defaultValue={c.minScore} required className="input" disabled={archived} /></Field>
                 <Field label="Maks" htmlFor={`b${c.id}`}><input id={`b${c.id}`} name="maxScore" type="number" defaultValue={c.maxScore} required className="input" disabled={archived} /></Field>
@@ -185,7 +186,8 @@ async function CriteriaTab({ eventId, archived }: { eventId: string; archived: b
             <ActionForm action={createCriterion} resetOnSuccess className="space-y-4">
               <input type="hidden" name="eventId" value={eventId} />
               <Field label="Kriter adı" htmlFor="name" required><input id="name" name="name" required minLength={2} maxLength={80} className="input" placeholder="Örn. Portfolyo kalitesi" /></Field>
-              <Field label="Kaynak" htmlFor="source" hint="GitHub: depo sayısı, son aktivite, dil çeşitliliği, takipçi (GitHub API). GNO: not ortalaması/4."><SourceSelect id="source" value="MANUAL" /></Field>
+              <Field label="Kaynak" htmlFor="source" hint="GitHub: depo sayısı, son aktivite, dil çeşitliliği, takipçi (GitHub API). GNO: transkriptteki not ortalaması/4. Programlama dersleri: transkriptteki programlama/algoritma/veritabanı vb. derslerin AKTS ağırlıklı ortalaması/4."><SourceSelect id="source" value="MANUAL" /></Field>
+              <Field label="Uygulanan adaylar" htmlFor="category" hint="Kategoriye özel kriter yalnızca o kategorideki adayların puanına girer."><CategorySelect id="category" value="ALL" /></Field>
               <Field label="Ağırlık" htmlFor="weight" required hint="0'dan büyük olmalı."><input id="weight" name="weight" type="number" step="0.1" min="0.1" defaultValue={1} required className="input" /></Field>
               <div className="grid grid-cols-2 gap-3">
                 <Field label="Min puan" htmlFor="minScore"><input id="minScore" name="minScore" type="number" defaultValue={0} required className="input" /></Field>
@@ -197,6 +199,14 @@ async function CriteriaTab({ eventId, archived }: { eventId: string; archived: b
         </Card>
       )}
     </div>
+  );
+}
+
+function CategorySelect({ id, value, disabled }: { id: string; value: string; disabled?: boolean }) {
+  return (
+    <select id={id} name="category" defaultValue={value} disabled={disabled} className="input">
+      {Object.entries(CRITERION_CATEGORY_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+    </select>
   );
 }
 

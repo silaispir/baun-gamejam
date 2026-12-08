@@ -6,14 +6,16 @@ import { db } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { safeAction, AppError, NotFoundError, type ActionResult } from "@/lib/errors";
 import { eventAction, assertNotArchived } from "@/lib/event-context";
-import { formObj, nameSchema, phoneSchema, studentNoSchema, optionalUrl, githubUrl, urlSchema, intInput, isUniversityEmail } from "@/lib/validators";
+import { formObj, phoneSchema, optionalUrl, githubUrl, urlSchema, isUniversityEmail } from "@/lib/validators";
 import { saveUpload } from "@/lib/files";
 import { queueEmail, kickOutbox } from "@/lib/mail";
 import { rateLimit } from "@/lib/ratelimit";
 import { audit } from "@/lib/audit";
 import { slugify, fmtDateTime } from "@/lib/format";
 import { getGithubSummary } from "@/server/github";
-import { FIXED_OPTIONAL_FIELDS, FIXED_KEYS, RESERVED_KEYS, parseOptions } from "@/components/applications/shared";
+import { FIXED_OPTIONAL_FIELDS, FIXED_KEYS, RESERVED_KEYS, parseOptions, type TranscriptPreview } from "@/components/applications/shared";
+import { assertTranscriptEligible, nameKey, transcriptPreview, TranscriptError, type Transcript } from "@/server/transcript";
+import { readTranscriptPdf } from "@/server/transcript-pdf";
 
 type R = Promise<ActionResult<unknown>>;
 type Prev = ActionResult<unknown> | null;
@@ -36,13 +38,9 @@ function assertWindowOpen(e: { status: string; applicationStart: Date; applicati
   if (now > e.applicationEnd) throw new AppError("Başvuru süresi sona erdi.");
 }
 
-const gpaSchema = z.string().trim().min(1, "GNO gerekli.").transform((s) => Number(s.replace(",", "."))).pipe(z.number({ invalid_type_error: "GNO geçersiz." }).min(0, "GNO 0 ile 4 arasında olmalı.").max(4, "GNO 0 ile 4 arasında olmalı."));
-
 async function parseForm(eventId: string, raw: Record<string, string>) {
   const d = z.object({
-    fullName: nameSchema, studentNo: studentNoSchema, phone: phoneSchema,
-    facultyId: z.string().min(1, "Fakülte seçin."), departmentId: z.string().min(1, "Bölüm seçin."),
-    classYear: intInput(1, 6), gpa: gpaSchema, category: z.enum(["PROGRAMMER", "DESIGNER"], { message: "Kategori seçin." }),
+    phone: phoneSchema, category: z.enum(["PROGRAMMER", "DESIGNER"], { message: "Kategori seçin." }),
     github: githubUrl, portfolio: optionalUrl,
     experience: z.string().trim().max(3000).optional(), tools: z.string().trim().max(600).optional(), motivation: z.string().trim().max(3000).optional(),
   }).parse(raw);
@@ -70,9 +68,58 @@ async function parseForm(eventId: string, raw: Record<string, string>) {
     }
     extra[f.key] = v;
   }
-  const dept = await db.department.findUnique({ where: { id: d.departmentId }, select: { facultyId: true } });
-  if (!dept || dept.facultyId !== d.facultyId) throw new AppError("Seçilen bölüm, fakülteye ait değil.");
   return { d, extra };
+}
+
+// ───────────────────────── Transkript (BAÜN e-Devlet not döküm belgesi) ─────────────────────────
+
+/**
+ * Transkripti okur ve başvuru sahibine ait olduğunu doğrular.
+ * Ad, öğrenci no, fakülte/bölüm, sınıf ve GNO formdan sorulmaz; buradan alınır.
+ */
+async function readOwnTranscript(file: File, user: AuthUser): Promise<Transcript> {
+  if (file.size > 10 * 1024 * 1024) throw new AppError("Transkript en fazla 10 MB olabilir.");
+  let tr: Transcript;
+  try {
+    tr = await readTranscriptPdf(new Uint8Array(await file.arrayBuffer()));
+    assertTranscriptEligible(tr);
+  } catch (e) {
+    if (e instanceof TranscriptError) throw new AppError(e.message);
+    throw e;
+  }
+  // Başkasının transkriptiyle başvuru engeli: hesaptaki öğrenci no ve öğrenci e-postası (numara@ogr...) ile eşleşmeli
+  if (user.studentNo && user.studentNo !== tr.studentNo) throw new AppError("Transkriptteki öğrenci numarası hesabınızdaki numarayla eşleşmiyor.");
+  const local = user.email.split("@")[0];
+  if (/^\d{9,12}$/.test(local) && local !== tr.studentNo) throw new AppError("Transkriptteki öğrenci numarası üniversite e-posta adresinizle eşleşmiyor.");
+  return tr;
+}
+
+/** Transkriptteki fakülte/programı sistemdeki listeyle eşler; yoksa ekler (Türkçe harf/büyük-küçük duyarsız). */
+async function resolveFacultyDept(tr: Transcript) {
+  const fKey = nameKey(tr.faculty), dKey = nameKey(tr.program);
+  const faculties = await db.faculty.findMany({ include: { departments: true } });
+  let fac = faculties.find((f) => nameKey(f.name) === fKey);
+  if (!fac) fac = { ...(await db.faculty.create({ data: { name: tr.faculty } })), departments: [] };
+  let dept = fac.departments.find((d) => nameKey(d.name) === dKey);
+  if (!dept) dept = await db.department.create({ data: { name: tr.program, facultyId: fac.id } });
+  return { facultyId: fac.id, departmentId: dept.id };
+}
+
+function storeTranscript(tr: Transcript) {
+  return JSON.stringify({ ...tr, parsedAt: new Date().toISOString() });
+}
+
+/** Dosya seçilince önizleme: transkriptten okunan bilgileri gösterir (kaydetmez). */
+export async function previewTranscript(_: Prev, fd: FormData): Promise<ActionResult<TranscriptPreview>> {
+  return safeAction(async () => {
+    const user = await getCurrentUser();
+    assertEligible(user);
+    await rateLimit(`tx-preview:${user.id}`, 30, 3600);
+    const file = getTranscript(fd);
+    if (!file) throw new AppError("Transkript seçin.");
+    const tr = await readOwnTranscript(file, user);
+    return { ok: true, data: transcriptPreview(tr) };
+  });
 }
 
 function getTranscript(fd: FormData): File | null {
@@ -92,28 +139,31 @@ export async function submitApplication(_: Prev, fd: FormData): R {
     const { d, extra } = await parseForm(event.id, raw);
     const file = getTranscript(fd);
     if (!file) throw new AppError("Transkript (PDF) yüklemek zorunludur.");
+    const tr = await readOwnTranscript(file, user);
+    const studentNo = tr.studentNo;
 
-    const dup = await db.application.findFirst({ where: { eventId: event.id, OR: [{ userId: user.id }, { studentNo: d.studentNo }] }, select: { userId: true } });
+    const dup = await db.application.findFirst({ where: { eventId: event.id, OR: [{ userId: user.id }, { studentNo }] }, select: { userId: true } });
     if (dup) throw new AppError(dup.userId === user.id ? "Bu etkinliğe zaten başvurdunuz. Başvurularım sayfasından düzenleyebilirsiniz." : "Bu öğrenci numarasıyla bu etkinliğe zaten başvuru yapılmış.");
 
-    const prev = await db.application.findFirst({ where: { status: "REJECTED", eventId: { not: event.id }, OR: [{ studentNo: d.studentNo }, { userId: user.id }] }, select: { id: true } });
+    const prev = await db.application.findFirst({ where: { status: "REJECTED", eventId: { not: event.id }, OR: [{ studentNo }, { userId: user.id }] }, select: { id: true } });
+    const fd2 = await resolveFacultyDept(tr);
     const saved = await saveUpload(file, "TRANSCRIPT", user.id);
     const app = await db.application.create({
       data: {
-        eventId: event.id, userId: user.id, fullName: d.fullName, studentNo: d.studentNo, phone: d.phone, email: user.email,
-        facultyId: d.facultyId, departmentId: d.departmentId, classYear: d.classYear, gpa: d.gpa, category: d.category, transcriptId: saved.id,
+        eventId: event.id, userId: user.id, fullName: tr.fullName, studentNo, phone: d.phone, email: user.email,
+        ...fd2, classYear: tr.classYear, gpa: tr.gpa, transcriptData: storeTranscript(tr), category: d.category, transcriptId: saved.id,
         github: d.github, portfolio: d.portfolio, experience: d.experience || null, tools: d.tools || null, motivation: d.motivation || null,
         extra: JSON.stringify(extra), previouslyRejected: !!prev,
       },
     });
     await queueEmail({
       to: user.email, template: "APPLICATION_RECEIVED", eventId: event.id,
-      vars: { name: d.fullName, event: event.name, link: `${APP_URL()}/panel/basvurularim`, deadline: fmtDateTime(event.applicationEnd) },
+      vars: { name: tr.fullName, event: event.name, link: `${APP_URL()}/panel/basvurularim`, deadline: fmtDateTime(event.applicationEnd) },
       fallbackSubject: "{{event}} — Başvurunuz alındı",
       fallbackBody: "Merhaba {{name}},\n\n{{event}} etkinliği için başvurunuz alındı. Başvuru süresi ({{deadline}}) bitene kadar başvurunuzu düzenleyebilirsiniz. Sonuçları panelinizden takip edebilirsiniz:\n{{link}}",
     });
     kickOutbox();
-    await db.user.updateMany({ where: { id: user.id, studentNo: null }, data: { studentNo: d.studentNo } }).catch(() => {});
+    await db.user.updateMany({ where: { id: user.id, studentNo: null }, data: { studentNo } }).catch(() => {});
     await audit({ actorId: user.id, eventId: event.id, action: "APPLICATION_SUBMITTED", entity: "Application", entityId: app.id, data: { category: d.category } });
     revalidatePath("/panel/basvurularim");
     revalidatePath(`/panel/e/${event.id}/basvurular`);
@@ -134,18 +184,21 @@ export async function updateApplication(_: Prev, fd: FormData): R {
     if (app.status !== "SUBMITTED") throw new AppError("Değerlendirmesi başlamış başvuru düzenlenemez.");
     await rateLimit(`apply-edit:${user.id}`, 20, 3600);
     const { d, extra } = await parseForm(app.eventId, raw);
-    const noChanged = d.studentNo !== app.studentNo;
+    const file = getTranscript(fd);
+    const tr = file ? await readOwnTranscript(file, user) : null;
+    const studentNo = tr?.studentNo ?? app.studentNo;
+    const noChanged = studentNo !== app.studentNo;
     if (noChanged) {
-      const dup = await db.application.findFirst({ where: { eventId: app.eventId, studentNo: d.studentNo, NOT: { id: app.id } }, select: { id: true } });
+      const dup = await db.application.findFirst({ where: { eventId: app.eventId, studentNo, NOT: { id: app.id } }, select: { id: true } });
       if (dup) throw new AppError("Bu öğrenci numarasıyla bu etkinliğe zaten başvuru yapılmış.");
     }
-    const file = getTranscript(fd);
     const saved = file ? await saveUpload(file, "TRANSCRIPT", user.id) : null;
-    const prev = noChanged ? await db.application.findFirst({ where: { status: "REJECTED", eventId: { not: app.eventId }, OR: [{ studentNo: d.studentNo }, { userId: user.id }] }, select: { id: true } }) : null;
+    const prev = noChanged ? await db.application.findFirst({ where: { status: "REJECTED", eventId: { not: app.eventId }, OR: [{ studentNo }, { userId: user.id }] }, select: { id: true } }) : null;
+    const fromTr = tr ? { fullName: tr.fullName, studentNo, ...(await resolveFacultyDept(tr)), classYear: tr.classYear, gpa: tr.gpa, transcriptData: storeTranscript(tr) } : {};
     await db.application.update({
       where: { id: app.id },
       data: {
-        fullName: d.fullName, studentNo: d.studentNo, phone: d.phone, facultyId: d.facultyId, departmentId: d.departmentId, classYear: d.classYear, gpa: d.gpa, category: d.category,
+        ...fromTr, phone: d.phone, category: d.category,
         github: d.github, portfolio: d.portfolio, experience: d.experience || null, tools: d.tools || null, motivation: d.motivation || null, extra: JSON.stringify(extra),
         ...(saved ? { transcriptId: saved.id } : {}),
         ...(saved || noChanged ? { studentVerified: false } : {}),
