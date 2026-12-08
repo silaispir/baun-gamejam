@@ -29,7 +29,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   ];
   return (
     <>
-      <PageHeader eyebrow="Yönetim" title="Takım oluşturma" description="Katılımcı havuzundan dengeli takımlar oluşturun, önizleyin, gerekçeli olarak uygulayın ve gerektiğinde elle düzenleyin." />
+      <PageHeader eyebrow="Game Jam" title="Takım oluşturma" description="Katılımcı havuzundan dengeli takımlar oluşturun, önizleyin, gerekçeli olarak uygulayın ve gerektiğinde elle düzenleyin." />
       <Tabs items={tabs} active={tab} />
       {tab === "olustur" && <CreateTab eventId={eventId} event={ctx.event} cfg={cfg} />}
       {tab === "takimlar" && <TeamsTab eventId={eventId} cfg={cfg} />}

@@ -31,7 +31,7 @@ export default async function Page({ params }: { params: Promise<{ eventId: stri
 
   return (
     <>
-      <PageHeader eyebrow="Yönetim" title="Jam yönetimi" description="Yarışma teması, kurallar, teslim süresi ve takım ilerleme izleme." />
+      <PageHeader eyebrow="Game Jam" title="Jam yönetimi" description="Yarışma teması, kurallar, teslim süresi ve takım ilerleme izleme." />
       <div className="mb-6 grid gap-6 lg:grid-cols-3">
         <Card className="lg:col-span-2">
           <CardHeader icon={<Timer className="h-4 w-4" />} title="Jam ayarları"

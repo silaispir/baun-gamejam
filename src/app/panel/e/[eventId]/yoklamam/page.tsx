@@ -25,7 +25,7 @@ export default async function MyAttendancePage({ params }: { params: Promise<{ e
   const below = me.total > 0 && me.rate < cfg.warnBelow;
   return (
     <>
-      <PageHeader eyebrow="Kamp" title="Devam durumum" description={`Devam koşulu: en az %${cfg.threshold}. Geç katılım ${cfg.lateCountsAs} oturum, mazeretli ${cfg.excusedCountsAs} oturum sayılır.`} />
+      <PageHeader eyebrow="Eğitim kampı" title="Devam durumum" description={`Devam koşulu: en az %${cfg.threshold}. Geç katılım ${cfg.lateCountsAs} oturum, mazeretli ${cfg.excusedCountsAs} oturum sayılır.`} />
       {below && (
         <div role="alert" className={`mb-6 flex items-start gap-3 rounded-xl border p-4 text-sm ${me.meets ? "border-warning/30 bg-warning/10 text-warning" : "border-danger/30 bg-danger/10 text-danger"}`}>
           <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" />

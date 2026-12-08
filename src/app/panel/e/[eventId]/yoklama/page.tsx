@@ -38,7 +38,7 @@ export default async function AttendancePage({ params, searchParams }: { params:
 
   return (
     <>
-      <PageHeader eyebrow="Yönetim" title="Yoklama yönetimi" description="Süreli QR ile veya manuel yoklama alın, devam oranlarını izleyin." />
+      <PageHeader eyebrow="Eğitim kampı" title="Yoklama yönetimi" description="Süreli QR ile veya manuel yoklama alın, devam oranlarını izleyin." />
       <Tabs active={tab} items={tabs} />
 
       {tab === "oturum" && (

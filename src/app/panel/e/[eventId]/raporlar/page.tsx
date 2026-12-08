@@ -26,7 +26,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
 
   return (
     <div className="space-y-6">
-      <PageHeader eyebrow="Yönetim" title="Raporlar" description="Etkinlik istatistikleri ve yıllar arası karşılaştırma. Raporlarda öğrenci no, telefon ve e-posta yer almaz."
+      <PageHeader eyebrow="Kapanış" title="Raporlar" description="Etkinlik istatistikleri ve yıllar arası karşılaştırma. Raporlarda öğrenci no, telefon ve e-posta yer almaz."
         actions={<a href={`/api/events/${eventId}/reports/summary.pdf${q}`} className="btn-primary btn-sm"><Download className="h-4 w-4" /> Özet PDF</a>} />
 
       <div className="flex flex-wrap items-center gap-2">

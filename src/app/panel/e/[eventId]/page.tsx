@@ -10,6 +10,8 @@ import { Countdown } from "@/components/ui/client";
 import { Timeline } from "@/components/events/sections";
 import { nextMilestone } from "@/components/events/data";
 import { Icon } from "@/components/layout/Icon";
+import { attendanceStats, getAttendanceConfig } from "@/server/attendance";
+import { creativeFieldsOf } from "@/server/teams";
 
 export default async function EventOverview({ params, searchParams }: { params: Promise<{ eventId: string }>; searchParams: Promise<{ yetkisiz?: string }> }) {
   const [{ eventId }, sp] = await Promise.all([params, searchParams]);
@@ -31,6 +33,16 @@ export default async function EventOverview({ params, searchParams }: { params: 
   ]) : null;
   const next = nextMilestone(event, now);
   const links = EVENT_SECTIONS.filter((s) => s.key && (ctx.admin || s.roles.some((r) => ctx.roles.includes(r))));
+  const participant = ctx.roles.includes("PARTICIPANT");
+  const mine = participant ? await (async () => {
+    const [stats, cfg, member, inputs] = await Promise.all([
+      attendanceStats(eventId), getAttendanceConfig(eventId),
+      db.teamMember.findFirst({ where: { userId: ctx.user.id, leftAt: null, team: { eventId } }, select: { team: { select: { name: true, game: { select: { title: true, finalVersion: true, _count: { select: { submissions: true } } } } } } } }),
+      db.creativeInput.count({ where: { eventId, userId: ctx.user.id, value: { not: "" } } }),
+    ]);
+    const me = stats.find((x) => x.userId === ctx.user.id);
+    return { me, cfg, team: member?.team ?? null, inputs, inputTotal: creativeFieldsOf(event.creativeConfig).fields.reduce((n, f) => n + f.count, 0) };
+  })() : null;
   const pending = org ? await Promise.all([
     db.application.count({ where: { eventId, status: "SUBMITTED" } }),
     db.invitation.count({ where: { status: "PENDING", application: { eventId } } }),
@@ -65,6 +77,28 @@ export default async function EventOverview({ params, searchParams }: { params: 
           <Stat label="Takım" value={counts[3]} icon={<Users className="h-4 w-4" />} />
           <Stat label="Oyun" value={counts[4]} icon={<Gamepad2 className="h-4 w-4" />} tone="accent" />
         </div>
+      )}
+
+      {mine && (
+        <section aria-label="Benim durumum" className="mb-8">
+          <h2 className="eyebrow mb-3">Benim durumum</h2>
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            <MyTile href={`/panel/e/${eventId}/yoklamam`} icon="CalendarCheck" label="Devam oranı"
+              value={mine.me && mine.me.total > 0 ? `%${mine.me.rate}` : "—"}
+              note={mine.me && mine.me.total > 0 ? (mine.me.meets ? `Koşul karşılanıyor (en az %${mine.cfg.threshold})` : `Koşulun altında (en az %${mine.cfg.threshold})`) : "Henüz oturum yapılmadı"}
+              tone={!mine.me || mine.me.total === 0 ? "muted" : mine.me.meets ? "success" : "danger"}
+              progress={mine.me && mine.me.total > 0 ? mine.me.rate : undefined} />
+            <MyTile href={`/panel/e/${eventId}/takim`} icon="Users" label="Takımım"
+              value={mine.team?.name ?? "Atanmadı"} note={mine.team ? "Takım çalışma alanına git" : "Takımlar oluşturulduğunda burada görünür"} tone={mine.team ? "brand" : "muted"} />
+            <MyTile href={`/panel/e/${eventId}/oyun`} icon="Gamepad2" label="Oyun teslimi"
+              value={!mine.team?.game ? "Kayıt yok" : mine.team.game.finalVersion ? `v${mine.team.game.finalVersion} kesin` : `${mine.team.game._count.submissions} sürüm`}
+              note={!mine.team?.game ? "Oyun kaydı oluşturulmadı" : mine.team.game.finalVersion ? "Jüriye sunulacak sürüm belirlendi" : "Jüri sürümü henüz seçilmedi"}
+              tone={!mine.team?.game ? "muted" : mine.team.game.finalVersion ? "success" : "warning"} />
+            <MyTile href={`/panel/e/${eventId}/yaratici`} icon="Palette" label="Yaratıcı girdiler"
+              value={`${Math.min(mine.inputs, mine.inputTotal)} / ${mine.inputTotal}`} note={mine.inputs >= mine.inputTotal ? "Tüm girdiler tamam" : "Eksik girdi var"}
+              tone={mine.inputs >= mine.inputTotal ? "success" : "warning"} progress={mine.inputTotal ? (Math.min(mine.inputs, mine.inputTotal) / mine.inputTotal) * 100 : undefined} />
+          </div>
+        </section>
       )}
 
       <div className="grid gap-6 xl:grid-cols-3">
@@ -133,5 +167,22 @@ export default async function EventOverview({ params, searchParams }: { params: 
         </aside>
       </div>
     </>
+  );
+}
+
+const TONE = { success: "text-success", danger: "text-danger", warning: "text-warning", brand: "text-brand", muted: "text-muted" } as const;
+const BAR = { success: "bg-success", danger: "bg-danger", warning: "bg-warning", brand: "bg-brand", muted: "bg-muted" } as const;
+
+function MyTile({ href, icon, label, value, note, tone, progress }: { href: string; icon: string; label: string; value: string; note: string; tone: keyof typeof TONE; progress?: number }) {
+  return (
+    <Link href={href} className="card group flex flex-col p-4 transition-colors hover:border-fg/25">
+      <div className="flex items-center justify-between">
+        <span className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-muted">{label}</span>
+        <span className="icon-chip h-7 w-7 group-hover:text-fg"><Icon name={icon} className="h-3.5 w-3.5" /></span>
+      </div>
+      <p className="mt-3 truncate font-display text-2xl font-semibold tracking-tight">{value}</p>
+      {progress !== undefined && <div className="mt-2 h-1 overflow-hidden rounded-full bg-surface-2"><div className={`h-full rounded-full ${BAR[tone]}`} style={{ width: `${Math.max(2, Math.min(100, progress))}%` }} /></div>}
+      <p className={`mt-2 text-xs ${TONE[tone]}`}>{note}</p>
+    </Link>
   );
 }

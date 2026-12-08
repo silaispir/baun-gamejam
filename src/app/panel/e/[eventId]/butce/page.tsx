@@ -49,7 +49,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
 
   return (
     <div>
-      <PageHeader eyebrow="Yönetim" title="Bütçe ve kaynak" description="Sponsorlar, gelir-gider, envanter, ikram ve organizatör görevleri."
+      <PageHeader eyebrow="Kapanış" title="Bütçe ve kaynak" description="Sponsorlar, gelir-gider, envanter, ikram ve organizatör görevleri."
         actions={<a href={`/api/events/${eventId}/budget/export`} className="btn-secondary btn-sm"><Download className="h-4 w-4" /> Maliyet raporu (CSV)</a>} />
       <Tabs active={tab} items={TABS.map((x) => ({ key: x.key, label: x.label, href: `${base}?tab=${x.key}` }))} />
       {tab === "ozet" && <Summary eventId={eventId} />}

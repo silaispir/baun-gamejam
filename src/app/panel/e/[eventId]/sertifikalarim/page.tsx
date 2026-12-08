@@ -46,7 +46,7 @@ export default async function Page({ params }: { params: Promise<{ eventId: stri
   ]);
   return (
     <div className="space-y-8">
-      <PageHeader eyebrow="Game Jam" title="Belgelerim" description="Katılım, teşekkür ve ödül belgelerinizi indirin; belge kodu ile herkes doğrulayabilir." />
+      <PageHeader eyebrow="Kapanış" title="Belgelerim" description="Katılım, teşekkür ve ödül belgelerinizi indirin; belge kodu ile herkes doğrulayabilir." />
       <section>
         <h2 className="mb-3 text-lg font-semibold">{ctx.event.name}</h2>
         {mine.length === 0 ? <EmptyState title="Bu etkinlik için belgeniz yok" description="Belgeler etkinlik tamamlandığında organizatörler tarafından tanımlanır." icon={<Award className="h-5 w-5" />} /> : <CertList items={mine} />}

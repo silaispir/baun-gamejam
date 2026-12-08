@@ -31,7 +31,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
 
   return (
     <div className="space-y-6">
-      <PageHeader eyebrow="Yönetim" title="Belge yönetimi" description="Katılım, teşekkür ve ödül belgelerini etkinlik verilerine göre otomatik tanımlayın; gerekirse iptal edin." />
+      <PageHeader eyebrow="Kapanış" title="Belge yönetimi" description="Katılım, teşekkür ve ödül belgelerini etkinlik verilerine göre otomatik tanımlayın; gerekirse iptal edin." />
 
       <Card>
         <CardHeader icon={<Sparkles className="h-4 w-4" />} title="Otomatik belge tanımla" description="Kurallar Etkinlik ayarlarındaki devam eşiği ve teslim şartına göre uygulanır. Tekrar çalıştırmak mükerrer belge üretmez; iptal edilen belgeler yeniden açılmaz." />

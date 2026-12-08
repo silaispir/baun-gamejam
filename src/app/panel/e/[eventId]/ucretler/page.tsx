@@ -54,7 +54,7 @@ export default async function PayoutsPage({ params, searchParams }: { params: Pr
 
   return (
     <>
-      <PageHeader eyebrow="Yönetim" title="Eğitmen ücretleri" description="Saatlik tarifeleri tanımlayın, gerçekleşen süreye göre oluşan hakedişleri onaylayın, ödeyin ve raporlayın."
+      <PageHeader eyebrow="Eğitim kampı" title="Eğitmen ücretleri" description="Saatlik tarifeleri tanımlayın, gerçekleşen süreye göre oluşan hakedişleri onaylayın, ödeyin ve raporlayın."
         actions={<a href={`/api/events/${eventId}/payouts/export`} className="btn-secondary"><Download className="h-4 w-4" /> CSV dışa aktar</a>} />
       <Tabs active={tab} items={[{ key: "tarifeler", label: "Tarifeler", href: `${base}?tab=tarifeler` }, { key: "hakedisler", label: "Hakedişler", href: `${base}?tab=hakedisler` }, { key: "rapor", label: "Rapor", href: `${base}?tab=rapor` }]} />
 

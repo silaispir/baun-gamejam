@@ -22,7 +22,7 @@ export default async function Page({ params }: { params: Promise<{ eventId: stri
 
   return (
     <>
-      <PageHeader eyebrow="Kamp" title="Yaratıcı girdiler" description="Takımlar oluşturulduktan sonra bu girdiler yalnızca kendi takım arkadaşlarınızla paylaşılır; diğer katılımcılar görmez. Fikirlerinizi game jam için ilham olarak kullanabilirsiniz." />
+      <PageHeader eyebrow="Eğitim kampı" title="Yaratıcı girdiler" description="Takımlar oluşturulduktan sonra bu girdiler yalnızca kendi takım arkadaşlarınızla paylaşılır; diğer katılımcılar görmez. Fikirlerinizi game jam için ilham olarak kullanabilirsiniz." />
       {total === 0 ? (
         <EmptyState icon={<Palette className="h-5 w-5" />} title="Henüz girdi alanı tanımlanmamış" description="Organizatörler yaratıcı girdi alanlarını tanımladığında burada görünecek." />
       ) : (
