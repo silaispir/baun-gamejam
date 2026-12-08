@@ -56,6 +56,20 @@ Etkinlik bazlı tüm kurallar veritabanında tutulur ve panelden düzenlenir; JS
 | Görsel tema (versiyonlu) | `EventTheme` |
 | E-posta şablonları | `EmailTemplate` (genel + etkinliğe özel) |
 
+## 3.1 Aday puanlama formülü (Modül 04)
+
+Her `SELECTION` kriterinin bir **kaynağı** vardır:
+
+| Kaynak | Değer (0-100) |
+|---|---|
+| `MANUAL` | Organizatörlerin **bağımsız** puanlarının ortalaması → `(ort − min) / (maks − min) × 100` |
+| `GITHUB` | GitHub API özeti: depo sayısı (≤20 → 35 p) + son aktivite (≤30 gün 30 p, ≤180 gün 20 p, ≤1 yıl 10 p) + dil çeşitliliği (≤4 → 20 p) + takipçi (≤20 → 15 p). Veri yoksa 0 |
+| `GPA` | `GNO / 4 × 100` |
+
+`Temel puan = Σ(ağırlık × değer) / Σ ağırlık`, `Toplam = temel + sınıf önceliği bonusu (selectionConfig.priorityYears, varsayılan 2. ve 3. sınıf) + önceki ret bonusu`.
+Sıralama: toplam ↓, GNO ↓, başvuru zamanı ↑. Kategori kontenjanı kadar aday **Asil**, kalanı **Yedek** önerilir; manuel karar gerekçe ister ve denetim kaydına yazılır.
+Önceki ret tespiti: aynı öğrenci numarası veya kullanıcıyla başka etkinlikte `REJECTED` başvuru varsa başvuru anında `previouslyRejected = true`.
+
 ## 4. ER diyagramı
 
 ```mermaid

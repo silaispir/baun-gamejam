@@ -10,6 +10,7 @@ import { Badge, Card, CardBody, CardHeader, EmptyState, Field, StatusBadge } fro
 import { ActionButton, ActionForm, SubmitButton } from "@/components/ui/client";
 import { addApplicationNote, refreshGithub, saveMyScores, setStudentVerified } from "@/server/applications";
 import { getGithubSummary, type GithubResult } from "@/server/github";
+import { autoCriterionValue, githubScore, SOURCE_LABEL } from "@/server/auto-score";
 import { FIXED_KEYS, parseExtra } from "@/components/applications/shared";
 
 export const metadata = { title: "Başvuru detayı" };
@@ -117,6 +118,13 @@ export default async function ApplicationDetail({ params }: { params: Promise<{ 
                         <div className="mb-1 text-xs text-muted">En çok kullanılan diller</div>
                         {gh.summary.languages.length ? <div className="flex flex-wrap gap-1.5">{gh.summary.languages.map((l) => <Badge key={l.name} tone="brand">{l.name} · {l.count}</Badge>)}</div> : <span className="text-muted">Veri yok</span>}
                       </div>
+                      {(() => { const b = githubScore(gh.summary); return b && (
+                        <div className="rounded-xl border border-brand/25 bg-brand/5 p-3">
+                          <div className="flex items-center justify-between"><span className="font-medium">Otomatik GitHub puanı</span><strong className="text-lg text-brand tabular-nums">{b.total.toFixed(0)} / 100</strong></div>
+                          <div className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 text-xs text-muted sm:grid-cols-4">
+                            <span>Depo: {b.repos}/35</span><span>Aktivite: {b.activity}/30</span><span>Dil çeşitliliği: {b.languages}/20</span><span>Takipçi: {b.followers}/15</span>
+                          </div>
+                        </div>); })()}
                       <p className="text-xs text-muted">Veri zamanı: {fmtDateTime(gh.summary.fetchedAt)}</p>
                     </div>
                   )}
@@ -170,7 +178,16 @@ export default async function ApplicationDetail({ params }: { params: Promise<{ 
                 <ActionForm action={saveMyScores} className="space-y-4">
                   <input type="hidden" name="eventId" value={eventId} />
                   <input type="hidden" name="appId" value={appId} />
-                  {criteria.map((c) => {
+                  {criteria.filter((c) => c.source !== "MANUAL").map((c) => {
+                    const v = autoCriterionValue(c.source, { gpa: app.gpa, githubSummary: gh?.summary ? JSON.stringify(gh.summary) : app.githubSummary });
+                    return (
+                      <div key={c.id} className="flex items-center justify-between rounded-xl border border-border bg-surface-2/50 px-3 py-2 text-sm">
+                        <span>{c.name} <span className="text-xs text-muted">({SOURCE_LABEL[c.source]}, ağırlık {c.weight})</span></span>
+                        <strong className="tabular-nums">{v === null ? "—" : `${v.toFixed(0)} / 100`}</strong>
+                      </div>
+                    );
+                  })}
+                  {criteria.filter((c) => c.source === "MANUAL").map((c) => {
                     const mine = myScore.get(c.id);
                     const o = otherAgg(c.id);
                     return (

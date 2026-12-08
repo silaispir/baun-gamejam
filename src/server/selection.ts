@@ -20,6 +20,7 @@ const critSchema = z.object({
   weight: z.coerce.number({ invalid_type_error: "Ağırlık sayı olmalı." }).gt(0, "Ağırlık 0'dan büyük olmalı.").max(1000, "Ağırlık en fazla 1000."),
   minScore: z.coerce.number().int("Alt sınır tam sayı olmalı.").min(0).max(1000),
   maxScore: z.coerce.number().int("Üst sınır tam sayı olmalı.").min(1).max(1000),
+  source: z.enum(["MANUAL", "GITHUB", "GPA"]).default("MANUAL"),
 }).refine((c) => c.minScore < c.maxScore, { message: "Alt sınır, üst sınırdan küçük olmalı.", path: ["maxScore"] });
 
 export async function createCriterion(_: Prev, fd: FormData): R {
@@ -28,7 +29,7 @@ export async function createCriterion(_: Prev, fd: FormData): R {
     const ctx = await eventAction(d.eventId, ["ORGANIZER"]);
     assertNotArchived(ctx.event);
     const last = await db.criterion.findFirst({ where: { eventId: d.eventId, scope: "SELECTION" }, orderBy: { order: "desc" }, select: { order: true } });
-    const c = await db.criterion.create({ data: { eventId: d.eventId, scope: "SELECTION", name: d.name, weight: d.weight, minScore: d.minScore, maxScore: d.maxScore, order: (last?.order ?? 0) + 1 } });
+    const c = await db.criterion.create({ data: { eventId: d.eventId, scope: "SELECTION", source: d.source, name: d.name, weight: d.weight, minScore: d.minScore, maxScore: d.maxScore, order: (last?.order ?? 0) + 1 } });
     await audit({ actorId: ctx.user.id, eventId: d.eventId, action: "CRITERION_CREATED", entity: "Criterion", entityId: c.id });
     reval(d.eventId);
     return { ok: true, message: "Kriter eklendi. Puanları yeniden hesaplamayı unutmayın." };
@@ -47,7 +48,7 @@ export async function updateCriterion(_: Prev, fd: FormData): R {
     // Verilmiş puanlar yeni aralığın dışında kalıyorsa reddet
     const out = await db.applicationScore.count({ where: { criterionId, OR: [{ score: { lt: d.minScore } }, { score: { gt: d.maxScore } }] } });
     if (out > 0) throw new AppError(`Mevcut ${out} puan yeni aralığın dışında kalıyor; önce aralığı genişletin.`);
-    await db.criterion.update({ where: { id: criterionId }, data: { name: d.name, weight: d.weight, minScore: d.minScore, maxScore: d.maxScore } });
+    await db.criterion.update({ where: { id: criterionId }, data: { name: d.name, source: d.source, weight: d.weight, minScore: d.minScore, maxScore: d.maxScore } });
     await audit({ actorId: ctx.user.id, eventId: d.eventId, action: "CRITERION_UPDATED", entity: "Criterion", entityId: criterionId });
     reval(d.eventId);
     return { ok: true, message: "Kriter güncellendi. Puanları yeniden hesaplayın." };
@@ -156,5 +157,23 @@ export async function inviteNextWaitlist(_: Prev, fd: FormData): R {
     await inviteNextFromWaitlist(d.eventId, d.category, ctx.user.id);
     reval(d.eventId);
     return { ok: true, message: "Sıradaki yedek aday davet edildi." };
+  });
+}
+
+/** Etkinliğin tüm başvurularının GitHub özetlerini toplu günceller (4'lü eşzamanlılık, GitHub kesintisinde atlanır). */
+export async function refreshAllGithub(_: Prev, fd: FormData): R {
+  return safeAction(async () => {
+    const { eventId } = z.object({ eventId: z.string().min(1) }).parse(formObj(fd));
+    const ctx = await eventAction(eventId, ["ORGANIZER"]);
+    const { getGithubSummary } = await import("@/server/github");
+    const apps = await db.application.findMany({ where: { eventId, github: { not: null } }, select: { id: true, github: true, githubSummary: true } });
+    let ok = 0, fail = 0;
+    for (let i = 0; i < apps.length; i += 4) {
+      const res = await Promise.all(apps.slice(i, i + 4).map((a) => getGithubSummary(a, true).catch(() => ({ summary: null, unavailable: true }))));
+      for (const r of res) r.summary && !("unavailable" in r && r.unavailable) ? ok++ : fail++;
+    }
+    await audit({ actorId: ctx.user.id, eventId, action: "GITHUB_BULK_REFRESH", entity: "Event", entityId: eventId, data: { ok, fail } });
+    reval(eventId);
+    return { ok: true, message: `${apps.length} GitHub profili tarandı: ${ok} güncellendi${fail ? `, ${fail} başarısız (önbellek kullanılıyor)` : ""}. Puanları yeniden hesaplayın.` };
   });
 }

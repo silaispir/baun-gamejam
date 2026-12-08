@@ -7,6 +7,7 @@ import { queueEmail, kickOutbox } from "@/lib/mail";
 import { audit } from "@/lib/audit";
 import { fmtDateTime } from "@/lib/format";
 import { parseCfg, selectionConfigSchema } from "@/lib/settings";
+import { autoCriterionValue } from "@/server/auto-score";
 
 const APP_URL = () => process.env.APP_URL ?? "http://localhost:3000";
 type Category = "PROGRAMMER" | "DESIGNER";
@@ -144,7 +145,8 @@ export async function inviteNextFromWaitlist(eventId: string, category: Category
 export type RankRow = {
   id: string; fullName: string; studentNo: string; classYear: number; gpa: number; category: string; status: string;
   previouslyRejected: boolean; studentVerified: boolean; manualReason: string | null; computedScore: number | null;
-  base: number; bonus: number; total: number; scoredCount: number; rank: number; suggestion: "ASIL" | "YEDEK" | null;
+  base: number; bonus: number; total: number; scoredCount: number; manualCount: number; rank: number; suggestion: "ASIL" | "YEDEK" | null;
+  parts: { name: string; value: number | null; weight: number; auto: boolean }[]; hasGithub: boolean;
   invitationStatus: string | null;
 };
 
@@ -158,24 +160,33 @@ export async function computeRanking(eventId: string) {
     where: { eventId, status: { in: ["SUBMITTED", "WAITLIST", "ACCEPTED", "REJECTED"] } },
     select: {
       id: true, fullName: true, studentNo: true, classYear: true, gpa: true, category: true, status: true, previouslyRejected: true, studentVerified: true,
-      manualReason: true, computedScore: true, createdAt: true, scores: { select: { criterionId: true, score: true } }, invitation: { select: { status: true } },
+      manualReason: true, computedScore: true, createdAt: true, github: true, githubSummary: true, scores: { select: { criterionId: true, score: true } }, invitation: { select: { status: true } },
     },
   });
   const wsum = criteria.reduce((s, c) => s + c.weight, 0);
+  const manualCriteria = criteria.filter((c) => c.source === "MANUAL");
   const rows = apps.map((a) => {
     let acc = 0;
+    const parts: RankRow["parts"] = [];
     for (const c of criteria) {
-      const sc = a.scores.filter((s) => s.criterionId === c.id);
-      const range = c.maxScore - c.minScore;
-      if (sc.length && range > 0) {
-        const avg = sc.reduce((s, x) => s + x.score, 0) / sc.length;
-        acc += c.weight * Math.max(0, Math.min(100, ((avg - c.minScore) / range) * 100));
+      // Otomatik kriterler (GitHub/GNO) sistemce 0-100 hesaplanır; manuel kriterlerde organizatörlerin bağımsız puanlarının ortalaması normalize edilir
+      let v: number | null = autoCriterionValue(c.source, a);
+      if (v === null) {
+        const sc = a.scores.filter((s) => s.criterionId === c.id);
+        const range = c.maxScore - c.minScore;
+        if (sc.length && range > 0) {
+          const avg = sc.reduce((s, x) => s + x.score, 0) / sc.length;
+          v = Math.max(0, Math.min(100, ((avg - c.minScore) / range) * 100));
+        }
       }
+      if (v !== null) acc += c.weight * v;
+      parts.push({ name: c.name, value: v === null ? null : Math.round(v * 10) / 10, weight: c.weight, auto: c.source !== "MANUAL" });
     }
     const base = wsum > 0 ? acc / wsum : 0;
     const bonus = (cfg.priorityYears.includes(a.classYear) ? cfg.priorityBonus : 0) + (a.previouslyRejected ? cfg.rejectedBonus : 0);
     const total = Math.round((base + bonus) * 100) / 100;
-    return { a, base: Math.round(base * 100) / 100, bonus, total, scoredCount: new Set(a.scores.map((s) => s.criterionId)).size };
+    const scoredCount = manualCriteria.filter((c) => a.scores.some((s) => s.criterionId === c.id)).length;
+    return { a, base: Math.round(base * 100) / 100, bonus, total, scoredCount, parts };
   });
   const out: RankRow[] = [];
   const quotas: Record<string, { quota: number; occupied: number; free: number }> = {};
@@ -195,7 +206,7 @@ export async function computeRanking(eventId: string) {
       out.push({
         id: r.a.id, fullName: r.a.fullName, studentNo: r.a.studentNo, classYear: r.a.classYear, gpa: r.a.gpa, category: cat, status: r.a.status,
         previouslyRejected: r.a.previouslyRejected, studentVerified: r.a.studentVerified, manualReason: r.a.manualReason, computedScore: r.a.computedScore,
-        base: r.base, bonus: r.bonus, total: r.total, scoredCount: r.scoredCount, rank: i + 1, suggestion, invitationStatus: r.a.invitation?.status ?? null,
+        base: r.base, bonus: r.bonus, total: r.total, scoredCount: r.scoredCount, manualCount: manualCriteria.length, parts: r.parts, hasGithub: !!r.a.github, rank: i + 1, suggestion, invitationStatus: r.a.invitation?.status ?? null,
       });
     });
   }

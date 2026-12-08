@@ -243,7 +243,8 @@ export async function saveMyScores(_: Prev, fd: FormData): R {
     const ctx = await eventAction(d.eventId, ["ORGANIZER"]);
     assertNotArchived(ctx.event);
     await ownApp(d.eventId, d.appId);
-    const criteria = await db.criterion.findMany({ where: { eventId: d.eventId, scope: "SELECTION" } });
+    // Otomatik kriterler (GitHub/GNO) elle puanlanamaz
+    const criteria = await db.criterion.findMany({ where: { eventId: d.eventId, scope: "SELECTION", source: "MANUAL" } });
     const ops: { criterionId: string; score: number }[] = [];
     for (const c of criteria) {
       const v = (raw[`c_${c.id}`] ?? "").trim();

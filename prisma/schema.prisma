@@ -323,6 +323,7 @@ model Criterion {
   eventId  String
   event    Event  @relation(fields: [eventId], references: [id], onDelete: Cascade)
   scope    String // SELECTION | JURY
+  source   String @default("MANUAL") // MANUAL (organizatör puanlar) | GITHUB | GPA (otomatik hesaplanır)
   name     String
   weight   Float  @default(1)
   minScore Int    @default(0)

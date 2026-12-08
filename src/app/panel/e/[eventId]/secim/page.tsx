@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ListChecks, Mail, RefreshCw, Trash2, UserPlus, Wand2 } from "lucide-react";
+import { Github, ListChecks, Mail, RefreshCw, Trash2, UserPlus, Wand2 } from "lucide-react";
 import { eventPage } from "@/lib/event-context";
 import { db } from "@/lib/db";
 import { APP_STATUS_LABEL, CATEGORY_LABEL, INVITE_STATUS_LABEL } from "@/lib/constants";
@@ -7,7 +7,8 @@ import { fmtDateTime } from "@/lib/format";
 import { Badge, Card, CardBody, CardHeader, EmptyState, Field, PageHeader, Stat, StatusBadge, TableWrap, Tabs } from "@/components/ui";
 import { ActionButton, ActionForm, SubmitButton } from "@/components/ui/client";
 import { ManualDecisionForm } from "@/components/applications/ManualDecisionForm";
-import { applyRecommendation, createCriterion, deleteCriterion, inviteNextWaitlist, manualDecision, processExpiredInvitations, recomputeScores, updateCriterion } from "@/server/selection";
+import { applyRecommendation, createCriterion, deleteCriterion, inviteNextWaitlist, manualDecision, processExpiredInvitations, recomputeScores, refreshAllGithub, updateCriterion } from "@/server/selection";
+import { SOURCE_LABEL } from "@/server/auto-score";
 import { computeRanking, expireInvitations } from "@/server/invitations";
 
 export const metadata = { title: "Seçim ve kabul" };
@@ -52,6 +53,7 @@ async function RankingTab({ eventId, archived }: { eventId: string; archived: bo
           </div>
           {!archived && (
             <>
+              <ActionForm action={refreshAllGithub}><input type="hidden" name="eventId" value={eventId} /><SubmitButton className="btn-secondary btn-sm" pendingText="GitHub taranıyor…"><Github className="h-3.5 w-3.5" /> GitHub verilerini çek</SubmitButton></ActionForm>
               <ActionForm action={recomputeScores}><input type="hidden" name="eventId" value={eventId} /><SubmitButton className="btn-secondary btn-sm"><RefreshCw className="h-3.5 w-3.5" /> Puanları yeniden hesapla</SubmitButton></ActionForm>
               <ActionForm action={applyRecommendation} confirm="Değerlendirmedeki tüm başvurulara öneri uygulanacak: Asil adaylar KABUL edilip davet e-postası, diğerleri YEDEK olarak bilgilendirme e-postası alacak. Onaylıyor musunuz?">
                 <input type="hidden" name="eventId" value={eventId} /><SubmitButton className="btn-primary btn-sm" pendingText="Uygulanıyor…"><Wand2 className="h-3.5 w-3.5" /> Öneriyi uygula</SubmitButton>
@@ -78,10 +80,13 @@ async function RankingTab({ eventId, archived }: { eventId: string; archived: bo
                         <td className="tabular-nums text-muted">{x.rank}</td>
                         <td>
                           <Link href={`/panel/e/${eventId}/basvurular/${x.id}`} className="font-medium hover:text-brand">{x.fullName}</Link>
-                          <div className="flex flex-wrap gap-1 pt-0.5">{x.studentVerified && <Badge tone="green">Doğrulandı</Badge>}{x.previouslyRejected && <Badge tone="orange">Önceki ret</Badge>}</div>
+                          <div className="flex flex-wrap gap-1 pt-0.5">{x.studentVerified && <Badge tone="green">Doğrulandı</Badge>}{x.previouslyRejected && <Badge tone="orange">Önceki ret</Badge>}{x.hasGithub && <Badge tone="gray">GitHub</Badge>}</div>
                         </td>
                         <td className="whitespace-nowrap">{x.classYear}. sınıf · {x.gpa.toFixed(2)}</td>
-                        <td className="whitespace-nowrap tabular-nums"><strong>{x.total.toFixed(1)}</strong><div className="text-xs text-muted">{x.base.toFixed(1)} + {x.bonus} bonus{r.criteria.length ? ` · ${x.scoredCount}/${r.criteria.length} kriter` : ""}</div></td>
+                        <td className="whitespace-nowrap tabular-nums"><strong>{x.total.toFixed(1)}</strong><div className="text-xs text-muted">{x.base.toFixed(1)} + {x.bonus} bonus{x.manualCount ? ` · ${x.scoredCount}/${x.manualCount} puanlandı` : ""}</div>
+                          <details className="mt-1 text-xs"><summary className="cursor-pointer text-brand">Döküm</summary>
+                            <ul className="mt-1 space-y-0.5 text-muted">{x.parts.map((p) => <li key={p.name} className="flex justify-between gap-3"><span>{p.name}{p.auto && " ⚙"} ×{p.weight}</span><span className="tabular-nums">{p.value === null ? "—" : p.value.toFixed(0)}</span></li>)}</ul>
+                          </details></td>
                         <td><StatusBadge status={x.status} labels={APP_STATUS_LABEL} />{x.invitationStatus && <div className="mt-1 text-xs text-muted">{INVITE_STATUS_LABEL[x.invitationStatus]}</div>}</td>
                         <td>{x.suggestion ? <Badge tone={x.suggestion === "ASIL" ? "green" : "orange"}>{x.suggestion === "ASIL" ? "Asil" : "Yedek"}</Badge> : <span className="text-muted">—</span>}</td>
                         <td>
@@ -149,14 +154,15 @@ async function CriteriaTab({ eventId, archived }: { eventId: string; archived: b
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
       <Card>
-        <CardHeader title="Seçim kriterleri" description={`Toplam ağırlık: ${total}. Puan, her kriterin (ort−min)/(max−min)×100 değerlerinin ağırlıklı ortalamasıdır.`} />
+        <CardHeader title="Seçim kriterleri" description={`Toplam ağırlık: ${total}. Manuel kriterde organizatörlerin bağımsız puan ortalaması (ort−min)/(max−min)×100'e çevrilir; otomatik kriterler (⚙) sistemce 0-100 hesaplanır. Sonuç ağırlıklı ortalamadır.`} />
         <CardBody className="space-y-4">
           {criteria.length === 0 ? <EmptyState title="Kriter tanımlı değil" description="Sağdaki formdan ilk kriteri ekleyin." /> : criteria.map((c) => (
             <div key={c.id} className="rounded-xl border border-border p-4">
-              <ActionForm action={updateCriterion} className="grid gap-3 sm:grid-cols-[1fr_90px_80px_80px_auto] sm:items-end">
+              <ActionForm action={updateCriterion} className="grid gap-3 sm:grid-cols-[1fr_150px_80px_70px_70px_auto] sm:items-end">
                 <input type="hidden" name="eventId" value={eventId} />
                 <input type="hidden" name="criterionId" value={c.id} />
                 <Field label="Ad" htmlFor={`n${c.id}`}><input id={`n${c.id}`} name="name" defaultValue={c.name} required minLength={2} maxLength={80} className="input" disabled={archived} /></Field>
+                <Field label="Kaynak" htmlFor={`s${c.id}`}><SourceSelect id={`s${c.id}`} value={c.source} disabled={archived} /></Field>
                 <Field label="Ağırlık" htmlFor={`w${c.id}`}><input id={`w${c.id}`} name="weight" type="number" step="0.1" min="0.1" defaultValue={c.weight} required className="input" disabled={archived} /></Field>
                 <Field label="Min" htmlFor={`a${c.id}`}><input id={`a${c.id}`} name="minScore" type="number" defaultValue={c.minScore} required className="input" disabled={archived} /></Field>
                 <Field label="Maks" htmlFor={`b${c.id}`}><input id={`b${c.id}`} name="maxScore" type="number" defaultValue={c.maxScore} required className="input" disabled={archived} /></Field>
@@ -164,7 +170,7 @@ async function CriteriaTab({ eventId, archived }: { eventId: string; archived: b
               </ActionForm>
               {!archived && (
                 <div className="mt-2 flex items-center justify-between text-xs text-muted">
-                  <span>{c._count.appScores} puan girilmiş</span>
+                  <span>{c.source === "MANUAL" ? `${c._count.appScores} puan girilmiş` : `${SOURCE_LABEL[c.source]} — organizatör puanı gerekmez`}</span>
                   <ActionButton action={deleteCriterion} fields={{ eventId, criterionId: c.id }} className="btn-danger btn-sm" confirm={`"${c.name}" kriteri ve ona verilen ${c._count.appScores} puan kalıcı olarak silinecek. Emin misiniz?`}><Trash2 className="h-3.5 w-3.5" /> Sil</ActionButton>
                 </div>
               )}
@@ -179,6 +185,7 @@ async function CriteriaTab({ eventId, archived }: { eventId: string; archived: b
             <ActionForm action={createCriterion} resetOnSuccess className="space-y-4">
               <input type="hidden" name="eventId" value={eventId} />
               <Field label="Kriter adı" htmlFor="name" required><input id="name" name="name" required minLength={2} maxLength={80} className="input" placeholder="Örn. Portfolyo kalitesi" /></Field>
+              <Field label="Kaynak" htmlFor="source" hint="GitHub: depo sayısı, son aktivite, dil çeşitliliği, takipçi (GitHub API). GNO: not ortalaması/4."><SourceSelect id="source" value="MANUAL" /></Field>
               <Field label="Ağırlık" htmlFor="weight" required hint="0'dan büyük olmalı."><input id="weight" name="weight" type="number" step="0.1" min="0.1" defaultValue={1} required className="input" /></Field>
               <div className="grid grid-cols-2 gap-3">
                 <Field label="Min puan" htmlFor="minScore"><input id="minScore" name="minScore" type="number" defaultValue={0} required className="input" /></Field>
@@ -190,5 +197,13 @@ async function CriteriaTab({ eventId, archived }: { eventId: string; archived: b
         </Card>
       )}
     </div>
+  );
+}
+
+function SourceSelect({ id, value, disabled }: { id: string; value: string; disabled?: boolean }) {
+  return (
+    <select id={id} name="source" defaultValue={value} disabled={disabled} className="input">
+      {Object.entries(SOURCE_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+    </select>
   );
 }

@@ -131,8 +131,8 @@ async function main() {
       { eventId: e.id, type: "EXPENSE", category: "Ödül", amount: 600000, description: "Ödül kartları" },
     ] });
     // Kriterler
-    for (const [i, [n, w]] of ([["Motivasyon", 2], ["Teknik yetkinlik", 3], ["Portfolyo / GitHub", 2], ["Akademik durum", 1]] as const).entries())
-      await db.criterion.create({ data: { eventId: e.id, scope: "SELECTION", name: n, weight: w, order: i } });
+    for (const [i, [n, w, src]] of ([["Motivasyon", 2, "MANUAL"], ["Teknik yetkinlik / Portfolyo", 3, "MANUAL"], ["GitHub aktivitesi", 2, "GITHUB"], ["Akademik başarı (GNO)", 1, "GPA"]] as const).entries())
+      await db.criterion.create({ data: { eventId: e.id, scope: "SELECTION", source: src, name: n, weight: w, order: i } });
     for (const [i, [n, w]] of ([["Temaya uygunluk", 2], ["Oynanış", 3], ["Görsel/işitsel", 2], ["Özgünlük", 2], ["Teknik", 1]] as const).entries())
       await db.criterion.create({ data: { eventId: e.id, scope: "JURY", name: n, weight: w, order: i } });
     // Tarifeler (kuruş/saat)
@@ -170,10 +170,22 @@ async function main() {
   for (const [i, st] of students.slice(18, 30).entries()) await addApplication(ev3.id, st, i % 2 ? "REJECTED" : "ACCEPTED");
   for (const st of students.slice(30, 36)) await addApplication(ev4.id, st, "ACCEPTED");
 
-  // Başvurusu açık etkinlik: 24 başvuru (bazıları önceki ret)
-  for (const st of students.slice(16, 40)) {
+  // Demo öğrencinin 2025'te reddedilmiş başvurusu → 2027 başvurusunda "önceki ret" önceliği alır
+  await addApplication(ev3.id, { id: demoStudent.id, name: demoStudent.name, email: demoStudent.email, studentNo: "202299999", cat: "PROGRAMMER", year: 2, gpa: 2.9, dep: "Bilgisayar Mühendisliği" }, "REJECTED");
+
+  // Başvurusu açık etkinlik: 24 başvuru (bazıları önceki ret), iki organizatörün bağımsız puanları, önbellekli GitHub özetleri
+  const ev1Manual = await db.criterion.findMany({ where: { eventId: ev1.id, scope: "SELECTION", source: "MANUAL" } });
+  const LANGS = ["C#", "Python", "JavaScript", "C++", "GDScript", "TypeScript", "Lua"];
+  for (const [k, st] of students.slice(16, 40).entries()) {
     const prevRejected = await db.application.count({ where: { studentNo: st.studentNo, status: "REJECTED" } });
-    await addApplication(ev1.id, st, "SUBMITTED", { previouslyRejected: prevRejected > 0 });
+    const repos = Math.floor(rnd() * 25);
+    const gh = st.cat === "PROGRAMMER" ? JSON.stringify({ login: "octocat", name: st.name, profileUrl: "https://github.com/octocat", publicRepos: repos, followers: Math.floor(rnd() * 30),
+      languages: LANGS.slice(0, 1 + Math.floor(rnd() * 5)).map((name, i) => ({ name, count: 5 - i })), lastActivity: new Date(now - Math.floor(rnd() * 400) * DAY).toISOString(), fetchedAt: new Date().toISOString() }) : null;
+    const app = await addApplication(ev1.id, st, "SUBMITTED", { previouslyRejected: prevRejected > 0, githubSummary: gh, studentVerified: k % 4 !== 0 });
+    if (k % 6 === 5) continue; // bazı başvurular henüz puanlanmamış
+    for (const org of k % 3 === 0 ? [org1] : [org1, org2])
+      for (const c of ev1Manual) await db.applicationScore.create({ data: { applicationId: app.id, organizerId: org.id, criterionId: c.id, score: 3 + Math.floor(rnd() * 8) } });
+    if (k % 5 === 0) await db.applicationNote.create({ data: { applicationId: app.id, authorId: org1.id, body: "Motivasyon mektubu güçlü; mülakatta takım deneyimi sorulmalı." } });
   }
 
   // ── Jam aşamasındaki etkinlik: 18 kabul + katılımcı, takımlar, eğitimler ──
