@@ -2,8 +2,10 @@ import Link from "next/link";
 import { ActionForm, SubmitButton } from "@/components/ui/client";
 import { Field } from "@/components/ui";
 import { loginAction } from "@/server/auth-actions";
+import { DemoLogin } from "@/components/auth/DemoLogin";
 
 export const metadata = { title: "Giriş" };
+export const dynamic = "force-dynamic";
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string; sifirlandi?: string }> }) {
   const sp = await searchParams;
@@ -19,6 +21,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         <div className="flex justify-end"><Link href="/sifremi-unuttum" className="link text-sm">Şifremi unuttum</Link></div>
         <SubmitButton className="btn-primary w-full" pendingText="Giriş yapılıyor…">Giriş yap</SubmitButton>
       </ActionForm>
+      {process.env.DEMO_MODE === "1" && <DemoLogin password={process.env.DEMO_PASSWORD ?? "Demo12345!"} />}
       <p className="mt-6 text-center text-sm text-muted">Hesabın yok mu? <Link href="/kayit" className="link">Kayıt ol</Link></p>
     </>
   );
