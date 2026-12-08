@@ -78,7 +78,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
                           {!archived && (
                             <details className="relative">
                               <summary className="btn-ghost btn-sm cursor-pointer list-none text-danger"><Ban className="h-3.5 w-3.5" /> İptal</summary>
-                              <div className="absolute right-0 z-10 mt-1 w-72 rounded-xl border border-border bg-surface p-3 text-left shadow-lg">
+                              <div className="absolute right-0 z-10 mt-1 w-72 rounded-xl border border-border bg-surface p-3 text-left shadow-pop">
                                 <ActionForm action={revokeCertificate} className="space-y-2" confirm="Belge iptal edilecek ve doğrulama sayfasında geçersiz görünecek. Emin misiniz?">
                                   <input type="hidden" name="eventId" value={eventId} /><input type="hidden" name="id" value={c.id} />
                                   <label className="label" htmlFor={`rv-${c.id}`}>İptal gerekçesi (zorunlu)</label>

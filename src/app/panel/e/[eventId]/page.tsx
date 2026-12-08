@@ -37,7 +37,7 @@ export default async function EventOverview({ params, searchParams }: { params: 
     <>
       <PageHeader eyebrow={PHASE_LABEL[eventPhase(event)]} title={event.name} description="Etkinlik genel bakışı: aşamalar, duyurular ve rolünüze özel kısayollar." />
       {sp.yetkisiz === "1" && (
-        <p role="alert" className="mb-6 flex items-start gap-2 rounded-xl border border-warning/30 bg-warning/10 px-4 py-3 text-sm text-warning">
+        <p role="alert" className="mb-6 flex items-start gap-2 alert alert-warning text-sm text-warning">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden /> Girmeye çalıştığınız sayfa için bu etkinlikte yetkiniz bulunmuyor.
         </p>
       )}
@@ -55,7 +55,7 @@ export default async function EventOverview({ params, searchParams }: { params: 
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">
           {next && (
-            <div className="flex flex-wrap items-end justify-between gap-6 rounded-xl border border-border bg-[#101623] p-6 text-white">
+            <div className="flex flex-wrap items-end justify-between gap-6 rounded-xl border border-border bg-[#0f172a] p-6 text-white">
               <div>
                 <p className="font-mono text-[11px] uppercase tracking-[0.14em] opacity-60">Sıradaki kilometre taşı</p>
                 <p className="mt-2 font-display text-2xl font-semibold">{next.label}</p>

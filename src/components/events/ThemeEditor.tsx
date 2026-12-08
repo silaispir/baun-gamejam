@@ -36,7 +36,7 @@ export function ThemeEditor({ eventId, base, baseId, baseVersion, eventName }: {
             <select id="layout" name="layout" value={t.layout} onChange={set("layout")} className="input">{LAYOUTS.map((l) => <option key={l} value={l}>{LAYOUT_LABEL[l]}</option>)}</select>
           </Field>
         </div>
-        {ratio < 3 && <p role="alert" className="flex items-start gap-2 rounded-xl border border-warning/30 bg-warning/10 px-3 py-2 text-sm text-warning"><AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden /> Metin ve arka plan kontrastı düşük ({ratio.toFixed(1)}:1); en az 3:1 gerekir.</p>}
+        {ratio < 3 && <p role="alert" className="flex items-start gap-2 alert alert-warning text-sm text-warning"><AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden /> Metin ve arka plan kontrastı düşük ({ratio.toFixed(1)}:1); en az 3:1 gerekir.</p>}
 
         <div className="grid gap-4 sm:grid-cols-3">
           {([["logo", "Logo", "logoUrl", "removeLogo"], ["cover", "Kapak görseli", "coverUrl", "removeCover"], ["background", "Arka plan görseli", "backgroundUrl", "removeBackground"]] as const).map(([name, label, cur, rm]) => (
@@ -54,12 +54,12 @@ export function ThemeEditor({ eventId, base, baseId, baseVersion, eventName }: {
       <div className="lg:sticky lg:top-24 lg:self-start">
         <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted">Canlı önizleme</p>
         <link rel="stylesheet" href={fontHref(t.font)} precedence="theme-editor" />
-        <div className="overflow-hidden rounded-2xl border border-border bg-bg font-sans text-fg" style={themeStyle(view)}>
+        <div className="overflow-hidden rounded-xl border border-border bg-bg font-sans text-fg" style={themeStyle(view)}>
           <div className="relative p-6" style={{ background: cover ? `linear-gradient(rgb(var(--bg)/.7), rgb(var(--bg)/.9)), url("${cover}") center/cover` : `linear-gradient(135deg, rgb(var(--brand)/.35), rgb(var(--accent)/.25))` }}>
             <div className={t.layout === "hero" ? "text-center" : ""}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               {logo && <img src={logo} alt="" className={`mb-3 h-10 w-auto ${t.layout === "hero" ? "mx-auto" : ""}`} />}
-              <h3 className="font-display text-2xl font-bold">{eventName}</h3>
+              <h3 className="font-display text-2xl font-semibold">{eventName}</h3>
               <p className="mt-1 text-sm text-muted">Düzen: {LAYOUT_LABEL[t.layout]}</p>
               <div className={`mt-4 flex gap-2 ${t.layout === "hero" ? "justify-center" : ""}`}>
                 <span className="rounded-xl bg-brand px-4 py-2 text-sm font-semibold text-brand-fg">Başvur</span>

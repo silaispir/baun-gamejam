@@ -16,7 +16,7 @@ export async function PublicHeader() {
   const user = await getCurrentUser();
   return (
     <header className="sticky top-0 z-40">
-      <div className="hidden border-b border-white/10 bg-[#101623] text-white sm:block">
+      <div className="hidden border-b border-white/10 bg-[#0f172a] text-white sm:block">
         <div className="mx-auto flex h-8 max-w-7xl items-center justify-between px-6 font-mono text-[10.5px] uppercase tracking-[0.14em]">
           <span className="truncate opacity-80">T.C. Balıkesir Üniversitesi · Mühendislik Fakültesi · Bilgisayar Mühendisliği</span>
           <span className="hidden opacity-60 xl:inline">Oyun Geliştirme Kampı ve Game Jam Yönetim Platformu</span>

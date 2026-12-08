@@ -53,11 +53,11 @@ export default async function Page({ params }: { params: Promise<{ eventId: stri
           <CardHeader icon={<Sparkles className="h-4 w-4" />} title="Game Jam teması" />
           <CardBody>
             {theme.revealed ? (
-              theme.theme ? <p className="font-display text-2xl font-bold">{theme.theme}</p> : <p className="text-sm text-muted">Tema henüz girilmedi.</p>
+              theme.theme ? <p className="font-display text-2xl font-semibold">{theme.theme}</p> : <p className="text-sm text-muted">Tema henüz girilmedi.</p>
             ) : (
               <div className="space-y-2">
                 <p className="text-sm text-muted">Tema açıklanma zamanı: {fmtDateTime(theme.revealAt)}</p>
-                <div className="inline-block rounded-2xl bg-gray-900 p-3 text-white"><Countdown to={theme.revealAt.toISOString()} label="Temanın açıklanmasına" /></div>
+                <div className="inline-block rounded-xl bg-gray-900 p-3 text-white"><Countdown to={theme.revealAt.toISOString()} label="Temanın açıklanmasına" /></div>
               </div>
             )}
           </CardBody>

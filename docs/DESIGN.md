@@ -11,10 +11,10 @@
 ## Belirteçler (`src/app/globals.css`)
 | Belirteç | Açık | Koyu | Kullanım |
 |---|---|---|---|
-| `--bg` | #F6F5F1 (kâğıt) | #0B0D12 | Sayfa zemini |
-| `--fg` | #101623 (mürekkep) | #EAECF1 | Metin, koyu düğme (`btn-ink`) |
-| `--brand` | #1F40C4 (kobalt) | #7694FF | Birincil eylem, bağlantı |
-| `--accent` | #E8561E (sinyal turuncusu) | #FF8048 | Vurgu noktaları |
+| `--bg` | #F7F8FA (slate) | #0A0D14 | Sayfa zemini |
+| `--fg` | #0F172A (lacivert mürekkep) | #E8ECF3 | Metin, koyu düğme (`btn-ink`) |
+| `--brand` | #2540C8 (indigo-lacivert) | #7896FF | Birincil eylem, bağlantı |
+| `--accent` | #E06228 (ölçülü turuncu) | #FF8A50 | Vurgu noktaları |
 
 ## Tipografi
 - **Bricolage Grotesque:** başlıklar.
@@ -22,6 +22,9 @@
 - **Geist Mono:** etiketler (`.eyebrow`), tarih ve sayılar, tablo başlıkları.
 
 Etkinlik temasında seçilen yazı tipi yalnızca o etkinliğin başlıklarına uygulanır, gövde metni tutarlı kalır.
+
+## Durum kutuları
+`.alert` + `.alert-warning|success|danger|brand`: ince çerçeve, solda 3px renk şeridi, hafif zemin.
 
 ## Bileşenler (`src/components/ui`)
 - **`PageHeader`:** etiket + başlık + açıklama; altında ayırıcı çizgi.

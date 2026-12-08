@@ -64,7 +64,7 @@ async function RankingTab({ eventId, archived }: { eventId: string; archived: bo
         </CardBody>
       </Card>
 
-      {r.criteria.length === 0 && <p className="rounded-xl border border-warning/30 bg-warning/10 px-4 py-3 text-sm text-warning">Henüz değerlendirme kriteri tanımlanmamış; puanlar yalnızca bonuslardan oluşur. <Link className="link" href={`/panel/e/${eventId}/secim?tab=kriterler`}>Kriter ekleyin</Link>.</p>}
+      {r.criteria.length === 0 && <p className="alert alert-warning text-sm text-warning">Henüz değerlendirme kriteri tanımlanmamış; puanlar yalnızca bonuslardan oluşur. <Link className="link" href={`/panel/e/${eventId}/secim?tab=kriterler`}>Kriter ekleyin</Link>.</p>}
 
       {(["PROGRAMMER", "DESIGNER"] as const).map((cat) => {
         const list = r.rows.filter((x) => x.category === cat);

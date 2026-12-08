@@ -66,7 +66,7 @@ export default async function Page({ params }: { params: Promise<{ eventId: stri
                 {deadline ? (
                   <>
                     <p className="text-sm text-muted">{fmtDateTime(deadline)}</p>
-                    {closed ? <p className="text-sm text-danger">Süre doldu; girdileriniz salt okunur.</p> : <div className="rounded-2xl bg-gray-900 p-3 text-white"><Countdown to={deadline.toISOString()} /></div>}
+                    {closed ? <p className="text-sm text-danger">Süre doldu; girdileriniz salt okunur.</p> : <div className="rounded-xl bg-gray-900 p-3 text-white"><Countdown to={deadline.toISOString()} /></div>}
                   </>
                 ) : <p className="text-sm text-muted">Son tarih belirlenmemiş; takımlar oluşturulana kadar düzenleyebilirsiniz.</p>}
               </CardBody>

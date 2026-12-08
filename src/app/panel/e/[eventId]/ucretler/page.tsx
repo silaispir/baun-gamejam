@@ -76,7 +76,7 @@ export default async function PayoutsPage({ params, searchParams }: { params: Pr
                         <div className="font-medium">{ROLE_LABEL[c.role]} · {c.userId ? nameOf(c.userId) : "Varsayılan"}{c.sessionId && <span className="text-muted"> · {sessOf(c.sessionId)}</span>}</div>
                         <div className="text-xs text-muted">{c.sessionId ? "Oturum + kişi (en yüksek öncelik)" : c.userId ? "Kişiye özel" : "Rol varsayılanı"}</div>
                       </div>
-                      <div className="flex items-center gap-3"><span className="font-display text-lg font-bold tabular-nums">{fmtMoney(c.hourlyRate)}<span className="text-xs font-normal text-muted"> /saat</span></span>
+                      <div className="flex items-center gap-3"><span className="font-display text-lg font-semibold tabular-nums">{fmtMoney(c.hourlyRate)}<span className="text-xs font-normal text-muted"> /saat</span></span>
                         <ActionButton action={deleteRateCard} fields={{ eventId, id: c.id }} className="btn-ghost btn-sm text-danger" confirm="Tarife silinsin mi? Mevcut hakedişler değişmez."><Trash2 className="h-4 w-4" /></ActionButton>
                       </div>
                     </div>
@@ -92,7 +92,7 @@ export default async function PayoutsPage({ params, searchParams }: { params: Pr
       {tab === "hakedisler" && (
         <div className="space-y-6">
           {unapproved.length > 0 && (
-            <div className="rounded-xl border border-warning/30 bg-warning/10 p-4 text-sm">
+            <div className="alert alert-warning text-sm">
               <strong className="text-warning">{unapproved.length} oturumun gerçekleşen süresi onaylanmadı:</strong>{" "}
               {unapproved.map((s, i) => <span key={s.id}>{i > 0 && ", "}<Link href={`/panel/e/${eventId}/egitimler/${s.id}`} className="link">{s.title}</Link></span>)}
             </div>

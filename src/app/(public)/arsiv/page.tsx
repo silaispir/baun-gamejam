@@ -30,7 +30,7 @@ export default async function ArchivePage({ searchParams }: { searchParams: Prom
     <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
       <div className="mb-8">
         <div className="mb-1 text-xs font-semibold uppercase tracking-[0.16em] text-brand">Arşiv</div>
-        <h1 className="text-3xl font-bold sm:text-4xl">Geçmiş etkinlikler</h1>
+        <h1 className="text-3xl font-semibold sm:text-4xl">Geçmiş etkinlikler</h1>
         <p className="mt-2 max-w-2xl text-sm text-muted">Tamamlanan kamp ve Game Jam etkinlikleri; takımlar, oyunlar ve ödüller kendi görsel temalarıyla saklanır.</p>
       </div>
       <form method="get" className="card mb-8 flex flex-wrap items-end gap-3 p-4" role="search">
@@ -60,15 +60,19 @@ export default async function ArchivePage({ searchParams }: { searchParams: Prom
             const href = e.status === "ARCHIVED" ? `/arsiv/${e.slug}` : `/etkinlik/${e.slug}`;
             return (
               <li key={e.id}>
-                <Link href={href} className="card group flex h-full flex-col overflow-hidden transition hover:-translate-y-1 hover:border-brand/50">
-                  <div className="relative h-32" style={{ background: `linear-gradient(135deg, ${t.primaryColor}, ${t.accentColor})` }}>
+                <Link href={href} className="card group flex h-full flex-col overflow-hidden transition hover:border-fg/25 hover:shadow-pop">
+                  <div className="relative h-32 overflow-hidden text-white" style={{ background: t.primaryColor }}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    {cover && <img src={cover} alt="" className="absolute inset-0 h-full w-full object-cover" />}
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" aria-hidden />
-                    <div className="absolute left-4 top-4 flex gap-2"><Badge tone="gray" className="bg-black/50 text-white border-white/20">{e.year}</Badge>{e.status !== "ARCHIVED" && <Badge tone="green">Tamamlandı</Badge>}</div>
+                    {cover ? <img src={cover} alt="" className="absolute inset-0 h-full w-full object-cover" /> : <div className="absolute inset-0 opacity-25 [background-image:radial-gradient(#fff_1.2px,transparent_1.2px)] [background-size:16px_16px]" aria-hidden />}
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/45 to-transparent" aria-hidden />
+                    <span className="absolute right-4 top-4 h-3 w-3 rounded-sm" style={{ background: t.accentColor }} aria-hidden />
+                    <div className="absolute bottom-3 left-4 flex items-end gap-2">
+                      <span className="font-display text-4xl font-semibold leading-none tracking-tight">{e.year}</span>
+                      {e.status !== "ARCHIVED" && <Badge tone="green" className="mb-0.5">Tamamlandı</Badge>}
+                    </div>
                   </div>
                   <div className="flex flex-1 flex-col p-5">
-                    <h2 className="text-lg font-bold group-hover:text-brand">{e.name}</h2>
+                    <h2 className="text-lg font-semibold group-hover:text-brand">{e.name}</h2>
                     <p className="mt-1 line-clamp-2 text-sm text-muted">{e.description}</p>
                     <div className="mt-auto space-y-1 pt-4 text-xs text-muted">
                       <div className="flex items-center gap-1.5"><CalendarDays className="h-3.5 w-3.5" aria-hidden /> {fmtDate(e.jamStart)}</div>

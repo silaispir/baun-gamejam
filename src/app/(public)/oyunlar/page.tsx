@@ -47,7 +47,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
       <div className="mb-8">
         <div className="mb-1 text-xs font-semibold uppercase tracking-[0.14em] text-brand">Galeri</div>
-        <h1 className="text-3xl font-bold sm:text-4xl">Oyunlar</h1>
+        <h1 className="text-3xl font-semibold sm:text-4xl">Oyunlar</h1>
         <p className="mt-2 max-w-2xl text-muted">Game Jam sürecinde takımlarımızın geliştirdiği ve yayınlanan oyunlar.</p>
       </div>
 

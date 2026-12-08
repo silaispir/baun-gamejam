@@ -12,7 +12,7 @@ export function GamePlayer({ src, title }: { src: string; title: string }) {
   const [key, setKey] = useState(0);
   const frame = useRef<HTMLIFrameElement>(null);
   return (
-    <div className="overflow-hidden rounded-2xl border border-border bg-black">
+    <div className="overflow-hidden rounded-xl border border-border bg-black">
       <div className="relative aspect-video w-full">
         {started ? (
           <iframe

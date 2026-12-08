@@ -3,38 +3,41 @@
 @tailwind utilities;
 
 /*
- * Tasarım sistemi — "kurumsal editoryal + oyun dokusu"
- * Açık tema varsayılan (projeksiyon/sunum okunurluğu). Mürekkep laciverti metin, kâğıt zemin,
+ * Tasarım sistemi — "kurumsal editoryal + oyun dokusu" (slate nötrler, lacivert-indigo ana renk)
+ * Açık tema varsayılan (projeksiyon/sunum okunurluğu). Slate metin ve zemin,
  * kobalt ana renk, sinyal turuncusu vurgu. Gölge yerine ince çizgi; köşe yarıçapları küçük.
  */
 :root {
-  --bg: 246 245 241;
+  /* Soğuk nötr (slate) zemin + derin lacivert-indigo ana renk + ölçülü kehribar vurgu */
+  --bg: 247 248 250;
   --surface: 255 255 255;
-  --surface-2: 241 239 233;
-  --border: 224 221 212;
-  --fg: 16 22 35;
-  --muted: 96 102 114;
-  --brand: 31 64 196;
+  --surface-2: 241 243 247;
+  --border: 226 230 236;
+  --fg: 15 23 42;
+  --muted: 100 110 128;
+  --brand: 37 64 200;
   --brand-fg: 255 255 255;
-  --accent: 232 86 30;
-  --success: 22 128 72;
-  --warning: 176 98 8;
-  --danger: 190 32 40;
+  --accent: 224 98 40;
+  --success: 21 128 61;
+  --warning: 180 100 8;
+  --danger: 196 38 46;
+  --ink: 15 23 42;
   color-scheme: light;
 }
 .dark {
-  --bg: 11 13 18;
-  --surface: 18 21 28;
-  --surface-2: 26 30 39;
-  --border: 40 45 57;
-  --fg: 234 236 241;
-  --muted: 146 152 166;
-  --brand: 118 148 255;
-  --brand-fg: 10 14 30;
-  --accent: 255 128 72;
-  --success: 64 196 128;
-  --warning: 240 176 64;
+  --bg: 10 13 20;
+  --surface: 17 21 31;
+  --surface-2: 25 30 43;
+  --border: 38 45 61;
+  --fg: 232 236 243;
+  --muted: 142 152 172;
+  --brand: 120 150 255;
+  --brand-fg: 8 12 28;
+  --accent: 255 138 80;
+  --success: 74 200 130;
+  --warning: 240 180 70;
   --danger: 248 113 113;
+  --ink: 17 21 31;
   color-scheme: dark;
 }
 
@@ -59,6 +62,12 @@
   .btn-sm { @apply px-2.5 py-1.5 text-xs rounded-md; }
   .link { @apply font-medium text-brand underline decoration-brand/30 underline-offset-4 hover:decoration-brand; }
   .eyebrow { @apply font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-muted; }
+  .alert { @apply rounded-lg border border-l-[3px] px-4 py-3 text-sm; }
+  .alert-warning { @apply border-warning/25 border-l-warning bg-warning/[0.06]; }
+  .alert-success { @apply border-success/25 border-l-success bg-success/[0.06]; }
+  .alert-danger { @apply border-danger/25 border-l-danger bg-danger/[0.05]; }
+  .alert-brand { @apply border-brand/25 border-l-brand bg-brand/[0.05]; }
+  .icon-chip { @apply grid shrink-0 place-items-center rounded-lg border border-border bg-surface-2/60 text-fg/75; }
   .kbd { @apply rounded border border-border bg-surface-2 px-1.5 py-0.5 font-mono text-[11px]; }
   .table { @apply w-full text-sm; }
   .table th { @apply border-b border-border bg-surface-2/50 px-4 py-2.5 text-left font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-muted; }

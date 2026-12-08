@@ -51,25 +51,26 @@ async function Criteria({ eventId }: { eventId: string }) {
     <div className="space-y-6">
       <Card>
         <CardHeader title="Jüri kriterleri" description={`Toplam ağırlık: ${totalW}. Oyun puanı = Σ(ağırlık × normalize puan) / Σ ağırlık × 100. Puan girilmiş kriterin aralığı değiştirilemez ve silinemez.`} />
-        <CardBody className="space-y-4">
-          {criteria.length === 0 && <EmptyState title="Henüz kriter yok" description="Aşağıdan ilk kriteri ekleyin (ör. Oynanış, Özgünlük, Görsellik)." />}
-          {criteria.map((c) => (
-            <div key={c.id} className="rounded-xl border border-border p-4">
-              <ActionForm action={saveCriterion} className="grid gap-3 sm:grid-cols-6">
+        <CardBody className="divide-y divide-border p-0">
+          {criteria.length === 0 && <div className="p-5"><EmptyState title="Henüz kriter yok" description="Aşağıdan ilk kriteri ekleyin (ör. Oynanış, Özgünlük, Görsellik)." /></div>}
+          {criteria.map((c, i) => (
+            <div key={c.id} className="flex flex-wrap items-end gap-3 px-5 py-4">
+              <span className="mb-2.5 w-6 font-mono text-xs text-muted">{String(i + 1).padStart(2, "0")}</span>
+              <ActionForm action={saveCriterion} className="grid flex-1 items-end gap-3 sm:grid-cols-[minmax(0,2.2fr)_repeat(4,minmax(0,1fr))_auto]">
                 <input type="hidden" name="eventId" value={eventId} /><input type="hidden" name="id" value={c.id} />
-                <Field label="Ad" className="sm:col-span-2"><input name="name" className="input" defaultValue={c.name} required maxLength={60} /></Field>
+                <Field label="Ad"><input name="name" className="input" defaultValue={c.name} required maxLength={60} /></Field>
                 <Field label="Ağırlık"><input name="weight" type="number" step="0.1" min="0.1" max="100" className="input" defaultValue={c.weight} required /></Field>
                 <Field label="Min"><input name="minScore" type="number" className="input" defaultValue={c.minScore} required disabled={used.has(c.id)} /></Field>
                 <Field label="Maks"><input name="maxScore" type="number" className="input" defaultValue={c.maxScore} required disabled={used.has(c.id)} /></Field>
                 <Field label="Sıra"><input name="order" type="number" className="input" defaultValue={c.order} /></Field>
                 {used.has(c.id) && <><input type="hidden" name="minScore" value={c.minScore} /><input type="hidden" name="maxScore" value={c.maxScore} /></>}
-                <div className="flex items-center gap-2 sm:col-span-6"><SubmitButton className="btn-secondary btn-sm" pendingText="Kaydediliyor…">Kaydet</SubmitButton>{used.has(c.id) && <Badge tone="yellow">Puan girilmiş</Badge>}</div>
+                <SubmitButton className="btn-secondary btn-sm mb-0.5" pendingText="Kaydediliyor…">Kaydet</SubmitButton>
               </ActionForm>
-              {!used.has(c.id) && (
-                <div className="mt-2">
-                  <ActionButton action={deleteCriterion} fields={{ eventId, id: c.id }} className="btn-danger btn-sm" confirm={`"${c.name}" kriteri silinsin mi?`}>Sil</ActionButton>
-                </div>
-              )}
+              <div className="mb-0.5 w-[72px]">
+                {used.has(c.id)
+                  ? <Badge tone="yellow">Puanlı</Badge>
+                  : <ActionButton action={deleteCriterion} fields={{ eventId, id: c.id }} className="btn-danger btn-sm" confirm={`"${c.name}" kriteri silinsin mi?`}>Sil</ActionButton>}
+              </div>
             </div>
           ))}
         </CardBody>

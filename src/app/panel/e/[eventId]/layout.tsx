@@ -9,7 +9,7 @@ export default async function EventLayout({ children, params }: { children: Reac
   const { eventId } = await params;
   const ctx = await loadEventCtx(eventId);
   if (!ctx.admin && ctx.roles.length === 0) {
-    return <div className="card mx-auto mt-10 max-w-md p-8 text-center"><h1 className="text-xl font-bold">Erişim yok</h1><p className="mt-2 text-sm text-muted">Bu etkinlikte bir rolünüz bulunmuyor.</p></div>;
+    return <div className="card mx-auto mt-10 max-w-md p-8 text-center"><h1 className="text-xl font-semibold">Erişim yok</h1><p className="mt-2 text-sm text-muted">Bu etkinlikte bir rolünüz bulunmuyor.</p></div>;
   }
   const phase = eventPhase(ctx.event);
   return (

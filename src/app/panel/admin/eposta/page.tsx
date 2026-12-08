@@ -79,7 +79,7 @@ export default async function AdminMailPage({ searchParams }: { searchParams: Pr
         <Pagination page={page} pageCount={pageCount} makeHref={(p) => q({ sayfa: String(p) })} />
       </Card>
 
-      <h2 className="mb-1 mt-12 text-xl font-bold">E-posta şablonları</h2>
+      <h2 className="mb-1 mt-12 text-xl font-semibold">E-posta şablonları</h2>
       <p className="mb-4 max-w-3xl text-sm text-muted">
         Yer tutucular: <code className="rounded bg-surface-2 px-1">{"{{name}}"}</code> alıcı adı, <code className="rounded bg-surface-2 px-1">{"{{event}}"}</code> etkinlik adı, <code className="rounded bg-surface-2 px-1">{"{{link}}"}</code> işlem bağlantısı.
         Etkinliğe özel şablon varsa o, yoksa genel şablon, o da yoksa sistemin varsayılan metni kullanılır.

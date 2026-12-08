@@ -65,7 +65,7 @@ export default async function ApplicationDetail({ params }: { params: Promise<{ 
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <Link href={base} className="text-sm text-muted hover:text-fg">← Başvurular</Link>
-          <h1 className="mt-1 text-2xl font-bold sm:text-3xl">{app.fullName}</h1>
+          <h1 className="mt-1 text-2xl font-semibold sm:text-3xl">{app.fullName}</h1>
           <div className="mt-2 flex flex-wrap gap-1.5">
             <StatusBadge status={app.status} labels={APP_STATUS_LABEL} />
             {app.invitation && <Badge tone="brand">Davet: {INVITE_STATUS_LABEL[app.invitation.status]}</Badge>}
@@ -109,9 +109,9 @@ export default async function ApplicationDetail({ params }: { params: Promise<{ 
               {!tr || !prog ? <p className="text-muted">Bu başvuruda ayrıştırılmış transkript verisi yok (eski başvuru veya manuel giriş). PDF&apos;i açarak inceleyin.</p> : (
                 <div className="space-y-4">
                   <div className="grid grid-cols-3 gap-2">
-                    <div className="rounded-xl border border-border bg-surface-2/40 p-3"><div className="text-xs text-muted">GNO</div><div className="text-xl font-bold tabular-nums">{tr.gpa.toFixed(2)}</div></div>
-                    <div className="rounded-xl border border-border bg-surface-2/40 p-3"><div className="text-xs text-muted">Programlama</div><div className="text-xl font-bold tabular-nums">{prog.avg?.toFixed(2) ?? "—"} <span className="text-sm font-medium text-brand">({prog.score.toFixed(0)}/100)</span></div></div>
-                    <div className="rounded-xl border border-border bg-surface-2/40 p-3"><div className="text-xs text-muted" title="Programlama derslerinde kalınan deneme sayısı">Kalınan deneme</div><div className="text-xl font-bold tabular-nums">{prog.failedAttempts}</div></div>
+                    <div className="rounded-xl border border-border bg-surface-2/40 p-3"><div className="text-xs text-muted">GNO</div><div className="text-xl font-semibold tabular-nums">{tr.gpa.toFixed(2)}</div></div>
+                    <div className="rounded-xl border border-border bg-surface-2/40 p-3"><div className="text-xs text-muted">Programlama</div><div className="text-xl font-semibold tabular-nums">{prog.avg?.toFixed(2) ?? "—"} <span className="text-sm font-medium text-brand">({prog.score.toFixed(0)}/100)</span></div></div>
+                    <div className="rounded-xl border border-border bg-surface-2/40 p-3"><div className="text-xs text-muted" title="Programlama derslerinde kalınan deneme sayısı">Kalınan deneme</div><div className="text-xl font-semibold tabular-nums">{prog.failedAttempts}</div></div>
                   </div>
                   {prog.courses.length > 0 ? (
                     <div>
@@ -156,13 +156,13 @@ export default async function ApplicationDetail({ params }: { params: Promise<{ 
                 <>
                   <a href={app.github} target="_blank" rel="noopener noreferrer" className="link inline-flex items-center gap-1 break-all">{app.github} <ExternalLink className="h-3 w-3 shrink-0" /></a>
                   {gh.unavailable && (
-                    <p className="mt-3 flex items-start gap-2 rounded-xl border border-warning/30 bg-warning/10 px-3 py-2 text-warning"><TriangleAlert className="mt-0.5 h-4 w-4 shrink-0" /> GitHub&apos;a şu an ulaşılamıyor.{gh.stale ? " Son önbelleğe alınan veri gösteriliyor." : ""}</p>
+                    <p className="mt-3 flex items-start gap-2 alert alert-warning text-warning"><TriangleAlert className="mt-0.5 h-4 w-4 shrink-0" /> GitHub&apos;a şu an ulaşılamıyor.{gh.stale ? " Son önbelleğe alınan veri gösteriliyor." : ""}</p>
                   )}
                   {gh.summary && (
                     <div className="mt-3 space-y-3">
                       <div className="grid grid-cols-3 gap-3 text-center">
-                        <div className="rounded-xl bg-surface-2 p-3"><div className="text-xl font-bold">{gh.summary.publicRepos}</div><div className="text-xs text-muted">Herkese açık repo</div></div>
-                        <div className="rounded-xl bg-surface-2 p-3"><div className="text-xl font-bold">{gh.summary.followers}</div><div className="text-xs text-muted">Takipçi</div></div>
+                        <div className="rounded-xl bg-surface-2 p-3"><div className="text-xl font-semibold">{gh.summary.publicRepos}</div><div className="text-xs text-muted">Herkese açık repo</div></div>
+                        <div className="rounded-xl bg-surface-2 p-3"><div className="text-xl font-semibold">{gh.summary.followers}</div><div className="text-xs text-muted">Takipçi</div></div>
                         <div className="rounded-xl bg-surface-2 p-3"><div className="text-sm font-bold">{gh.summary.lastActivity ? fmtDate(gh.summary.lastActivity) : "—"}</div><div className="text-xs text-muted">Son aktivite</div></div>
                       </div>
                       <div>
@@ -217,7 +217,7 @@ export default async function ApplicationDetail({ params }: { params: Promise<{ 
                   <div className="col-span-2"><dt className="text-muted">Barkod (e-Devlet doğrulama)</dt><dd className="break-all font-mono font-medium">{tr.barcode ?? "—"}</dd></div>
                 </dl>
               )}
-              {trAge !== null && trAge > 90 && <p className="flex items-start gap-2 rounded-xl border border-warning/30 bg-warning/10 px-3 py-2 text-xs text-warning"><TriangleAlert className="mt-0.5 h-4 w-4 shrink-0" /> Belge {trAge} gün önce düzenlenmiş; güncel olmayabilir.</p>}
+              {trAge !== null && trAge > 90 && <p className="flex items-start gap-2 alert alert-warning text-xs text-warning"><TriangleAlert className="mt-0.5 h-4 w-4 shrink-0" /> Belge {trAge} gün önce düzenlenmiş; güncel olmayabilir.</p>}
               {tr?.barcode && <a href="https://www.turkiye.gov.tr/belge-dogrulama" target="_blank" rel="noopener noreferrer" className="btn-secondary btn-sm w-full"><ExternalLink className="h-4 w-4" /> e-Devlet&apos;te barkodu doğrula</a>}
               <p className="text-xs text-muted">Sınıf, GNO ve dersler transkriptten otomatik okunur. OBS entegrasyonu yoktur; belgeyi barkodla doğruladıktan sonra öğrencilik durumunu işaretleyin.</p>
               {!archived && (

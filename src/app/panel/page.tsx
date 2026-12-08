@@ -37,12 +37,12 @@ export default async function PanelHome({ searchParams }: { searchParams: Promis
 
       <div className="space-y-3">
         {sp.sifre && (
-          <p role="status" className="flex items-start gap-2 rounded-xl border border-success/25 bg-success/10 px-4 py-3 text-sm text-success">
+          <p role="status" className="flex items-start gap-2 alert alert-success text-sm text-success">
             <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" /> Şifreniz başarıyla güncellendi.
           </p>
         )}
         {!user.emailVerifiedAt && (
-          <div role="alert" className="flex items-start gap-3 rounded-xl border border-warning/30 bg-warning/10 px-4 py-3 text-sm">
+          <div role="alert" className="flex items-start gap-3 alert alert-warning text-sm">
             <MailWarning className="mt-0.5 h-4 w-4 shrink-0 text-warning" />
             <div>
               <p className="font-semibold text-warning">E-posta adresiniz doğrulanmamış</p>
@@ -51,7 +51,7 @@ export default async function PanelHome({ searchParams }: { searchParams: Promis
           </div>
         )}
         {pending.map((inv) => (
-          <div key={inv.id} className="flex flex-wrap items-center gap-3 rounded-xl border border-brand/30 bg-brand/10 px-4 py-3 text-sm">
+          <div key={inv.id} className="flex flex-wrap items-center gap-3 alert alert-brand text-sm">
             <AlertTriangle className="h-4 w-4 shrink-0 text-brand" />
             <div className="min-w-0 flex-1">
               <p className="font-semibold">{inv.application.event.name} — başvurunuz kabul edildi!</p>

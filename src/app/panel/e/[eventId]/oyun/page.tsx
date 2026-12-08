@@ -43,7 +43,7 @@ export default async function Page({ params }: { params: Promise<{ eventId: stri
       <PageHeader eyebrow={team.name} title="Oyun teslimi" description="Oyun bilgilerinizi kaydedin, sürüm yükleyin ve jüriye sunulacak kesin sürümü belirleyin."
         actions={game?.published ? <Link href={`/oyun/${game.slug}`} className="btn-secondary btn-sm">Herkese açık sayfa <ExternalLink className="h-3.5 w-3.5" /></Link> : undefined} />
 
-      <div className={`mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border px-5 py-4 ${locked ? "border-danger/30 bg-danger/10" : "border-border bg-surface"}`}>
+      <div className={`mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border px-5 py-4 ${locked ? "border-danger/30 bg-danger/10" : "border-border bg-surface"}`}>
         <div className="flex items-center gap-3">
           {locked ? <Lock className="h-5 w-5 text-danger" /> : <Clock className="h-5 w-5 text-brand" />}
           <div>

@@ -84,12 +84,12 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
       {preview && (
-        <div className="mb-6 flex items-center gap-2 rounded-xl border border-warning/30 bg-warning/10 px-4 py-3 text-sm text-warning"><Eye className="h-4 w-4" /> Önizleme: Bu oyun henüz herkese açık yayınlanmadı.</div>
+        <div className="mb-6 flex items-center gap-2 alert alert-warning text-sm text-warning"><Eye className="h-4 w-4" /> Önizleme: Bu oyun henüz herkese açık yayınlanmadı.</div>
       )}
       <Link href="/oyunlar" className="link text-sm">← Tüm oyunlar</Link>
       <div className="mt-3 flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold sm:text-4xl">{game.title}</h1>
+          <h1 className="text-3xl font-semibold sm:text-4xl">{game.title}</h1>
           <p className="mt-1 text-muted">{game.team.name} • <Link className="link" href={`/etkinlik/${game.event.slug}`}>{game.event.name}</Link></p>
           <div className="mt-3 flex flex-wrap gap-1.5"><Badge tone="brand">{game.genre}</Badge><Badge>{game.engine}</Badge>{techs.map((t) => <Badge key={t}>{t}</Badge>)}</div>
         </div>
@@ -112,7 +112,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
             <GamePlayer src={gamePlayUrl(playable.id)} title={game.title} />
           ) : game.coverUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={game.coverUrl} alt={`${game.title} kapak görseli`} className="aspect-video w-full rounded-2xl border border-border object-cover" />
+            <img src={game.coverUrl} alt={`${game.title} kapak görseli`} className="aspect-video w-full rounded-xl border border-border object-cover" />
           ) : null}
 
           <Card><CardHeader title="Hakkında" /><CardBody><p className="whitespace-pre-line text-sm leading-relaxed">{game.description}</p></CardBody></Card>

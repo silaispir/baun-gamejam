@@ -53,7 +53,7 @@ export function CalendarView({ items, base }: { items: ScheduleItem[]; base: str
           <h3 className="mb-3 text-sm font-semibold uppercase tracking-wider text-muted">{weekLabel(w)}</h3>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {ds.map(([k, list]) => (
-              <div key={k} className={`rounded-2xl border p-3 ${k === today ? "border-brand/60 bg-brand/5" : "border-border bg-surface-2/40"}`}>
+              <div key={k} className={`rounded-xl border p-3 ${k === today ? "border-brand/60 bg-brand/5" : "border-border bg-surface-2/40"}`}>
                 <div className="mb-2 flex items-center justify-between text-sm font-semibold capitalize">{dayLabel(k)}{k === today && <Badge tone="brand">Bugün</Badge>}</div>
                 <div className="space-y-2">{list.map((s) => <ScheduleCard key={s.id} s={s} href={`${base}/${s.id}`} />)}</div>
               </div>

@@ -22,7 +22,7 @@ export function QrPanel({ action, eventId, sessionId }: { action: FormAction; ev
 
   return (
     <div className="grid gap-5 md:grid-cols-[auto_1fr] md:items-start">
-      <div className="relative mx-auto grid h-[260px] w-[260px] place-items-center overflow-hidden rounded-2xl border border-border bg-white">
+      <div className="relative mx-auto grid h-[260px] w-[260px] place-items-center overflow-hidden rounded-xl border border-border bg-white">
         {data ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={data.dataUrl} alt="Yoklama QR kodu" width={260} height={260} className={expired ? "opacity-20 blur-sm" : ""} />

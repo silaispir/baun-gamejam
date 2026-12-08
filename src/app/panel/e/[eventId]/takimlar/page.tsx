@@ -114,7 +114,7 @@ async function CreateTab({ eventId, event, cfg }: { eventId: string; event: Even
             </ActionForm>
           } />
         <CardBody>
-          {problem && <p role="alert" className="mb-4 flex items-start gap-2 rounded-xl border border-warning/30 bg-warning/10 px-3 py-2 text-sm text-warning"><AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" /> {problem} Eksik kişi tamamlanmadan takım oluşturulamaz.</p>}
+          {problem && <p role="alert" className="mb-4 flex items-start gap-2 alert alert-warning text-sm text-warning"><AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" /> {problem} Eksik kişi tamamlanmadan takım oluşturulamaz.</p>}
           {!gen ? (
             <EmptyState title="Önizleme yok" description="“Önizleme oluştur” ile rastgele (tohumlu) dengeli bir dağıtım üretin." />
           ) : (
@@ -133,7 +133,7 @@ async function CreateTab({ eventId, event, cfg }: { eventId: string; event: Even
                 ))}
               </div>
               {hasGame ? (
-                <p role="alert" className="rounded-xl border border-danger/25 bg-danger/10 px-3 py-2 text-sm text-danger">Oyun kaydı olan takımlar bulunduğundan takımlar yeniden uygulanamaz.</p>
+                <p role="alert" className="alert alert-danger text-sm text-danger">Oyun kaydı olan takımlar bulunduğundan takımlar yeniden uygulanamaz.</p>
               ) : (
                 <ActionForm action={applyGeneration} className="space-y-3 border-t border-border pt-4"
                   confirm={existing.length ? `Mevcut ${existing.length} takım ve tüm çalışma verileri (görev, devlog, talep) SİLİNECEK. Devam edilsin mi?` : "Takımlar oluşturulacak ve tüm üyelere bildirim gönderilecek. Devam edilsin mi?"}>

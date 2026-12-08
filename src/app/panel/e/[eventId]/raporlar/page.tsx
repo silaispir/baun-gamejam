@@ -45,7 +45,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Section title="Programcı / tasarımcı" icon={<Users className="h-4 w-4" />}>
-          <DonutChart data={[{ label: "Programcı", value: a.programmers, color: "#7c3aed" }, { label: "Tasarımcı", value: a.designers, color: "#f59e0b" }]} />
+          <DonutChart data={[{ label: "Programcı", value: a.programmers, color: "rgb(var(--brand))" }, { label: "Tasarımcı", value: a.designers, color: "rgb(var(--accent))" }]} />
         </Section>
         <Section title="Sınıf dağılımı"><BarChart data={a.byClass} /></Section>
         <Section title="Fakülte dağılımı"><BarChart data={a.byFaculty} /></Section>

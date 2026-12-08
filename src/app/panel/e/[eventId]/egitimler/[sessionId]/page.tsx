@@ -161,7 +161,7 @@ export default async function SessionDetailPage({ params }: { params: Promise<{ 
               {canManage && (
                 s.feedback.length === 0 ? <p className="text-sm text-muted">Henüz değerlendirme yok.</p> : (
                   <div>
-                    <div className="flex items-end gap-2"><span className="font-display text-4xl font-bold">{avg.toFixed(2)}</span><span className="pb-1 text-sm text-muted">/ 5 · {s.feedback.length} değerlendirme</span></div>
+                    <div className="flex items-end gap-2"><span className="font-display text-4xl font-semibold">{avg.toFixed(2)}</span><span className="pb-1 text-sm text-muted">/ 5 · {s.feedback.length} değerlendirme</span></div>
                     <ul className="mt-3 space-y-2">
                       {s.feedback.filter((f) => f.comment).map((f) => <li key={f.id} className="rounded-lg bg-surface-2 p-2.5 text-sm"><span className="text-warning">{"★".repeat(f.rating)}</span> <span className="text-xs text-muted">(anonim)</span><p>{f.comment}</p></li>)}
                     </ul>

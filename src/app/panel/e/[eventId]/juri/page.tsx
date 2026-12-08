@@ -26,7 +26,7 @@ export default async function Page({ params }: { params: Promise<{ eventId: stri
           <ProgressBar value={items.length ? (done / items.length) * 100 : 0} tone="success" />
         </CardBody>
       </Card>
-      {criteria === 0 && <p className="mb-4 rounded-xl border border-warning/30 bg-warning/10 px-4 py-3 text-sm text-warning">Organizatör henüz jüri kriterlerini tanımlamadı; puanlama kriterler eklenince açılır.</p>}
+      {criteria === 0 && <p className="mb-4 alert alert-warning text-sm text-warning">Organizatör henüz jüri kriterlerini tanımlamadı; puanlama kriterler eklenince açılır.</p>}
       {items.length === 0 ? (
         <EmptyState icon={<Gavel className="h-5 w-5" />} title="Değerlendirilecek oyun yok" description="Takımlar kesin sürümlerini belirledikten (veya teslim süresi bittikten) sonra oyunlar burada listelenir." />
       ) : (
@@ -34,7 +34,7 @@ export default async function Page({ params }: { params: Promise<{ eventId: stri
           {items.map((i) => {
             const st = status.get(i.game.id);
             return (
-              <Link key={i.game.id} href={`/panel/e/${eventId}/juri/${i.game.id}`} className="card p-5 transition hover:-translate-y-0.5 hover:shadow-lg">
+              <Link key={i.game.id} href={`/panel/e/${eventId}/juri/${i.game.id}`} className="card p-5 transition hover:-translate-y-0.5 hover:shadow-pop">
                 <div className="flex items-start justify-between gap-2">
                   <h3 className="font-semibold">{i.game.title}</h3>
                   <Badge tone={st === "SUBMITTED" ? "green" : st === "DRAFT" ? "yellow" : "gray"}>{st === "SUBMITTED" ? "Gönderildi" : st === "DRAFT" ? "Taslak" : "Bekliyor"}</Badge>

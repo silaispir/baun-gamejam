@@ -17,7 +17,7 @@ export function TranscriptPicker({ required, current }: { required: boolean; cur
   return (
     <div className="space-y-3">
       <label htmlFor="transcript" className="flex cursor-pointer items-center gap-3 rounded-xl border border-dashed border-border bg-surface-2/40 px-4 py-4 transition hover:border-brand/50 hover:bg-brand/5">
-        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand/10 text-brand"><UploadCloud className="h-5 w-5" aria-hidden /></span>
+        <span className="icon-chip h-10 w-10"><UploadCloud className="h-5 w-5" aria-hidden /></span>
         <span className="min-w-0 text-sm">
           <span className="block font-medium">{current ? "Yeni transkript yükle (isteğe bağlı)" : "e-Devlet transkriptini (Not Döküm Belgesi) seç"}</span>
           <span className="block text-xs text-muted">PDF, en fazla 10 MB. e-Devlet → YÖK → Öğrenci Belgesi / Not Döküm Belgesi'nden indirdiğiniz orijinal dosya.</span>
@@ -40,7 +40,7 @@ export function TranscriptPicker({ required, current }: { required: boolean; cur
 
       {pending && <p className="flex items-center gap-2 text-sm text-muted"><Loader2 className="h-4 w-4 animate-spin" /> Transkript okunuyor…</p>}
       {err && (
-        <p role="alert" className="flex items-start gap-2 rounded-xl border border-danger/25 bg-danger/10 px-3 py-2 text-sm text-danger">
+        <p role="alert" className="flex items-start gap-2 alert alert-danger text-sm text-danger">
           <FileWarning className="mt-0.5 h-4 w-4 shrink-0" /> {err}
         </p>
       )}

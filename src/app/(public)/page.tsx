@@ -173,7 +173,7 @@ function FeaturedCard({ f, cover, now }: { f: { e: Ev & { name: string; slug: st
     : now < f.e.jamEnd ? { at: f.e.jamEnd, label: "Teslim süresinin dolmasına" } : null;
   return (
     <aside className="self-start overflow-hidden rounded-xl border border-border bg-surface shadow-pop">
-      <div className="relative bg-[#101623] px-6 pb-6 pt-5 text-white">
+      <div className="relative bg-[#0f172a] px-6 pb-6 pt-5 text-white">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         {cover && <img src={cover} alt="" className="absolute inset-0 h-full w-full object-cover opacity-25" />}
         <div className="relative">

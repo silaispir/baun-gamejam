@@ -26,7 +26,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
           <img src={theme.logoUrl} alt="" className="h-12 w-12 rounded-xl object-contain" />
         )}
         <div className="min-w-0">
-          <h1 className="truncate text-2xl font-bold sm:text-3xl">{event.name}</h1>
+          <h1 className="truncate text-2xl font-semibold sm:text-3xl">{event.name}</h1>
           <p className="text-sm text-white/60">Canlı paylaşım duvarı • otomatik güncellenir</p>
         </div>
         <span className="ml-auto inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-widest" style={{ color: accent }}>
@@ -40,7 +40,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
       ) : (
         <ul className="grid grid-cols-2 gap-3 p-4 sm:gap-4 sm:p-6 md:grid-cols-3 xl:grid-cols-5">
           {posts.map((p) => p.url && (
-            <li key={p.id} className="group relative aspect-square overflow-hidden rounded-2xl bg-white/5">
+            <li key={p.id} className="group relative aspect-square overflow-hidden rounded-xl bg-white/5">
               {p.mediaType === "VIDEO" ? (
                 <video src={p.url} autoPlay muted loop playsInline preload="metadata" className="h-full w-full object-cover" />
               ) : (

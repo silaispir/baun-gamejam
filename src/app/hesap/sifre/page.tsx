@@ -12,8 +12,8 @@ export default async function ChangePasswordPage({ searchParams }: { searchParam
     <main id="main" className="flex min-h-screen items-center justify-center px-5">
       <div className="card w-full max-w-md p-8">
         <Logo />
-        <h1 className="mt-6 text-2xl font-bold">Şifre değiştir</h1>
-        {forced && <p className="mt-2 rounded-xl border border-warning/30 bg-warning/10 px-3 py-2 text-sm text-warning">Geçici şifreyle giriş yaptınız. Devam etmek için yeni bir şifre belirlemeniz zorunludur.</p>}
+        <h1 className="mt-6 text-2xl font-semibold">Şifre değiştir</h1>
+        {forced && <p className="mt-2 alert alert-warning text-sm text-warning">Geçici şifreyle giriş yaptınız. Devam etmek için yeni bir şifre belirlemeniz zorunludur.</p>}
         <ActionForm action={changePasswordAction} className="mt-6 space-y-4">
           <Field label={forced ? "Geçici şifre" : "Mevcut şifre"} htmlFor="current"><input id="current" name="current" type="password" required className="input" autoComplete="current-password" /></Field>
           <Field label="Yeni şifre" htmlFor="password" hint="En az 10 karakter, harf ve rakam."><input id="password" name="password" type="password" required minLength={10} className="input" autoComplete="new-password" /></Field>

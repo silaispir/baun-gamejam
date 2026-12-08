@@ -39,12 +39,12 @@ export function ActionForm({ action, children, className, resetOnSuccess, confir
     >
       {children}
       {state && !state.ok && (
-        <p role="alert" className="mt-3 flex items-start gap-2 rounded-xl border border-danger/25 bg-danger/10 px-3 py-2 text-sm text-danger">
+        <p role="alert" className="col-span-full mt-3 flex items-start gap-2 alert alert-danger text-sm text-danger">
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" /> {state.error}
         </p>
       )}
       {state?.ok && showSuccess && state.message && (
-        <p role="status" className="mt-3 flex items-start gap-2 rounded-xl border border-success/25 bg-success/10 px-3 py-2 text-sm text-success">
+        <p role="status" className="col-span-full mt-3 flex items-start gap-2 alert alert-success text-sm text-success">
           <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" /> {state.message}
         </p>
       )}

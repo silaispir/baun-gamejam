@@ -43,7 +43,7 @@ export function MediaCard({ post: p, eventId, userId, isOrganizer }: { post: Med
             {!p.reported ? (
               <details className="relative">
                 <summary className="btn-ghost btn-sm cursor-pointer list-none" aria-label="Uygunsuz içerik bildir"><Flag className="h-3.5 w-3.5" /></summary>
-                <div className="absolute right-0 z-10 mt-1 w-64 rounded-xl border border-border bg-surface p-3 shadow-lg">
+                <div className="absolute right-0 z-10 mt-1 w-64 rounded-xl border border-border bg-surface p-3 shadow-pop">
                   <ActionForm action={reportPost} className="space-y-2" confirm="Bu gönderi uygunsuz içerik olarak bildirilsin mi?">
                     <input type="hidden" name="eventId" value={eventId} /><input type="hidden" name="postId" value={p.id} />
                     <label className="label" htmlFor={`r-${p.id}`}>Bildirim gerekçesi</label>

@@ -33,7 +33,7 @@ export default async function RolesPage({ params }: { params: Promise<{ eventId:
   return (
     <>
       <PageHeader title="Ekip ve roller" description="Organizatör, eğitmen, yardımcı ve jüri atamaları. Katılımcı rolü kabul akışıyla otomatik verilir." />
-      {archived && <p role="status" className="mb-6 flex items-center gap-2 rounded-xl border border-brand/25 bg-brand/10 px-4 py-3 text-sm text-brand"><Lock className="h-4 w-4" aria-hidden /> Arşivlenmiş etkinlikte roller değiştirilemez.</p>}
+      {archived && <p role="status" className="mb-6 flex items-center gap-2 alert alert-brand text-sm text-brand"><Lock className="h-4 w-4" aria-hidden /> Arşivlenmiş etkinlikte roller değiştirilemez.</p>}
 
       <fieldset disabled={archived} className="mb-8 grid gap-6 border-0 p-0 lg:grid-cols-2">
         <Card>

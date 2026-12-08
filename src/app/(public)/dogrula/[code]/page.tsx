@@ -17,8 +17,8 @@ function Shell({ tone, icon, title, children }: { tone: "ok" | "bad" | "warn"; i
     <div className="mx-auto max-w-lg px-4 py-16">
       <Card>
         <CardBody className="text-center">
-          <div className={`mx-auto mb-4 grid h-16 w-16 place-items-center rounded-2xl ${c}`}>{icon}</div>
-          <h1 className={`text-xl font-bold sm:text-2xl ${tone === "ok" ? "text-success" : tone === "bad" ? "text-danger" : ""}`}>{title}</h1>
+          <div className={`mx-auto mb-4 grid h-16 w-16 place-items-center rounded-xl ${c}`}>{icon}</div>
+          <h1 className={`text-xl font-semibold sm:text-2xl ${tone === "ok" ? "text-success" : tone === "bad" ? "text-danger" : ""}`}>{title}</h1>
           {children}
           <div className="mt-6"><Link href="/dogrula" className="link text-sm">Başka bir belgeyi doğrula</Link></div>
         </CardBody>

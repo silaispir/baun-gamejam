@@ -60,7 +60,7 @@ export default async function ArchiveEventPage({ params }: { params: Promise<{ s
       <div className="mx-auto max-w-5xl space-y-20 px-4 py-16 sm:px-6">
         <section>
           <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            {stats.map((s) => <div key={s.l} className="card p-4 text-center"><dt className="text-xs text-muted">{s.l}</dt><dd className="font-display text-3xl font-bold">{s.v}</dd></div>)}
+            {stats.map((s) => <div key={s.l} className="card p-4 text-center"><dt className="text-xs text-muted">{s.l}</dt><dd className="font-display text-3xl font-semibold">{s.v}</dd></div>)}
           </dl>
         </section>
 
@@ -72,7 +72,7 @@ export default async function ArchiveEventPage({ params }: { params: Promise<{ s
             <span>Game Jam: <b className="text-fg">{fmtDate(event.jamStart)} – {fmtDate(event.jamEnd)}</b></span>
             <ContactLine contact={event.contact} />
           </div>
-          {event.jamTheme && <div className="card mt-6 p-5"><div className="text-xs font-semibold uppercase tracking-wider text-brand">Yarışma teması</div><p className="mt-1 font-display text-2xl font-bold">{event.jamTheme}</p></div>}
+          {event.jamTheme && <div className="card mt-6 p-5"><div className="text-xs font-semibold uppercase tracking-wider text-brand">Yarışma teması</div><p className="mt-1 font-display text-2xl font-semibold">{event.jamTheme}</p></div>}
         </section>
 
         <section>
@@ -86,7 +86,7 @@ export default async function ArchiveEventPage({ params }: { params: Promise<{ s
             <ul className="grid gap-3 sm:grid-cols-2">
               {winners.map((a) => (
                 <li key={a.id} className="card flex items-center gap-4 p-4">
-                  <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-accent/15 text-accent"><AwardIcon className="h-6 w-6" aria-hidden /></span>
+                  <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-accent/15 text-accent"><AwardIcon className="h-6 w-6" aria-hidden /></span>
                   <div className="min-w-0">
                     <div className="text-xs text-muted">{a.name}</div>
                     <div className="truncate font-semibold">{a.game!.published ? <Link href={`/oyun/${a.game!.slug}`} className="hover:text-brand">{a.game!.title}</Link> : a.game!.title}</div>

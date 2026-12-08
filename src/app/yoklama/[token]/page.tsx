@@ -17,8 +17,8 @@ function Shell({ icon, title, children, tone = "brand" }: { icon: ReactNode; tit
   return (
     <main className="grid min-h-screen place-items-center bg-bg px-4 py-10">
       <div className="card w-full max-w-sm p-7 text-center">
-        <div className={`mx-auto mb-4 grid h-14 w-14 place-items-center rounded-2xl ${c}`}>{icon}</div>
-        <h1 className="text-xl font-bold">{title}</h1>
+        <div className={`mx-auto mb-4 grid h-14 w-14 place-items-center rounded-xl ${c}`}>{icon}</div>
+        <h1 className="text-xl font-semibold">{title}</h1>
         <div className="mt-3 space-y-3 text-sm text-muted">{children}</div>
       </div>
     </main>

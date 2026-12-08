@@ -25,7 +25,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
   const header = (
     <div className="mb-8">
       <Link href={`/etkinlik/${event.slug}`} className="link text-sm">← {event.name}</Link>
-      <h1 className="mt-2 text-3xl font-bold sm:text-4xl">Sonuçlar</h1>
+      <h1 className="mt-2 text-3xl font-semibold sm:text-4xl">Sonuçlar</h1>
     </div>
   );
 
@@ -38,7 +38,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
           <h2 className="text-xl font-semibold">Sonuçlar {fmtDateTime(event.resultsAt)} tarihinde açıklanacak</h2>
           <p className="mt-1 text-sm text-muted">{event.resultsPublished ? "Sonuçlar hazır; planlanan zamanda otomatik görünür olacak." : "Jüri değerlendirmesi sürüyor."}</p>
           {event.resultsAt.getTime() > Date.now() && (
-            <div className="mt-6 flex justify-center rounded-xl border border-border bg-[#101623] p-6 text-white"><Countdown to={event.resultsAt.toISOString()} /></div>
+            <div className="mt-6 flex justify-center rounded-xl border border-border bg-[#0f172a] p-6 text-white"><Countdown to={event.resultsAt.toISOString()} /></div>
           )}
         </div>
       </div>
@@ -63,7 +63,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
               <h2 id="oduller" className="mb-4 text-xl font-semibold">Ödüller</h2>
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {awards.filter((a) => a.game?.published).map((a) => (
-                  <Link key={a.id} href={`/oyun/${a.game!.slug}`} className="card overflow-hidden transition hover:-translate-y-0.5 hover:shadow-lg">
+                  <Link key={a.id} href={`/oyun/${a.game!.slug}`} className="card overflow-hidden transition hover:-translate-y-0.5 hover:shadow-pop">
                     <div className="flex items-center gap-2 bg-fg px-4 py-2 text-sm font-semibold text-bg"><Medal className="h-4 w-4" /> {a.name}</div>
                     <div className="p-4">
                       <h3 className="font-semibold">{a.game!.title}</h3>

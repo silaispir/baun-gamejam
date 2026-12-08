@@ -12,8 +12,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
   return (
     <div className="mx-auto max-w-lg px-4 py-16">
       <div className="mb-6 text-center">
-        <div className="mx-auto mb-3 grid h-14 w-14 place-items-center rounded-2xl bg-brand/10 text-brand"><ShieldCheck className="h-7 w-7" /></div>
-        <h1 className="text-2xl font-bold sm:text-3xl">Belge doğrulama</h1>
+        <div className="mx-auto mb-3 icon-chip h-14 w-14"><ShieldCheck className="h-7 w-7" /></div>
+        <h1 className="text-2xl font-semibold sm:text-3xl">Belge doğrulama</h1>
         <p className="mt-2 text-sm text-muted">Belge üzerindeki kodu (ör. BAUN-2026-AB12-CD34) girerek belgenin geçerliliğini kontrol edin.</p>
       </div>
       <Card>

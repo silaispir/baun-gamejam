@@ -34,7 +34,7 @@ export default async function MyApplicationsPage({ searchParams }: { searchParam
     <div className="mx-auto max-w-4xl">
       <PageHeader title="Başvurularım" description="Başvurularının durumunu, sonuçları ve katılım davetlerini buradan takip et." />
       {sp.yeni && (
-        <p role="status" className="mb-6 flex items-start gap-2 rounded-xl border border-success/25 bg-success/10 px-4 py-3 text-sm text-success">
+        <p role="status" className="mb-6 flex items-start gap-2 alert alert-success text-sm text-success">
           <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" /> Başvurunuz alındı. Onay e-postası adresinize gönderildi.
         </p>
       )}

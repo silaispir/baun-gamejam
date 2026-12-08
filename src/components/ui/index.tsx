@@ -114,7 +114,7 @@ export function TableWrap({ children }: { children: ReactNode }) {
 
 export function Tabs({ items, active }: { items: { href: string; label: string; key: string }[]; active: string }) {
   return (
-    <nav className="-mt-2 mb-6 flex gap-6 overflow-x-auto border-b border-border" aria-label="Sekmeler">
+    <nav className="-mt-2 mb-6 flex gap-6 overflow-x-auto overflow-y-hidden border-b border-border [scrollbar-width:none]" aria-label="Sekmeler">
       {items.map((i) => (
         <Link key={i.key} href={i.href} aria-current={i.key === active ? "page" : undefined}
           className={cn("-mb-px whitespace-nowrap border-b-2 pb-3 pt-1 text-sm font-medium transition-colors", i.key === active ? "border-fg text-fg" : "border-transparent text-muted hover:border-border hover:text-fg")}>

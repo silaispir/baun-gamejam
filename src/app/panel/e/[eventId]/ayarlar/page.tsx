@@ -27,7 +27,7 @@ export default async function SettingsPage({ params, searchParams }: { params: P
   return (
     <>
       <PageHeader title="Etkinlik ayarları" description="Bilgiler, takvim, kontenjan ve görünürlük. Değişiklikler denetim kaydına işlenir." actions={<StatusBadge status={e.status} labels={EVENT_STATUS_LABEL} />} />
-      {archived && <p role="status" className="mb-6 flex items-center gap-2 rounded-xl border border-brand/25 bg-brand/10 px-4 py-3 text-sm text-brand"><Lock className="h-4 w-4" aria-hidden /> Bu etkinlik arşivlendi; geçmiş kayıt bütünlüğü için düzenlenemez.</p>}
+      {archived && <p role="status" className="mb-6 flex items-center gap-2 alert alert-brand text-sm text-brand"><Lock className="h-4 w-4" aria-hidden /> Bu etkinlik arşivlendi; geçmiş kayıt bütünlüğü için düzenlenemez.</p>}
       <Tabs active={tab} items={TABS.map((t) => ({ ...t, href: `/panel/e/${eventId}/ayarlar?tab=${t.key}` }))} />
 
       <fieldset disabled={archived} className="min-w-0 border-0 p-0">

@@ -208,7 +208,7 @@ async function Inventory({ eventId }: { eventId: string }) {
                     <td>{e.team ? <Badge tone="orange">{e.team.name}</Badge> : <span className="text-muted">—</span>}</td>
                     <td className="text-right">
                       <div className="flex flex-wrap items-start justify-end gap-2">
-                        <details className="text-left"><summary className="btn-secondary btn-sm cursor-pointer list-none"><Pencil className="h-3.5 w-3.5" /> Düzenle</summary><div className="absolute right-4 z-10 mt-1 w-[min(92vw,720px)] rounded-xl border border-border bg-surface p-4 shadow-lg">{form(e)}</div></details>
+                        <details className="text-left"><summary className="btn-secondary btn-sm cursor-pointer list-none"><Pencil className="h-3.5 w-3.5" /> Düzenle</summary><div className="absolute right-4 z-10 mt-1 w-[min(92vw,720px)] rounded-xl border border-border bg-surface p-4 shadow-pop">{form(e)}</div></details>
                         <Del action={deleteEquipment} eventId={eventId} id={e.id} confirm="Ekipman silinsin mi?" />
                       </div>
                     </td>

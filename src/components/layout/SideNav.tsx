@@ -67,7 +67,7 @@ export function SideNav({ groups: baseGroups, header, eventMenus = {}, allSectio
       {open && (
         <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true">
           <div className="absolute inset-0 bg-black/50" onClick={() => setOpen(false)} />
-          <div className="absolute inset-y-0 left-0 w-72 overflow-y-auto bg-surface px-3 py-6 shadow-2xl">
+          <div className="absolute inset-y-0 left-0 w-72 overflow-y-auto bg-surface px-3 py-6 shadow-pop">
             <button className="btn-ghost btn-sm mb-4" onClick={() => setOpen(false)} aria-label="Menüyü kapat"><X className="h-4 w-4" /> Kapat</button>
             {nav}
           </div>

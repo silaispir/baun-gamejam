@@ -18,7 +18,7 @@ export const dynamic = "force-dynamic";
 function Notice({ icon, title, children, action }: { icon: React.ReactNode; title: string; children: React.ReactNode; action?: React.ReactNode }) {
   return (
     <Card><CardBody className="flex flex-col items-center gap-3 py-12 text-center">
-      <div className="grid h-12 w-12 place-items-center rounded-2xl bg-brand/10 text-brand">{icon}</div>
+      <div className="icon-chip h-12 w-12">{icon}</div>
       <h2 className="text-lg font-semibold">{title}</h2>
       <div className="max-w-md text-sm text-muted">{children}</div>
       {action}
@@ -41,7 +41,7 @@ export default async function ApplyPage({ params }: { params: Promise<{ slug: st
   const head = (
     <div className="mb-8">
       <Link href={`/etkinlik/${slug}`} className="text-sm text-muted hover:text-fg">← {event.name}</Link>
-      <h1 className="mt-2 text-3xl font-bold">Başvuru formu</h1>
+      <h1 className="mt-2 text-3xl font-semibold">Başvuru formu</h1>
       <p className="mt-1 text-sm text-muted">Başvuru dönemi: {fmtDateTime(event.applicationStart)} – {fmtDateTime(event.applicationEnd)}</p>
     </div>
   );
@@ -91,12 +91,12 @@ export default async function ApplyPage({ params }: { params: Promise<{ slug: st
     <Card>
       <CardBody>
         {existing && (
-          <p className="mb-6 flex items-start gap-2 rounded-xl border border-success/25 bg-success/10 px-3 py-2 text-sm text-success">
+          <p className="mb-6 flex items-start gap-2 alert alert-success text-sm text-success">
             <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" /> Başvurunuz alındı. {fmtDateTime(event.applicationEnd)} tarihine kadar aşağıdaki bilgileri güncelleyebilirsiniz.
           </p>
         )}
         {process.env.DEMO_MODE === "1" && (
-          <p className="mb-6 rounded-xl border border-warning/30 bg-warning/10 px-3 py-2 text-xs text-warning">
+          <p className="mb-6 alert alert-warning text-xs text-warning">
             Demo modu: Demo öğrenci hesabı (öğrenci no 202299999) için <a href="/demo/sentetik-transkript-demo-ogrenci.pdf" download className="font-semibold underline">sentetik transkript PDF&apos;ini indirip</a> aşağıya yükleyebilirsiniz. Gerçek öğrenci verisi değildir.
           </p>
         )}

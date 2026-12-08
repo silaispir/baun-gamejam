@@ -24,7 +24,7 @@ export function ReviewForm({ eventId, gameId, criteria, feedback, locked }: { ev
       <input type="hidden" name="eventId" value={eventId} />
       <input type="hidden" name="gameId" value={gameId} />
       {locked && (
-        <p className="flex items-center gap-2 rounded-xl border border-success/25 bg-success/10 px-3 py-2 text-sm text-success"><Lock className="h-4 w-4" /> Bu değerlendirme gönderildi ve artık değiştirilemez.</p>
+        <p className="flex items-center gap-2 alert alert-success text-sm text-success"><Lock className="h-4 w-4" /> Bu değerlendirme gönderildi ve artık değiştirilemez.</p>
       )}
       <div className="space-y-4">
         {criteria.map((c) => {
@@ -62,8 +62,8 @@ export function ReviewForm({ eventId, gameId, criteria, feedback, locked }: { ev
           </button>
         </div>
       )}
-      {state && !state.ok && <p role="alert" className="flex items-start gap-2 rounded-xl border border-danger/25 bg-danger/10 px-3 py-2 text-sm text-danger"><AlertCircle className="mt-0.5 h-4 w-4 shrink-0" /> {state.error}</p>}
-      {state?.ok && <p role="status" className="flex items-start gap-2 rounded-xl border border-success/25 bg-success/10 px-3 py-2 text-sm text-success"><CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" /> {state.message}</p>}
+      {state && !state.ok && <p role="alert" className="flex items-start gap-2 alert alert-danger text-sm text-danger"><AlertCircle className="mt-0.5 h-4 w-4 shrink-0" /> {state.error}</p>}
+      {state?.ok && <p role="status" className="flex items-start gap-2 alert alert-success text-sm text-success"><CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" /> {state.message}</p>}
     </form>
   );
 }
