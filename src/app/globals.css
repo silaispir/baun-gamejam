@@ -2,68 +2,75 @@
 @tailwind components;
 @tailwind utilities;
 
+/*
+ * Tasarım sistemi — "kurumsal editoryal + oyun dokusu"
+ * Açık tema varsayılan (projeksiyon/sunum okunurluğu). Mürekkep laciverti metin, kâğıt zemin,
+ * kobalt ana renk, sinyal turuncusu vurgu. Gölge yerine ince çizgi; köşe yarıçapları küçük.
+ */
 :root {
-  --bg: 248 247 252;
+  --bg: 246 245 241;
   --surface: 255 255 255;
-  --surface-2: 243 241 249;
-  --border: 226 223 236;
-  --fg: 20 18 33;
-  --muted: 107 104 128;
-  --brand: 109 40 217;
+  --surface-2: 241 239 233;
+  --border: 224 221 212;
+  --fg: 16 22 35;
+  --muted: 96 102 114;
+  --brand: 31 64 196;
   --brand-fg: 255 255 255;
-  --accent: 217 119 6;
-  --success: 22 163 74;
-  --warning: 202 138 4;
-  --danger: 220 38 38;
+  --accent: 232 86 30;
+  --success: 22 128 72;
+  --warning: 176 98 8;
+  --danger: 190 32 40;
   color-scheme: light;
 }
 .dark {
-  --bg: 9 9 16;
-  --surface: 18 17 28;
-  --surface-2: 26 25 40;
-  --border: 41 39 60;
-  --fg: 240 239 247;
-  --muted: 148 145 172;
-  --brand: 139 92 246;
-  --brand-fg: 255 255 255;
-  --accent: 245 158 11;
-  --success: 34 197 94;
-  --warning: 234 179 8;
+  --bg: 11 13 18;
+  --surface: 18 21 28;
+  --surface-2: 26 30 39;
+  --border: 40 45 57;
+  --fg: 234 236 241;
+  --muted: 146 152 166;
+  --brand: 118 148 255;
+  --brand-fg: 10 14 30;
+  --accent: 255 128 72;
+  --success: 64 196 128;
+  --warning: 240 176 64;
   --danger: 248 113 113;
   color-scheme: dark;
 }
 
 @layer base {
-  html { -webkit-text-size-adjust: 100%; }
-  body { @apply bg-bg text-fg font-sans antialiased; }
-  h1, h2, h3 { @apply font-display tracking-tight; }
-  :focus-visible { outline: 2px solid rgb(var(--brand)); outline-offset: 2px; border-radius: 6px; }
-  ::selection { background: rgb(var(--brand) / 0.3); }
+  html { -webkit-text-size-adjust: 100%; text-rendering: optimizeLegibility; }
+  body { @apply bg-bg text-fg font-sans antialiased; font-feature-settings: "ss01", "cv11"; }
+  h1, h2, h3 { @apply font-display; letter-spacing: -0.02em; }
+  :focus-visible { outline: 2px solid rgb(var(--brand)); outline-offset: 2px; border-radius: 4px; }
+  ::selection { background: rgb(var(--brand) / 0.18); }
 }
 
 @layer components {
-  .card { @apply rounded-2xl border border-border bg-surface shadow-card; }
-  .input { @apply w-full rounded-xl border border-border bg-surface-2/60 px-3.5 py-2.5 text-sm text-fg placeholder:text-muted/70 transition focus:border-brand focus:bg-surface focus:outline-none focus:ring-4 focus:ring-brand/15 disabled:opacity-60; }
-  .label { @apply mb-1.5 block text-[13px] font-medium text-fg/90; }
-  .btn { @apply inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl px-4 py-2.5 text-sm font-semibold transition active:scale-[.98] disabled:pointer-events-none disabled:opacity-50; }
-  .btn-primary { @apply btn bg-brand text-brand-fg shadow-[0_8px_24px_-8px_rgb(var(--brand)/0.6)] hover:brightness-110; }
-  .btn-secondary { @apply btn border border-border bg-surface hover:bg-surface-2; }
+  .card { @apply rounded-xl border border-border bg-surface; }
+  .input { @apply w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-fg shadow-[inset_0_1px_0_rgb(0_0_0/0.02)] placeholder:text-muted/70 transition-colors focus:border-brand focus:outline-none focus:ring-[3px] focus:ring-brand/15 disabled:bg-surface-2 disabled:opacity-70; }
+  .label { @apply mb-1.5 block text-[13px] font-medium text-fg; }
+  .btn { @apply inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg px-3.5 py-2 text-sm font-medium transition-colors disabled:pointer-events-none disabled:opacity-50; }
+  .btn-primary { @apply btn bg-brand text-brand-fg hover:bg-brand/90; }
+  .btn-ink { @apply btn bg-fg text-bg hover:bg-fg/85; }
+  .btn-secondary { @apply btn border border-border bg-surface text-fg hover:border-fg/25 hover:bg-surface-2/60; }
   .btn-ghost { @apply btn text-muted hover:bg-surface-2 hover:text-fg; }
-  .btn-danger { @apply btn bg-danger/10 text-danger hover:bg-danger/20; }
-  .btn-sm { @apply px-3 py-1.5 text-xs rounded-lg; }
-  .link { @apply font-medium text-brand underline-offset-4 hover:underline; }
+  .btn-danger { @apply btn border border-danger/25 bg-danger/[0.06] text-danger hover:bg-danger/10; }
+  .btn-sm { @apply px-2.5 py-1.5 text-xs rounded-md; }
+  .link { @apply font-medium text-brand underline decoration-brand/30 underline-offset-4 hover:decoration-brand; }
+  .eyebrow { @apply font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-muted; }
+  .kbd { @apply rounded border border-border bg-surface-2 px-1.5 py-0.5 font-mono text-[11px]; }
   .table { @apply w-full text-sm; }
-  .table th { @apply border-b border-border px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted; }
-  .table td { @apply border-b border-border/60 px-4 py-3 align-middle; }
+  .table th { @apply border-b border-border bg-surface-2/50 px-4 py-2.5 text-left font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-muted; }
+  .table td { @apply border-b border-border/70 px-4 py-3 align-middle; }
   .table tr:last-child td { @apply border-b-0; }
-  .table tbody tr { @apply transition hover:bg-surface-2/50; }
-  .grid-bg {
-    background-image: linear-gradient(rgb(var(--border) / 0.5) 1px, transparent 1px), linear-gradient(90deg, rgb(var(--border) / 0.5) 1px, transparent 1px);
-    background-size: 40px 40px;
-    mask-image: radial-gradient(ellipse at top, black 30%, transparent 75%);
-  }
-  .glow { background: radial-gradient(600px circle at 50% 0%, rgb(var(--brand) / 0.22), transparent 70%); }
-  .pixel-text { text-shadow: 3px 3px 0 rgb(var(--brand) / 0.35); }
+  .table tbody tr { @apply transition-colors hover:bg-surface-2/40; }
+  /* Dekor: ince nokta ızgara ve cetvel çizgisi */
+  .dot-grid { background-image: radial-gradient(rgb(var(--fg) / 0.09) 1px, transparent 1px); background-size: 18px 18px; }
+  .grid-bg { background-image: linear-gradient(rgb(var(--border) / 0.7) 1px, transparent 1px), linear-gradient(90deg, rgb(var(--border) / 0.7) 1px, transparent 1px); background-size: 48px 48px; }
+  .glow { background: none; }
+  .pixel-text { text-shadow: none; }
+  .tick-rule { background-image: repeating-linear-gradient(90deg, rgb(var(--border)) 0 1px, transparent 1px 12px); height: 8px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

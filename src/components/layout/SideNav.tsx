@@ -36,21 +36,21 @@ export function SideNav({ groups: baseGroups, header, eventMenus = {}, allSectio
   const [open, setOpen] = useState(false);
   const isActive = (href: string, exact?: boolean) => (exact ? path === href : path === href || path.startsWith(href + "/"));
   const nav = (
-    <nav aria-label="Panel menüsü" className="space-y-6">
+    <nav aria-label="Panel menüsü" className="space-y-7">
       {header}
       {groups.map((g) => (
         <div key={g.title}>
-          <div className="mb-2 px-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted/80">{g.title}</div>
+          <div className="eyebrow mb-2 truncate px-3 !text-[10px]">{g.title}</div>
           <ul className="space-y-0.5">
             {g.items.map((i) => {
               const active = isActive(i.href, i.exact);
               return (
                 <li key={i.href}>
                   <Link href={i.href} onClick={() => setOpen(false)} aria-current={active ? "page" : undefined}
-                    className={clsx("flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm transition", active ? "bg-brand/12 font-semibold text-brand" : "text-muted hover:bg-surface-2 hover:text-fg")}>
+                    className={clsx("relative flex items-center gap-2.5 rounded-md px-3 py-[7px] text-[13.5px] transition-colors [&_svg]:h-4 [&_svg]:w-4", active ? "bg-surface font-medium text-fg shadow-card ring-1 ring-border before:absolute before:-left-3 before:top-1.5 before:bottom-1.5 before:w-[3px] before:rounded-r before:bg-accent" : "text-muted hover:bg-surface/70 hover:text-fg")}>
                     <Icon name={i.icon} />
                     <span className="truncate">{i.label}</span>
-                    {!!i.badge && <span className="ml-auto rounded-full bg-brand px-1.5 text-[10px] font-bold text-white">{i.badge}</span>}
+                    {!!i.badge && <span className="ml-auto rounded bg-accent px-1.5 font-mono text-[10px] font-semibold text-white">{i.badge}</span>}
                   </Link>
                 </li>
               );
@@ -62,8 +62,8 @@ export function SideNav({ groups: baseGroups, header, eventMenus = {}, allSectio
   );
   return (
     <>
-      <button className="btn-secondary btn-sm fixed bottom-4 right-4 z-50 shadow-lg lg:hidden" onClick={() => setOpen(true)} aria-label="Menüyü aç"><Menu className="h-4 w-4" /> Menü</button>
-      <aside className="sticky top-16 hidden h-[calc(100vh-4rem)] w-64 shrink-0 overflow-y-auto border-r border-border px-3 py-6 lg:block">{nav}</aside>
+      <button className="btn-ink btn-sm fixed bottom-4 right-4 z-50 shadow-pop lg:hidden" onClick={() => setOpen(true)} aria-label="Menüyü aç"><Menu className="h-4 w-4" /> Menü</button>
+      <aside className="sticky top-14 hidden h-[calc(100vh-3.5rem)] w-[248px] shrink-0 overflow-y-auto border-r border-border bg-surface-2/40 px-3 py-6 lg:block">{nav}</aside>
       {open && (
         <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true">
           <div className="absolute inset-0 bg-black/50" onClick={() => setOpen(false)} />

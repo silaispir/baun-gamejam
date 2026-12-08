@@ -137,7 +137,7 @@ async function main() {
   ] });
 
   // ── Etkinlik fabrikası ──
-  type EvOpts = { slug: string; name: string; year: number; status: string; off: number; theme: { primary: string; accent: string; bg: string; font: string; layout: string }; jamTheme: string };
+  type EvOpts = { slug: string; name: string; year: number; status: string; off: number; theme: { primary: string; accent: string; bg: string; text: string; font: string; layout: string }; jamTheme: string };
   async function createEvent(o: EvOpts) {
     const e = await db.event.create({
       data: {
@@ -152,7 +152,7 @@ async function main() {
         creativeConfig: JSON.stringify({ fields: [{ kind: "CONCEPT", count: 2, label: "Kavram" }, { kind: "COLOR", count: 2, label: "Renk" }, { kind: "SENTENCE", count: 1, label: "Cümle" }], deadline: d(o.off - 5).toISOString() }),
       },
     });
-    await db.eventTheme.create({ data: { eventId: e.id, version: 1, isActive: true, primaryColor: o.theme.primary, accentColor: o.theme.accent, bgColor: o.theme.bg, font: o.theme.font, layout: o.theme.layout } });
+    await db.eventTheme.create({ data: { eventId: e.id, version: 1, isActive: true, primaryColor: o.theme.primary, accentColor: o.theme.accent, bgColor: o.theme.bg, textColor: o.theme.text, font: o.theme.font, layout: o.theme.layout } });
     for (const [userId, role] of [[org1.id, "ORGANIZER"], [org2.id, "ORGANIZER"], [ins1.id, "INSTRUCTOR"], [ins2.id, "INSTRUCTOR"], [ast1.id, "ASSISTANT"], [jury1.id, "JURY"], [jury2.id, "JURY"]] as const)
       await db.eventRole.create({ data: { eventId: e.id, userId, role } });
     await db.faq.createMany({ data: [
@@ -196,16 +196,16 @@ async function main() {
   }
 
   // ── (4) Arşivlenmiş 2024 ──
-  const ev4 = await createEvent({ slug: "game-jam-2024", name: "BAÜN Game Jam 2024", year: 2024, status: "ARCHIVED", off: -700, jamTheme: "Tek Tuş", theme: { primary: "#0ea5e9", accent: "#f43f5e", bg: "#07131f", font: "Press Start 2P", layout: "minimal" } });
+  const ev4 = await createEvent({ slug: "game-jam-2024", name: "BAÜN Game Jam 2024", year: 2024, status: "ARCHIVED", off: -700, jamTheme: "Tek Tuş", theme: { primary: "#334155", accent: "#e11d48", bg: "#f4f4f2", text: "#111827", font: "Space Grotesk", layout: "minimal" } });
   // ── (3) Tamamlanmış 2025 ──
-  const ev3 = await createEvent({ slug: "game-jam-2025", name: "BAÜN Game Jam 2025", year: 2025, status: "PUBLISHED", off: -330, jamTheme: "Döngü", theme: { primary: "#10b981", accent: "#facc15", bg: "#06140f", font: "Outfit", layout: "split" } });
+  const ev3 = await createEvent({ slug: "game-jam-2025", name: "BAÜN Game Jam 2025", year: 2025, status: "PUBLISHED", off: -330, jamTheme: "Döngü", theme: { primary: "#0f766e", accent: "#d97706", bg: "#f5f6f3", text: "#0f1c1a", font: "Outfit", layout: "split" } });
   // ── (2) Jam aşamasında ──
-  const ev2 = await createEvent({ slug: "kis-kampi-2026", name: "Kış Kampı & Game Jam 2026", year: 2026, status: "PUBLISHED", off: 1, jamTheme: "Yankı", theme: { primary: "#8b5cf6", accent: "#f59e0b", bg: "#0b0a14", font: "Space Grotesk", layout: "hero" } });
+  const ev2 = await createEvent({ slug: "kis-kampi-2026", name: "Kış Kampı & Game Jam 2026", year: 2026, status: "PUBLISHED", off: 1, jamTheme: "Yankı", theme: { primary: "#4f6bff", accent: "#ff8048", bg: "#0e1320", text: "#e8ebf2", font: "Space Grotesk", layout: "hero" } });
   // ── (1) Başvurusu açık ──
-  const ev1 = await createEvent({ slug: "bahar-jam-2027", name: "Bahar Game Jam 2027", year: 2027, status: "PUBLISHED", off: 60, jamTheme: "Gizli", theme: { primary: "#ec4899", accent: "#22d3ee", bg: "#12061a", font: "Poppins", layout: "hero" } });
+  const ev1 = await createEvent({ slug: "bahar-jam-2027", name: "Bahar Game Jam 2027", year: 2027, status: "PUBLISHED", off: 60, jamTheme: "Gizli", theme: { primary: "#1f40c4", accent: "#e8561e", bg: "#f6f5f1", text: "#101623", font: "Space Grotesk", layout: "hero" } });
   await db.event.update({ where: { id: ev1.id }, data: { applicationStart: d(-5), applicationEnd: d(12, 23) } });
   // Taslak etkinlik (yayın önizlemesi için)
-  await createEvent({ slug: "yaz-okulu-2027", name: "Yaz Oyun Okulu 2027 (Taslak)", year: 2027, status: "DRAFT", off: 200, jamTheme: "—", theme: { primary: "#f97316", accent: "#84cc16", bg: "#140a04", font: "Rubik", layout: "split" } });
+  await createEvent({ slug: "yaz-okulu-2027", name: "Yaz Oyun Okulu 2027 (Taslak)", year: 2027, status: "DRAFT", off: 200, jamTheme: "—", theme: { primary: "#b45309", accent: "#1f40c4", bg: "#faf7f2", text: "#1c1410", font: "Rubik", layout: "split" } });
 
   // Geçmiş etkinlikler: bazı öğrenciler reddedilmiş → yeni başvurularında öncelik
   for (const [i, st] of students.slice(18, 30).entries()) await addApplication(ev3.id, st, i % 2 ? "REJECTED" : "ACCEPTED");

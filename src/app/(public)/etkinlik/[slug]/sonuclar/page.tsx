@@ -38,7 +38,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
           <h2 className="text-xl font-semibold">Sonuçlar {fmtDateTime(event.resultsAt)} tarihinde açıklanacak</h2>
           <p className="mt-1 text-sm text-muted">{event.resultsPublished ? "Sonuçlar hazır; planlanan zamanda otomatik görünür olacak." : "Jüri değerlendirmesi sürüyor."}</p>
           {event.resultsAt.getTime() > Date.now() && (
-            <div className="mt-6 flex justify-center rounded-2xl bg-gradient-to-br from-brand to-accent p-5 text-white"><Countdown to={event.resultsAt.toISOString()} /></div>
+            <div className="mt-6 flex justify-center rounded-xl border border-border bg-[#101623] p-6 text-white"><Countdown to={event.resultsAt.toISOString()} /></div>
           )}
         </div>
       </div>
@@ -64,7 +64,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {awards.filter((a) => a.game?.published).map((a) => (
                   <Link key={a.id} href={`/oyun/${a.game!.slug}`} className="card overflow-hidden transition hover:-translate-y-0.5 hover:shadow-lg">
-                    <div className="flex items-center gap-2 bg-gradient-to-r from-brand to-accent px-4 py-2 text-sm font-semibold text-white"><Medal className="h-4 w-4" /> {a.name}</div>
+                    <div className="flex items-center gap-2 bg-fg px-4 py-2 text-sm font-semibold text-bg"><Medal className="h-4 w-4" /> {a.name}</div>
                     <div className="p-4">
                       <h3 className="font-semibold">{a.game!.title}</h3>
                       <p className="text-sm text-muted">{a.game!.team.name}</p>

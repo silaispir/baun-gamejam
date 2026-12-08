@@ -43,7 +43,7 @@ export default async function EventOverview({ params, searchParams }: { params: 
       )}
 
       {counts && (
-        <div className="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-5">
+        <div className="mb-8 grid grid-cols-2 gap-3 lg:grid-cols-5">
           <Stat label="Başvuru" value={counts[0]} icon={<Inbox className="h-4 w-4" />} />
           <Stat label="Kabul edilen" value={counts[1]} icon={<CheckCircle2 className="h-4 w-4" />} tone="success" />
           <Stat label="Katılımcı" value={counts[2]} icon={<UserCheck className="h-4 w-4" />} tone="accent" />
@@ -55,14 +55,14 @@ export default async function EventOverview({ params, searchParams }: { params: 
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">
           {next && (
-            <Card>
-              <CardBody className="bg-gradient-to-br from-brand/15 to-accent/10">
-                <p className="text-sm text-muted">Sıradaki kilometre taşı</p>
-                <p className="text-xl font-bold">{next.label}</p>
-                <p className="mb-4 text-sm text-muted">{fmtDateTime(next.at)}</p>
-                <Countdown to={next.at.toISOString()} />
-              </CardBody>
-            </Card>
+            <div className="flex flex-wrap items-end justify-between gap-6 rounded-xl border border-border bg-[#101623] p-6 text-white">
+              <div>
+                <p className="font-mono text-[11px] uppercase tracking-[0.14em] opacity-60">Sıradaki kilometre taşı</p>
+                <p className="mt-2 font-display text-2xl font-semibold">{next.label}</p>
+                <p className="mt-1 text-sm opacity-60">{fmtDateTime(next.at)}</p>
+              </div>
+              <Countdown to={next.at.toISOString()} />
+            </div>
           )}
           <Card>
             <CardHeader title="Aşamalar" description="Etkinlik takvimi" />
@@ -92,8 +92,8 @@ export default async function EventOverview({ params, searchParams }: { params: 
               <ul className="p-2">
                 {links.filter((l) => l.group === g).map((l) => (
                   <li key={l.key}>
-                    <Link href={`/panel/e/${eventId}/${l.key}`} className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition hover:bg-surface-2">
-                      <span className="grid h-8 w-8 place-items-center rounded-lg bg-brand/10 text-brand"><Icon name={l.icon} className="h-4 w-4" /></span>{l.label}
+                    <Link href={`/panel/e/${eventId}/${l.key}`} className="group flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors hover:bg-surface-2/70">
+                      <span className="grid h-7 w-7 place-items-center rounded-md border border-border text-fg/70 group-hover:border-fg group-hover:bg-fg group-hover:text-bg"><Icon name={l.icon} className="h-3.5 w-3.5" /></span>{l.label}
                     </Link>
                   </li>
                 ))}

@@ -98,12 +98,15 @@ export function Countdown({ to, className, label }: { to: string; className?: st
   ];
   return (
     <div className={className} aria-live="off">
-      {label && <div className="mb-2 text-xs font-semibold uppercase tracking-[0.14em] opacity-70">{label}</div>}
-      <div className="flex gap-2 sm:gap-3">
-        {parts.map((p) => (
-          <div key={p.l} className="min-w-[64px] rounded-xl border border-white/10 bg-black/25 px-3 py-2 text-center backdrop-blur">
-            <div className="font-display text-2xl font-bold tabular-nums sm:text-3xl" suppressHydrationWarning>{now === null ? "--" : String(p.v).padStart(2, "0")}</div>
-            <div className="text-[11px] uppercase tracking-wider opacity-70">{p.l}</div>
+      {label && <div className="eyebrow mb-2 !text-current opacity-70">{label}</div>}
+      <div className="flex items-end gap-1 font-mono tabular-nums">
+        {parts.map((p, i) => (
+          <div key={p.l} className="flex items-end gap-1">
+            {i > 0 && <span className="pb-4 text-xl opacity-30">:</span>}
+            <div className="text-center">
+              <div className="text-3xl font-semibold leading-none tracking-tight sm:text-4xl" suppressHydrationWarning>{now === null ? "--" : String(p.v).padStart(2, "0")}</div>
+              <div className="mt-1.5 text-[10px] uppercase tracking-[0.16em] opacity-60">{p.l}</div>
+            </div>
           </div>
         ))}
       </div>

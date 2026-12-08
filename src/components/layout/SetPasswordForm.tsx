@@ -9,7 +9,7 @@ export function SetPasswordForm({ token, type }: { token: string; type: "PASSWOR
       <input type="hidden" name="type" value={type} />
       <Field label="Yeni şifre" htmlFor="password" hint="En az 10 karakter, harf ve rakam."><input id="password" name="password" type="password" required minLength={10} autoComplete="new-password" className="input" /></Field>
       <Field label="Yeni şifre (tekrar)" htmlFor="password2"><input id="password2" name="password2" type="password" required autoComplete="new-password" className="input" /></Field>
-      <SubmitButton className="btn-primary w-full">Şifreyi kaydet</SubmitButton>
+      <SubmitButton className="btn-ink w-full py-2.5">Şifreyi kaydet</SubmitButton>
     </ActionForm>
   );
 }

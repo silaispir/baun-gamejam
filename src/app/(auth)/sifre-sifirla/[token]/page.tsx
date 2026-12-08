@@ -2,5 +2,5 @@ import { SetPasswordForm } from "@/components/layout/SetPasswordForm";
 export const metadata = { title: "Şifre sıfırla" };
 export default async function ResetPage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
-  return (<><h1 className="text-2xl font-bold">Yeni şifre belirle</h1><p className="mt-1 text-sm text-muted">Bu bağlantı yalnızca bir kez kullanılabilir.</p><SetPasswordForm token={token} type="PASSWORD_RESET" /></>);
+  return (<><h1 className="text-[28px] font-semibold leading-tight">Yeni şifre belirle</h1><p className="mt-1 text-sm text-muted">Bu bağlantı yalnızca bir kez kullanılabilir.</p><SetPasswordForm token={token} type="PASSWORD_RESET" /></>);
 }

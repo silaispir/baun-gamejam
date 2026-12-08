@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { AlertTriangle, CheckCircle2, MailWarning, ArrowRight, CalendarDays, Megaphone } from "lucide-react";
 import { requireUser } from "@/lib/auth";
+import { isAdmin } from "@/lib/authz";
 import { db } from "@/lib/db";
 import { ROLE_LABEL } from "@/lib/constants";
 import { fmtDate, fmtDateTime } from "@/lib/format";
@@ -22,7 +23,7 @@ export default async function PanelHome({ searchParams }: { searchParams: Promis
 
   const roleEventIds = [...new Set(user.eventRoles.map((r) => r.eventId))];
   const [events, pending, openEvents] = await Promise.all([
-    db.event.findMany({ where: { id: { in: roleEventIds } }, orderBy: { jamStart: "desc" } }),
+    db.event.findMany({ where: isAdmin(user) ? { status: { not: "ARCHIVED" } } : { id: { in: roleEventIds } }, orderBy: { jamStart: "desc" } }),
     db.invitation.findMany({ where: { status: "PENDING", deadline: { gt: now }, application: { userId: user.id, status: "ACCEPTED" } }, include: { application: { include: { event: { select: { name: true } } } } } }),
     db.event.findMany({ where: { status: "PUBLISHED", applicationStart: { lte: now }, applicationEnd: { gte: now } }, orderBy: { applicationEnd: "asc" } }),
   ]);
@@ -30,7 +31,9 @@ export default async function PanelHome({ searchParams }: { searchParams: Promis
 
   return (
     <div className="mx-auto max-w-5xl">
-      <PageHeader title={`Hoş geldin, ${user.name.split(" ")[0]}`} description="Başvurularını, etkinliklerini ve duyuruları buradan takip edebilirsin." />
+      <PageHeader eyebrow={now.toLocaleDateString("tr-TR", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}
+        title={`Hoş geldin, ${user.name.replace(/^((Prof|Doç|Dr|Öğr|Üyesi|Arş|Gör)\.?\s*)+/u, "").split(" ")[0] || user.name}`}
+        description="Rollerine göre etkinlik çalışma alanların, bekleyen işlerin ve açık başvurular." />
 
       <div className="space-y-3">
         {sp.sifre && (
@@ -60,25 +63,36 @@ export default async function PanelHome({ searchParams }: { searchParams: Promis
       </div>
 
       <section className="mt-8">
-        <h2 className="mb-3 text-lg font-semibold">Etkinliklerim</h2>
+        <h2 className="eyebrow mb-3">Etkinlik çalışma alanlarım</h2>
         {events.length === 0 ? (
           <EmptyState title="Henüz bir etkinlikte rolün yok" description="Bir etkinliğe başvurup kabul edildiğinde ve katılımını onayladığında etkinlik çalışma alanın burada görünür." icon={<CalendarDays className="h-5 w-5" />} />
         ) : (
-          <div className="grid gap-4 sm:grid-cols-2">
+          <ul className="card divide-y divide-border overflow-hidden">
             {events.map((e) => {
               const roles = user.eventRoles.filter((r) => r.eventId === e.id).map((r) => r.role);
+              const ph = eventPhase(e);
+              const order = ["UPCOMING", "APPLICATION", "SELECTION", "TRAINING", "JAM", "JUDGING", "COMPLETED", "ARCHIVED"];
+              const step = Math.max(0, Math.min(5, order.indexOf(ph)));
               return (
-                <Link key={e.id} href={`/panel/e/${e.id}`} className="card group p-5 transition hover:border-brand/40 hover:shadow-lg">
-                  <div className="flex items-start justify-between gap-2">
-                    <h3 className="font-semibold group-hover:text-brand">{e.name}</h3>
-                    <Badge tone="brand">{PHASE_LABEL[eventPhase(e)]}</Badge>
-                  </div>
-                  <p className="mt-1 text-xs text-muted">{fmtDate(e.jamStart)} – {fmtDate(e.jamEnd)} · {e.location}</p>
-                  <div className="mt-3 flex flex-wrap gap-1.5">{roles.map((r) => <Badge key={r}>{ROLE_LABEL[r] ?? r}</Badge>)}</div>
-                </Link>
+                <li key={e.id}>
+                  <Link href={`/panel/e/${e.id}`} className="group grid items-center gap-4 px-5 py-4 transition-colors hover:bg-surface-2/40 sm:grid-cols-[1fr_180px_auto]">
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h3 className="truncate font-sans text-[15px] font-semibold group-hover:text-brand">{e.name}</h3>
+                        <Badge dot tone={ph === "DRAFT" ? "gray" : ph === "ARCHIVED" || ph === "COMPLETED" ? "gray" : ph === "JAM" || ph === "APPLICATION" ? "green" : "brand"}>{PHASE_LABEL[ph]}</Badge>
+                      </div>
+                      <p className="mt-1 font-mono text-[11px] text-muted">{fmtDate(e.jamStart)} – {fmtDate(e.jamEnd)}</p>
+                    </div>
+                    <div className="hidden sm:block" aria-label={`Aşama: ${PHASE_LABEL[ph]}`}>
+                      <div className="flex gap-1">{[1, 2, 3, 4, 5].map((i) => <span key={i} className={`h-1.5 flex-1 rounded-sm ${i <= step ? "bg-fg" : "bg-border"}`} />)}</div>
+                      <div className="mt-1.5 flex justify-between font-mono text-[9.5px] uppercase tracking-wider text-muted"><span>Başvuru</span><span>Sonuç</span></div>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-1.5 sm:justify-end">{(roles.length ? roles.map((r) => ROLE_LABEL[r] ?? r) : ["Sistem yöneticisi"]).map((r) => <Badge key={r}>{r}</Badge>)}<ArrowRight className="ml-1 h-4 w-4 text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-fg" /></div>
+                  </Link>
+                </li>
               );
             })}
-          </div>
+          </ul>
         )}
       </section>
 

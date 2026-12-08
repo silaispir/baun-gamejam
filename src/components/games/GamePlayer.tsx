@@ -27,7 +27,7 @@ export function GamePlayer({ src, title }: { src: string; title: string }) {
             className="absolute inset-0 h-full w-full border-0 bg-black"
           />
         ) : (
-          <button type="button" onClick={() => setStarted(true)} className="absolute inset-0 grid place-items-center bg-gradient-to-br from-brand/40 to-black text-white transition hover:from-brand/55" aria-label={`${title} oyununu başlat`}>
+          <button type="button" onClick={() => setStarted(true)} className="absolute inset-0 grid place-items-center bg-black/70 text-white transition hover:bg-black/60" aria-label={`${title} oyununu başlat`}>
             <span className="flex flex-col items-center gap-3">
               <span className="grid h-16 w-16 place-items-center rounded-full bg-white/15 backdrop-blur"><Play className="h-7 w-7" /></span>
               <span className="text-sm font-semibold">Tarayıcıda oyna</span>

@@ -1,30 +1,44 @@
+import Link from "next/link";
 import { Logo } from "@/components/layout/Logo";
 import { ThemeToggle } from "@/components/ui/client";
 
+const ROLES = [
+  ["Katılımcı", "Başvuru, takım, oyun teslimi, belgeler"],
+  ["Organizatör", "Seçim, eğitim, takımlar, bütçe, raporlar"],
+  ["Eğitmen", "Oturumlar, materyal, QR yoklama, hakediş"],
+  ["Jüri", "Kriter bazlı ağırlıklı puanlama"],
+];
+
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="grid min-h-screen lg:grid-cols-2">
-      <div className="relative hidden overflow-hidden bg-[#0b0a14] lg:block">
-        <div className="grid-bg absolute inset-0 opacity-40" />
-        <div className="absolute -left-20 top-20 h-96 w-96 rounded-full bg-violet-600/40 blur-[120px]" />
-        <div className="absolute bottom-0 right-0 h-80 w-80 rounded-full bg-amber-500/25 blur-[120px]" />
-        <div className="relative flex h-full flex-col justify-between p-12 text-white">
-          <div className="[&_*]:!text-white"><Logo /></div>
+    <div className="grid min-h-screen lg:grid-cols-[1fr_1.05fr]">
+      <div className="relative hidden overflow-hidden bg-[#101623] text-white lg:block">
+        <div className="absolute inset-0 opacity-[0.07] [background-image:radial-gradient(#fff_1px,transparent_1px)] [background-size:18px_18px]" aria-hidden />
+        <div className="relative flex h-full flex-col justify-between p-12">
+          <div className="[&_rect.fill-fg]:fill-white [&_rect.fill-bg]:fill-[#101623]"><Logo inverted /></div>
           <div>
-            <p className="mb-4 inline-block rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs tracking-widest text-violet-200">BALIKESİR ÜNİVERSİTESİ</p>
-            <h2 className="font-display text-5xl font-bold leading-[1.05]">Fikirden oynanabilir<br /> oyuna <span className="bg-gradient-to-r from-violet-400 to-amber-300 bg-clip-text text-transparent">48 saatte.</span></h2>
-            <p className="mt-5 max-w-md text-white/60">Eğitim kampı, takım oluşturma, teslim ve jüri değerlendirmesi — tek platformda.</p>
+            <div className="font-mono text-[11px] uppercase tracking-[0.16em] text-white/50">Balıkesir Üniversitesi</div>
+            <h2 className="mt-5 font-display text-[52px] font-semibold leading-[1.02] tracking-tight">
+              Fikirden oynanabilir<br />oyuna, <span className="text-[#ff8048]">48 saatte.</span>
+            </h2>
+            <p className="mt-6 max-w-md text-[15px] leading-relaxed text-white/60">Tek hesap, rolüne göre açılan çalışma alanı. Yetkin olmadığın ekranları göremez, işlemleri yapamazsın.</p>
           </div>
-          <div className="grid grid-cols-3 gap-4 text-sm">
-            {[["Başvuru", "Kolay & güvenli"], ["Eğitim", "QR yoklama"], ["Jam", "Canlı teslim"]].map(([a, b]) => (
-              <div key={a} className="rounded-xl border border-white/10 bg-white/5 p-4 backdrop-blur"><div className="font-semibold">{a}</div><div className="text-white/50">{b}</div></div>
+          <dl className="grid grid-cols-2 border-t border-white/10">
+            {ROLES.map(([r, d], i) => (
+              <div key={r} className={`py-5 ${i % 2 ? "pl-6" : "border-r border-white/10 pr-6"} ${i > 1 ? "border-t border-white/10" : ""}`}>
+                <dt className="text-sm font-semibold">{r}</dt>
+                <dd className="mt-1 text-[13px] text-white/50">{d}</dd>
+              </div>
             ))}
-          </div>
+          </dl>
         </div>
       </div>
       <main id="main" className="relative flex flex-col">
-        <div className="flex items-center justify-between p-5 lg:justify-end"><div className="lg:hidden"><Logo /></div><ThemeToggle /></div>
-        <div className="flex flex-1 items-center justify-center px-5 pb-16"><div className="w-full max-w-sm">{children}</div></div>
+        <div className="flex items-center justify-between p-6">
+          <div className="lg:invisible"><Logo /></div>
+          <div className="flex items-center gap-1"><Link href="/" className="btn-ghost btn-sm">Siteye dön</Link><ThemeToggle /></div>
+        </div>
+        <div className="flex flex-1 items-center justify-center px-6 pb-16"><div className="w-full max-w-[380px]">{children}</div></div>
       </main>
     </div>
   );

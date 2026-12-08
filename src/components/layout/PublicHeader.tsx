@@ -1,30 +1,44 @@
 import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth";
-import { Logo } from "./Logo";
+import { Logo, LogoMark } from "./Logo";
 import { ThemeToggle } from "@/components/ui/client";
+
+const NAV = [
+  { href: "/#etkinlikler", label: "Etkinlikler" },
+  { href: "/#surec", label: "Süreç" },
+  { href: "/oyunlar", label: "Oyunlar" },
+  { href: "/arsiv", label: "Arşiv" },
+  { href: "/dogrula", label: "Belge doğrula" },
+];
 
 export async function PublicHeader() {
   const user = await getCurrentUser();
   return (
-    <header className="sticky top-0 z-40 border-b border-border/60 bg-bg/75 backdrop-blur-xl">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
-        <Logo />
-        <nav className="hidden items-center gap-1 text-sm md:flex" aria-label="Ana menü">
-          <Link href="/#etkinlikler" className="btn-ghost">Etkinlikler</Link>
-          <Link href="/oyunlar" className="btn-ghost">Oyunlar</Link>
-          <Link href="/arsiv" className="btn-ghost">Arşiv</Link>
-          <Link href="/dogrula" className="btn-ghost">Belge doğrula</Link>
-        </nav>
-        <div className="flex items-center gap-2">
-          <ThemeToggle />
-          {user ? (
-            <Link href="/panel" className="btn-primary btn-sm">Panelim</Link>
-          ) : (
-            <>
-              <Link href="/giris" className="btn-ghost btn-sm">Giriş</Link>
-              <Link href="/kayit" className="btn-primary btn-sm">Kayıt ol</Link>
-            </>
-          )}
+    <header className="sticky top-0 z-40">
+      <div className="hidden border-b border-white/10 bg-[#101623] text-white sm:block">
+        <div className="mx-auto flex h-8 max-w-7xl items-center justify-between px-6 font-mono text-[10.5px] uppercase tracking-[0.14em]">
+          <span className="truncate opacity-80">T.C. Balıkesir Üniversitesi · Mühendislik Fakültesi · Bilgisayar Mühendisliği</span>
+          <span className="hidden opacity-60 xl:inline">Oyun Geliştirme Kampı ve Game Jam Yönetim Platformu</span>
+        </div>
+      </div>
+      <div className="border-b border-border bg-bg/85 backdrop-blur-md">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-6 px-4 sm:px-6">
+          <Logo />
+          <nav className="hidden items-center gap-7 text-[14px] md:flex" aria-label="Ana menü">
+            {NAV.map((n) => <Link key={n.href} href={n.href} className="text-muted transition-colors hover:text-fg">{n.label}</Link>)}
+          </nav>
+          <div className="flex items-center gap-1.5">
+            <ThemeToggle />
+            {user ? (
+              <Link href="/panel" className="btn-ink btn-sm">Panelim <ArrowUpRight className="h-3.5 w-3.5" aria-hidden /></Link>
+            ) : (
+              <>
+                <Link href="/giris" className="btn-ghost btn-sm">Giriş yap</Link>
+                <Link href="/kayit" className="btn-ink btn-sm">Hesap oluştur</Link>
+              </>
+            )}
+          </div>
         </div>
       </div>
     </header>
@@ -33,13 +47,38 @@ export async function PublicHeader() {
 
 export function PublicFooter() {
   return (
-    <footer className="mt-24 border-t border-border">
-      <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-10 text-sm text-muted sm:flex-row sm:items-center sm:justify-between sm:px-6">
-        <p>© {new Date().getFullYear()} Balıkesir Üniversitesi · Bilgisayar Mühendisliği</p>
-        <div className="flex gap-4">
-          <Link href="/arsiv" className="hover:text-fg">Arşiv</Link>
-          <Link href="/oyunlar" className="hover:text-fg">Oyunlar</Link>
-          <Link href="/dogrula" className="hover:text-fg">Belge doğrulama</Link>
+    <footer className="mt-28 border-t border-border bg-surface">
+      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
+        <div>
+          <div className="flex items-center gap-2.5">
+            <LogoMark />
+            <span className="font-display text-lg font-semibold">BAÜN Game Jam</span>
+          </div>
+          <p className="mt-4 max-w-xs text-sm leading-relaxed text-muted">
+            Balıkesir Üniversitesi öğrencileri için eğitim kampı ve Game Jam süreçlerini başvurudan sertifikaya kadar tek yerden yöneten platform.
+          </p>
+        </div>
+        {[
+          { t: "Platform", l: [["/#etkinlikler", "Etkinlikler"], ["/oyunlar", "Oyun galerisi"], ["/arsiv", "Arşiv"]] },
+          { t: "Katılımcılar", l: [["/kayit", "Hesap oluştur"], ["/giris", "Giriş yap"], ["/panel/basvurularim", "Başvurularım"]] },
+          { t: "Doğrulama", l: [["/dogrula", "Sertifika doğrula"], ["https://www.turkiye.gov.tr/belge-dogrulama", "e-Devlet belge doğrulama"]] },
+        ].map((c) => (
+          <div key={c.t}>
+            <div className="eyebrow mb-4">{c.t}</div>
+            <ul className="space-y-2.5 text-sm">
+              {c.l.map(([h, x]) => (
+                <li key={h}>{h!.startsWith("http")
+                  ? <a href={h} target="_blank" rel="noopener noreferrer" className="text-fg/80 hover:text-fg">{x}</a>
+                  : <Link href={h!} className="text-fg/80 hover:text-fg">{x}</Link>}</li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+      <div className="border-t border-border">
+        <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-5 font-mono text-[11px] uppercase tracking-[0.1em] text-muted sm:flex-row sm:items-center sm:justify-between sm:px-6">
+          <span>© {new Date().getFullYear()} Balıkesir Üniversitesi</span>
+          <span>KVKK uyumlu · Veriler yalnızca etkinlik amacıyla işlenir</span>
         </div>
       </div>
     </footer>

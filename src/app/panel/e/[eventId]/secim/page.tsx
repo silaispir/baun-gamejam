@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import Link from "next/link";
 import { Github, ListChecks, Mail, RefreshCw, Trash2, UserPlus, Wand2 } from "lucide-react";
 import { eventPage } from "@/lib/event-context";
@@ -75,15 +76,23 @@ async function RankingTab({ eventId, archived }: { eventId: string; archived: bo
                 <table className="table">
                   <thead><tr><th>#</th><th>Aday</th><th>Sınıf / GNO</th><th>Puan</th><th>Durum</th><th>Öneri</th><th>Gerekçeli karar</th></tr></thead>
                   <tbody>
-                    {list.map((x) => (
-                      <tr key={x.id}>
-                        <td className="tabular-nums text-muted">{x.rank}</td>
+                    {list.map((x, i) => (
+                      <Fragment key={x.id}>
+                      {x.suggestion === "YEDEK" && list[i - 1]?.suggestion === "ASIL" && (
+                        <tr aria-label="Kontenjan sınırı"><td colSpan={7} className="!border-b-0 !p-0">
+                          <div className="flex items-center gap-3 bg-accent/[0.06] px-4 py-1.5 font-mono text-[10.5px] uppercase tracking-[0.12em] text-accent">
+                            <span className="h-px flex-1 bg-accent/40" />Kontenjan sınırı · üstü asil, altı yedek önerisi<span className="h-px flex-1 bg-accent/40" />
+                          </div>
+                        </td></tr>
+                      )}
+                      <tr>
+                        <td className="font-mono text-xs tabular-nums text-muted">{String(x.rank).padStart(2, "0")}</td>
                         <td>
                           <Link href={`/panel/e/${eventId}/basvurular/${x.id}`} className="font-medium hover:text-brand">{x.fullName}</Link>
                           <div className="flex flex-wrap gap-1 pt-0.5">{x.studentVerified && <Badge tone="green">Doğrulandı</Badge>}{x.previouslyRejected && <Badge tone="orange">Önceki ret</Badge>}{x.hasGithub && <Badge tone="gray">GitHub</Badge>}</div>
                         </td>
                         <td className="whitespace-nowrap">{x.classYear}. sınıf · {x.gpa.toFixed(2)}</td>
-                        <td className="whitespace-nowrap tabular-nums"><strong>{x.total.toFixed(1)}</strong><div className="text-xs text-muted">{x.base.toFixed(1)} + {x.bonus} bonus{x.manualCount ? ` · ${x.scoredCount}/${x.manualCount} puanlandı` : ""}</div>
+                        <td className="whitespace-nowrap tabular-nums"><div className="flex items-center gap-2"><strong className="w-10 font-mono text-[15px]">{x.total.toFixed(1)}</strong><span className="h-1.5 w-16 overflow-hidden rounded-sm bg-surface-2"><span className="block h-full bg-fg" style={{ width: `${Math.min(100, x.total)}%` }} /></span></div><div className="text-xs text-muted">{x.base.toFixed(1)} + {x.bonus} bonus{x.manualCount ? ` · ${x.scoredCount}/${x.manualCount} puanlandı` : ""}</div>
                           <details className="mt-1 text-xs"><summary className="cursor-pointer text-brand">Döküm</summary>
                             <ul className="mt-1 space-y-0.5 text-muted">{x.parts.map((p) => <li key={p.name} className="flex justify-between gap-3"><span>{p.name}{p.auto && " ⚙"} ×{p.weight}</span><span className="tabular-nums">{p.value === null ? "—" : p.value.toFixed(0)}</span></li>)}</ul>
                           </details></td>
@@ -95,6 +104,7 @@ async function RankingTab({ eventId, archived }: { eventId: string; archived: bo
                             : x.manualReason ? <span className="text-xs text-muted" title={x.manualReason}>Gerekçe: {x.manualReason.slice(0, 60)}</span> : <span className="text-muted">—</span>}
                         </td>
                       </tr>
+                      </Fragment>
                     ))}
                   </tbody>
                 </table>

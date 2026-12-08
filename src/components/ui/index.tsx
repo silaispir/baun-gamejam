@@ -10,12 +10,12 @@ export function Card({ className, children, ...p }: ComponentProps<"div">) {
 }
 export function CardHeader({ title, description, action, icon }: { title: ReactNode; description?: ReactNode; action?: ReactNode; icon?: ReactNode }) {
   return (
-    <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border px-5 py-4">
-      <div className="flex items-start gap-3">
-        {icon && <div className="mt-0.5 grid h-9 w-9 place-items-center rounded-xl bg-brand/10 text-brand">{icon}</div>}
-        <div>
-          <h3 className="text-base font-semibold">{title}</h3>
-          {description && <p className="mt-0.5 text-sm text-muted">{description}</p>}
+    <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border px-5 py-3.5">
+      <div className="flex min-w-0 items-start gap-3">
+        {icon && <div className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-border bg-surface-2/60 text-fg/80 [&_svg]:h-4 [&_svg]:w-4">{icon}</div>}
+        <div className="min-w-0">
+          <h3 className="font-sans text-[15px] font-semibold tracking-tight">{title}</h3>
+          {description && <p className="mt-0.5 text-[13px] leading-relaxed text-muted">{description}</p>}
         </div>
       </div>
       {action}
@@ -28,11 +28,11 @@ export function CardBody({ className, children }: { className?: string; children
 
 export function PageHeader({ title, description, actions, eyebrow }: { title: ReactNode; description?: ReactNode; actions?: ReactNode; eyebrow?: ReactNode }) {
   return (
-    <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-      <div>
-        {eyebrow && <div className="mb-1 text-xs font-semibold uppercase tracking-[0.14em] text-brand">{eyebrow}</div>}
-        <h1 className="text-2xl font-bold sm:text-3xl">{title}</h1>
-        {description && <p className="mt-1.5 max-w-2xl text-sm text-muted">{description}</p>}
+    <div className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-border pb-6">
+      <div className="min-w-0">
+        {eyebrow && <div className="eyebrow mb-2 flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden />{eyebrow}</div>}
+        <h1 className="text-[28px] font-semibold leading-tight sm:text-[32px]">{title}</h1>
+        {description && <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-muted">{description}</p>}
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
     </div>
@@ -40,16 +40,21 @@ export function PageHeader({ title, description, actions, eyebrow }: { title: Re
 }
 
 const tones = {
-  gray: "bg-surface-2 text-muted border-border",
-  brand: "bg-brand/10 text-brand border-brand/20",
-  green: "bg-success/10 text-success border-success/20",
-  yellow: "bg-warning/10 text-warning border-warning/25",
-  red: "bg-danger/10 text-danger border-danger/20",
-  orange: "bg-accent/10 text-accent border-accent/25",
+  gray: "bg-surface-2 text-muted border-border [--dot:rgb(var(--muted))]",
+  brand: "bg-brand/[0.07] text-brand border-brand/20 [--dot:rgb(var(--brand))]",
+  green: "bg-success/[0.08] text-success border-success/20 [--dot:rgb(var(--success))]",
+  yellow: "bg-warning/[0.08] text-warning border-warning/25 [--dot:rgb(var(--warning))]",
+  red: "bg-danger/[0.07] text-danger border-danger/20 [--dot:rgb(var(--danger))]",
+  orange: "bg-accent/[0.08] text-accent border-accent/25 [--dot:rgb(var(--accent))]",
 } as const;
 export type Tone = keyof typeof tones;
-export function Badge({ tone = "gray", children, className }: { tone?: Tone; children: ReactNode; className?: string }) {
-  return <span className={cn("inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-medium", tones[tone], className)}>{children}</span>;
+export function Badge({ tone = "gray", children, className, dot = false }: { tone?: Tone; children: ReactNode; className?: string; dot?: boolean }) {
+  return (
+    <span className={cn("inline-flex items-center gap-1.5 whitespace-nowrap rounded-md border px-2 py-0.5 text-xs font-medium", tones[tone], className)}>
+      {dot && <span className="h-1.5 w-1.5 rounded-full bg-[var(--dot)]" aria-hidden />}
+      {children}
+    </span>
+  );
 }
 
 export const STATUS_TONE: Record<string, Tone> = {
@@ -62,30 +67,30 @@ export const STATUS_TONE: Record<string, Tone> = {
   VISIBLE: "green", HIDDEN: "red",
 };
 export function StatusBadge({ status, labels }: { status: string; labels: Record<string, string> }) {
-  return <Badge tone={STATUS_TONE[status] ?? "gray"}>{labels[status] ?? status}</Badge>;
+  return <Badge dot tone={STATUS_TONE[status] ?? "gray"}>{labels[status] ?? status}</Badge>;
 }
 
 export function Stat({ label, value, hint, icon, tone = "brand" }: { label: string; value: ReactNode; hint?: ReactNode; icon?: ReactNode; tone?: "brand" | "accent" | "success" | "danger" }) {
-  const t = { brand: "bg-brand/10 text-brand", accent: "bg-accent/10 text-accent", success: "bg-success/10 text-success", danger: "bg-danger/10 text-danger" }[tone];
+  const t = { brand: "text-brand", accent: "text-accent", success: "text-success", danger: "text-danger" }[tone];
   return (
-    <div className="card p-5">
-      <div className="flex items-center justify-between">
-        <span className="text-sm text-muted">{label}</span>
-        {icon && <span className={cn("grid h-9 w-9 place-items-center rounded-xl", t)}>{icon}</span>}
+    <div className="card relative overflow-hidden p-5">
+      <div className="flex items-center justify-between gap-3">
+        <span className="eyebrow">{label}</span>
+        {icon && <span className={cn("[&_svg]:h-4 [&_svg]:w-4", t)}>{icon}</span>}
       </div>
-      <div className="mt-2 font-display text-3xl font-bold">{value}</div>
-      {hint && <div className="mt-1 text-xs text-muted">{hint}</div>}
+      <div className="mt-3 font-display text-[34px] font-semibold leading-none tracking-tight tabular-nums">{value}</div>
+      {hint && <div className="mt-2 text-xs text-muted">{hint}</div>}
     </div>
   );
 }
 
 export function EmptyState({ title, description, action, icon }: { title: string; description?: string; action?: ReactNode; icon?: ReactNode }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border px-6 py-14 text-center">
-      <div className="mb-3 grid h-12 w-12 place-items-center rounded-2xl bg-surface-2 text-muted">{icon ?? <Inbox className="h-5 w-5" />}</div>
-      <h3 className="font-semibold">{title}</h3>
-      {description && <p className="mt-1 max-w-sm text-sm text-muted">{description}</p>}
-      {action && <div className="mt-4">{action}</div>}
+    <div className="dot-grid flex flex-col items-center justify-center rounded-xl border border-dashed border-border px-6 py-14 text-center">
+      <div className="mb-4 grid h-11 w-11 place-items-center rounded-lg border border-border bg-surface text-muted shadow-card">{icon ?? <Inbox className="h-5 w-5" />}</div>
+      <h3 className="font-sans text-[15px] font-semibold">{title}</h3>
+      {description && <p className="mt-1 max-w-sm text-sm leading-relaxed text-muted">{description}</p>}
+      {action && <div className="mt-5">{action}</div>}
     </div>
   );
 }
@@ -109,10 +114,10 @@ export function TableWrap({ children }: { children: ReactNode }) {
 
 export function Tabs({ items, active }: { items: { href: string; label: string; key: string }[]; active: string }) {
   return (
-    <nav className="mb-6 flex gap-1 overflow-x-auto rounded-xl border border-border bg-surface p-1" aria-label="Sekmeler">
+    <nav className="-mt-2 mb-6 flex gap-6 overflow-x-auto border-b border-border" aria-label="Sekmeler">
       {items.map((i) => (
         <Link key={i.key} href={i.href} aria-current={i.key === active ? "page" : undefined}
-          className={cn("whitespace-nowrap rounded-lg px-3.5 py-2 text-sm font-medium transition", i.key === active ? "bg-brand text-brand-fg shadow" : "text-muted hover:bg-surface-2 hover:text-fg")}>
+          className={cn("-mb-px whitespace-nowrap border-b-2 pb-3 pt-1 text-sm font-medium transition-colors", i.key === active ? "border-fg text-fg" : "border-transparent text-muted hover:border-border hover:text-fg")}>
           {i.label}
         </Link>
       ))}
@@ -133,20 +138,21 @@ export function Pagination({ page, pageCount, makeHref }: { page: number; pageCo
   );
 }
 
+const AVATAR_BG = ["#1f40c4", "#0f766e", "#b45309", "#7c2d12", "#334155", "#6d28d9", "#be123c"];
 export function Avatar({ name, src, size = 36 }: { name: string; src?: string | null; size?: number }) {
   const ini = name.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]!.toLocaleUpperCase("tr-TR")).join("");
   return src ? (
     // eslint-disable-next-line @next/next/no-img-element
     <img src={src} alt="" width={size} height={size} className="rounded-full object-cover" style={{ width: size, height: size }} />
   ) : (
-    <span aria-hidden className="grid shrink-0 place-items-center rounded-full bg-gradient-to-br from-brand to-accent font-semibold text-white" style={{ width: size, height: size, fontSize: size * 0.38 }}>{ini}</span>
+    <span aria-hidden className="grid shrink-0 place-items-center rounded-full font-semibold text-white" style={{ width: size, height: size, fontSize: size * 0.36, background: AVATAR_BG[ini.charCodeAt(0) % AVATAR_BG.length] }}>{ini}</span>
   );
 }
 
 export function ProgressBar({ value, tone = "brand" }: { value: number; tone?: "brand" | "success" | "danger" | "warning" }) {
   const c = { brand: "bg-brand", success: "bg-success", danger: "bg-danger", warning: "bg-warning" }[tone];
   return (
-    <div className="h-2 w-full overflow-hidden rounded-full bg-surface-2" role="progressbar" aria-valuenow={Math.round(value)} aria-valuemin={0} aria-valuemax={100}>
+    <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface-2" role="progressbar" aria-valuenow={Math.round(value)} aria-valuemin={0} aria-valuemax={100}>
       <div className={cn("h-full rounded-full transition-all", c)} style={{ width: `${Math.max(0, Math.min(100, value))}%` }} />
     </div>
   );
@@ -161,7 +167,7 @@ export function BarChart({ data, format = (n: number) => String(n) }: { data: { 
       {data.map((d) => (
         <li key={d.label} className="grid grid-cols-[minmax(90px,38%)_1fr_auto] items-center gap-3 text-sm">
           <span className="truncate text-muted" title={d.label}>{d.label}</span>
-          <div className="h-2.5 overflow-hidden rounded-full bg-surface-2"><div className="h-full rounded-full bg-gradient-to-r from-brand to-accent" style={{ width: `${(d.value / max) * 100}%` }} /></div>
+          <div className="h-2 overflow-hidden rounded-sm bg-surface-2"><div className="h-full rounded-sm bg-brand" style={{ width: `${(d.value / max) * 100}%` }} /></div>
           <span className="w-16 text-right font-medium tabular-nums">{format(d.value)}</span>
         </li>
       ))}

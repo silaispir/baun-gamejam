@@ -18,23 +18,26 @@ export function DemoLogin({ password }: { password: string }) {
   const [busy, setBusy] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
   return (
-    <div className="mt-8 rounded-2xl border border-dashed border-brand/40 bg-brand/5 p-4">
-      <div className="mb-3 flex items-center justify-between">
-        <span className="text-xs font-semibold uppercase tracking-[0.14em] text-brand">Demo giriş</span>
-        <span className="text-[11px] text-muted">Tek tıkla rol seç</span>
+    <div className="mt-8">
+      <div className="mb-3 flex items-center gap-3">
+        <span className="eyebrow">Demo hesapları</span>
+        <span className="h-px flex-1 bg-border" aria-hidden />
+        <span className="font-mono text-[10px] text-muted">tek tıkla giriş</span>
       </div>
-      <div className="grid gap-2">
-        {ACCOUNTS.map((a) => (
-          <button key={a.email} type="button" disabled={!!busy}
+      <div className="grid grid-cols-2 gap-2">
+        {ACCOUNTS.map((a, i) => (
+          <button key={a.email} type="button" disabled={!!busy} title={a.desc}
             onClick={async () => {
               setBusy(a.email); setErr(null);
               const fd = new FormData(); fd.set("email", a.email); fd.set("password", password);
               const r = await loginAction(null, fd).catch(() => null); // başarıda sunucu yönlendirir
               if (r && !r.ok) { setErr(r.error); setBusy(null); }
             }}
-            className="flex items-center justify-between gap-3 rounded-xl border border-border bg-surface px-3 py-2 text-left transition hover:border-brand/50 hover:bg-surface-2 disabled:opacity-60">
-            <span><span className="block text-sm font-semibold">{a.role}</span><span className="block text-xs text-muted">{a.desc}</span></span>
-            {busy === a.email ? <Loader2 className="h-4 w-4 animate-spin text-brand" /> : <span className="text-xs text-brand">Giriş →</span>}
+            className={`group flex items-center gap-2.5 rounded-lg border border-border bg-surface px-2.5 py-2 text-left transition-colors hover:border-fg/30 disabled:opacity-60 ${i === ACCOUNTS.length - 1 ? "col-span-2" : ""}`}>
+            <span className="grid h-7 w-7 shrink-0 place-items-center rounded-md bg-surface-2 font-mono text-[11px] font-semibold text-fg/70 group-hover:bg-fg group-hover:text-bg">
+              {busy === a.email ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : a.role.slice(0, 2).toUpperCase()}
+            </span>
+            <span className="min-w-0"><span className="block truncate text-[13px] font-medium">{a.role}</span><span className="block truncate text-[11px] text-muted">{a.desc}</span></span>
           </button>
         ))}
       </div>

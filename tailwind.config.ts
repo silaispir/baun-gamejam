@@ -20,10 +20,10 @@ export default {
       fontFamily: {
         sans: ["var(--font-sans)", "system-ui", "sans-serif"],
         display: ["var(--font-display)", "var(--font-sans)", "sans-serif"],
-        mono: ["ui-monospace", "SFMono-Regular", "monospace"],
+        mono: ["var(--font-mono)", "ui-monospace", "SFMono-Regular", "monospace"],
       },
-      borderRadius: { xl: "14px", "2xl": "20px" },
-      boxShadow: { card: "0 1px 0 rgb(255 255 255 / 0.04) inset, 0 8px 24px -12px rgb(0 0 0 / 0.35)" },
+      borderRadius: { lg: "8px", xl: "10px", "2xl": "14px" },
+      boxShadow: { card: "0 1px 2px rgb(16 22 35 / 0.04)", pop: "0 12px 32px -12px rgb(16 22 35 / 0.18), 0 2px 6px rgb(16 22 35 / 0.06)" },
     },
   },
   plugins: [],

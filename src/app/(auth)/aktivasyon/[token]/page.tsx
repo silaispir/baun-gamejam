@@ -2,5 +2,5 @@ import { SetPasswordForm } from "@/components/layout/SetPasswordForm";
 export const metadata = { title: "Hesap aktivasyonu" };
 export default async function ActivationPage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
-  return (<><h1 className="text-2xl font-bold">Hesabını etkinleştir</h1><p className="mt-1 text-sm text-muted">Kampa hoş geldin! Hesabın için bir şifre belirle. Bağlantı süreli ve tek kullanımlıktır.</p><SetPasswordForm token={token} type="ACTIVATION" /></>);
+  return (<><h1 className="text-[28px] font-semibold leading-tight">Hesabını etkinleştir</h1><p className="mt-1 text-sm text-muted">Kampa hoş geldin! Hesabın için bir şifre belirle. Bağlantı süreli ve tek kullanımlıktır.</p><SetPasswordForm token={token} type="ACTIVATION" /></>);
 }

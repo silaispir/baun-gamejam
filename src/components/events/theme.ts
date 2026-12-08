@@ -64,6 +64,6 @@ export function themeStyle(raw: Partial<ThemeData>): CSSProperties {
     "--font-display": family,
     colorScheme: dark ? "dark" : "light",
   };
-  if (t.font !== "Press Start 2P") vars["--font-sans"] = family;
+  // Gövde metni platform fontunda (Geist) kalır; etkinlik fontu başlıklara uygulanır — okunurluk ve tutarlılık için
   return vars as CSSProperties;
 }

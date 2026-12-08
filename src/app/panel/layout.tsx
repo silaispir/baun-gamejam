@@ -44,7 +44,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
       <PanelHeader user={user} />
       <div className="flex">
         <SideNav groups={groups} eventMenus={eventMenus} allSections={allSections} />
-        <main id="main" className="min-w-0 flex-1 px-4 py-8 sm:px-8">{children}</main>
+        <main id="main" className="min-w-0 flex-1 px-4 py-8 sm:px-10 sm:py-10"><div className="mx-auto max-w-[1280px]">{children}</div></main>
       </div>
     </>
   );
