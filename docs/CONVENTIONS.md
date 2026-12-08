@@ -65,3 +65,13 @@ Etkinlik JSON ayarları: `parseCfg(schema, event.xxxConfig)` (`@/lib/settings`).
 
 ## Doğrulama
 İşiniz bitince `npx tsc --noEmit` çalıştırın; YALNIZCA kendi dosyalarınızdaki hataları düzeltin (başka ajanlar paralel çalışıyor). Paylaşılan dosyaları değiştirmeyin; `npm install` yapmayın; git commit yapmayın; dev sunucusu başlatmayın.
+
+## Ek kütüphaneler (kurulu)
+- `fflate` — ZIP açma (`unzipSync`). HTML5 oyun paketleri için.
+- `pdf-lib` + `@pdf-lib/fontkit` — PDF. Türkçe karakter için `assets/fonts/DejaVuSans.ttf` ve `DejaVuSans-Bold.ttf` gömün (`pdf.registerFontkit(fontkit)`; `readFile(path.join(process.cwd(),"assets/fonts/DejaVuSans.ttf"))`).
+- `qrcode` — `QRCode.toDataURL(text)`.
+- `lucide-react` ikonları.
+
+## Rotalar
+- Herkese açık sayfalar `src/app/(public)/...` (layout hazır: header+footer). Etkinlik teması: aktif `EventTheme`.
+- Panel: `src/app/panel/...` (layout hazır). Etkinlik bölümleri: `src/app/panel/e/[eventId]/<key>/page.tsx` — key'ler `src/lib/nav.ts` içinde.
