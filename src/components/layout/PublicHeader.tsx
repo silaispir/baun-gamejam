@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Menu } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth";
 import { Logo, LogoMark } from "./Logo";
 import { ThemeToggle } from "@/components/ui/client";
@@ -29,12 +29,19 @@ export async function PublicHeader() {
             {NAV.map((n) => <Link key={n.href} href={n.href} className="text-muted transition-colors hover:text-fg">{n.label}</Link>)}
           </nav>
           <div className="flex items-center gap-1.5">
+            <details className="group relative md:hidden">
+              <summary className="grid h-9 w-9 cursor-pointer list-none place-items-center rounded-md border border-border hover:bg-surface-2 [&::-webkit-details-marker]:hidden" aria-label="Menü"><Menu className="h-4 w-4" /></summary>
+              <nav aria-label="Mobil menü" className="absolute right-0 top-full mt-2 w-56 rounded-xl border border-border bg-surface p-1.5 shadow-pop">
+                {NAV.map((n) => <Link key={n.href} href={n.href} className="block rounded-md px-3 py-2 text-sm hover:bg-surface-2">{n.label}</Link>)}
+                {!user && <Link href="/giris" className="mt-1 block rounded-md border-t border-border px-3 py-2 text-sm font-medium hover:bg-surface-2 sm:hidden">Giriş yap</Link>}
+              </nav>
+            </details>
             <ThemeToggle />
             {user ? (
               <Link href="/panel" className="btn-ink btn-sm">Panelim <ArrowUpRight className="h-3.5 w-3.5" aria-hidden /></Link>
             ) : (
               <>
-                <Link href="/giris" className="btn-ghost btn-sm">Giriş yap</Link>
+                <Link href="/giris" className="btn-ghost btn-sm hidden sm:inline-flex">Giriş yap</Link>
                 <Link href="/kayit" className="btn-ink btn-sm">Hesap oluştur</Link>
               </>
             )}

@@ -31,7 +31,22 @@ export default async function EventOverview({ params, searchParams }: { params: 
   ]) : null;
   const next = nextMilestone(event, now);
   const links = EVENT_SECTIONS.filter((s) => s.key && (ctx.admin || s.roles.some((r) => ctx.roles.includes(r))));
-  const groups = [...new Set(links.map((l) => l.group))];
+  const pending = org ? await Promise.all([
+    db.application.count({ where: { eventId, status: "SUBMITTED" } }),
+    db.invitation.count({ where: { status: "PENDING", application: { eventId } } }),
+    db.supportTicket.count({ where: { eventId, status: { not: "RESOLVED" } } }),
+    db.payout.count({ where: { status: "PENDING", session: { eventId } } }),
+    db.mediaReport.count({ where: { resolved: false, post: { eventId } } }),
+    db.orgTask.count({ where: { eventId, status: { not: "DONE" } } }),
+  ]) : null;
+  const todo = pending ? [
+    { n: pending[0], label: "Değerlendirme bekleyen başvuru", href: "basvurular", icon: "Inbox" },
+    { n: pending[1], label: "Yanıt bekleyen katılım daveti", href: "secim", icon: "ListChecks" },
+    { n: pending[2], label: "Açık destek talebi", href: "destek", icon: "LifeBuoy" },
+    { n: pending[3], label: "Onay bekleyen hakediş", href: "ucretler", icon: "Banknote" },
+    { n: pending[4], label: "İncelenmemiş medya şikâyeti", href: "medya", icon: "Images" },
+    { n: pending[5], label: "Açık organizasyon görevi", href: "butce", icon: "ListChecks" },
+  ] : [];
 
   return (
     <>
@@ -43,7 +58,7 @@ export default async function EventOverview({ params, searchParams }: { params: 
       )}
 
       {counts && (
-        <div className="mb-8 grid grid-cols-2 gap-3 lg:grid-cols-5">
+        <div className="mb-8 grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
           <Stat label="Başvuru" value={counts[0]} icon={<Inbox className="h-4 w-4" />} />
           <Stat label="Kabul edilen" value={counts[1]} icon={<CheckCircle2 className="h-4 w-4" />} tone="success" />
           <Stat label="Katılımcı" value={counts[2]} icon={<UserCheck className="h-4 w-4" />} tone="accent" />
@@ -52,8 +67,8 @@ export default async function EventOverview({ params, searchParams }: { params: 
         </div>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-3">
-        <div className="space-y-6 lg:col-span-2">
+      <div className="grid gap-6 xl:grid-cols-3">
+        <div className="space-y-6 xl:col-span-2">
           {next && (
             <div className="flex flex-wrap items-end justify-between gap-6 rounded-xl border border-border bg-[#0f172a] p-6 text-white">
               <div>
@@ -85,21 +100,36 @@ export default async function EventOverview({ params, searchParams }: { params: 
           </Card>
         </div>
 
-        <aside className="space-y-6" aria-label="Hızlı bağlantılar">
-          {groups.map((g) => (
-            <Card key={g}>
-              <CardHeader title={g} />
-              <ul className="p-2">
-                {links.filter((l) => l.group === g).map((l) => (
-                  <li key={l.key}>
-                    <Link href={`/panel/e/${eventId}/${l.key}`} className="group flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors hover:bg-surface-2/70">
-                      <span className="grid h-7 w-7 place-items-center rounded-md border border-border text-fg/70 group-hover:border-fg group-hover:bg-fg group-hover:text-bg"><Icon name={l.icon} className="h-3.5 w-3.5" /></span>{l.label}
+        <aside className="space-y-6" aria-label="İş takibi">
+          {org ? (
+            <Card>
+              <CardHeader title="Bekleyen işler" description="Bu etkinlikte sizi bekleyen işlemler" />
+              <ul className="divide-y divide-border">
+                {todo.map((t) => (
+                  <li key={t.label}>
+                    <Link href={`/panel/e/${eventId}/${t.href}`} className="group flex items-center gap-3 px-5 py-3 text-sm transition-colors hover:bg-surface-2/60">
+                      <span className="icon-chip h-8 w-8"><Icon name={t.icon} className="h-4 w-4" /></span>
+                      <span className="min-w-0 flex-1 leading-snug text-fg/85 group-hover:text-fg">{t.label}</span>
+                      <span className={`min-w-[2rem] rounded-md px-2 py-0.5 text-center font-mono text-xs font-semibold ${t.n > 0 ? "bg-accent/10 text-accent" : "bg-surface-2 text-muted"}`}>{t.n}</span>
                     </Link>
                   </li>
                 ))}
               </ul>
             </Card>
-          ))}
+          ) : (
+            <Card>
+              <CardHeader title="Kısayollar" description="Rolünüze açık modüller" />
+              <ul className="p-2">
+                {links.map((l) => (
+                  <li key={l.key}>
+                    <Link href={`/panel/e/${eventId}/${l.key}`} className="group flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors hover:bg-surface-2/70">
+                      <span className="icon-chip h-7 w-7"><Icon name={l.icon} className="h-3.5 w-3.5" /></span>{l.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          )}
         </aside>
       </div>
     </>

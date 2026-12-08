@@ -1,9 +1,13 @@
+import Link from "next/link";
+import { Check, ExternalLink } from "lucide-react";
+import { clsx } from "clsx";
 import { loadEventCtx } from "@/lib/event-context";
 import { Badge } from "@/components/ui";
-import { eventPhase, PHASE_LABEL } from "@/lib/settings";
+import { eventPhase, type EventPhase } from "@/lib/settings";
 import { ROLE_LABEL } from "@/lib/constants";
-import Link from "next/link";
-import { ExternalLink } from "lucide-react";
+
+const STEPS = ["Başvuru", "Seçim", "Eğitim kampı", "Game Jam", "Sonuçlar"];
+const STEP_INDEX: Record<EventPhase, number> = { DRAFT: -1, UPCOMING: -1, APPLICATION: 0, SELECTION: 1, TRAINING: 2, JAM: 3, JUDGING: 4, COMPLETED: 5, ARCHIVED: 5 };
 
 export default async function EventLayout({ children, params }: { children: React.ReactNode; params: Promise<{ eventId: string }> }) {
   const { eventId } = await params;
@@ -12,14 +16,34 @@ export default async function EventLayout({ children, params }: { children: Reac
     return <div className="card mx-auto mt-10 max-w-md p-8 text-center"><h1 className="text-xl font-semibold">Erişim yok</h1><p className="mt-2 text-sm text-muted">Bu etkinlikte bir rolünüz bulunmuyor.</p></div>;
   }
   const phase = eventPhase(ctx.event);
+  const at = STEP_INDEX[phase];
   return (
-    <div className="mx-auto max-w-6xl">
-      <div className="mb-6 flex flex-wrap items-center gap-2 text-sm">
-        <span className="font-semibold">{ctx.event.name}</span>
-        <Badge tone="brand">{PHASE_LABEL[phase]}</Badge>
-        {ctx.admin && <Badge tone="red">Yönetici</Badge>}
-        {ctx.roles.map((r) => <Badge key={r}>{ROLE_LABEL[r]}</Badge>)}
-        <Link href={`/etkinlik/${ctx.event.slug}${ctx.event.status === "DRAFT" ? "?onizleme=1" : ""}`} className="link ml-auto inline-flex items-center gap-1 text-xs">Etkinlik sayfası <ExternalLink className="h-3 w-3" /></Link>
+    <div>
+      <div className="mb-8 flex flex-wrap items-center gap-x-6 gap-y-3 rounded-xl border border-border bg-surface px-4 py-3 shadow-card">
+        <p className="basis-full text-[13px] sm:hidden">{at === -1 ? <Badge tone="gray">{phase === "DRAFT" ? "Taslak" : "Henüz başlamadı"}</Badge> : at > 4 ? <span className="font-medium text-success">Tüm aşamalar tamamlandı</span> : <><span className="font-mono text-[11px] text-muted">Aşama {at + 1}/5 · </span><span className="font-medium text-brand">{STEPS[at]}</span></>}</p>
+        <ol className="hidden min-w-0 basis-full items-center gap-1 overflow-x-auto [scrollbar-width:none] sm:flex xl:basis-0 xl:flex-1" aria-label="Etkinlik aşamaları">
+          {STEPS.map((s, i) => {
+            const done = i < at, now = i === at;
+            return (
+              <li key={s} className="flex shrink-0 items-center gap-1" aria-current={now ? "step" : undefined}>
+                <span className={clsx("flex items-center gap-1.5 rounded-md px-2 py-1 text-[12.5px]", now ? "bg-brand/[0.08] font-medium text-brand" : done ? "text-fg/80" : "text-muted/70")}>
+                  <span className={clsx("grid h-[18px] w-[18px] place-items-center rounded-full border font-mono text-[9.5px]",
+                    done ? "border-success bg-success text-white" : now ? "border-brand bg-brand text-white" : "border-border text-muted")}>
+                    {done ? <Check className="h-2.5 w-2.5" strokeWidth={3} /> : i + 1}
+                  </span>
+                  {s}
+                </span>
+                {i < STEPS.length - 1 && <span className={clsx("h-px w-3 sm:w-5", done ? "bg-success/60" : "bg-border")} aria-hidden />}
+              </li>
+            );
+          })}
+          {at === -1 && <li className="ml-2 shrink-0"><Badge tone="gray">{phase === "DRAFT" ? "Taslak — yayında değil" : "Henüz başlamadı"}</Badge></li>}
+        </ol>
+        <div className="flex flex-wrap items-center gap-1.5 xl:justify-end">
+          {ctx.admin && <Badge tone="red">Yönetici</Badge>}
+          {ctx.roles.map((r) => <Badge key={r}>{ROLE_LABEL[r]}</Badge>)}
+          <Link href={`/etkinlik/${ctx.event.slug}${ctx.event.status === "DRAFT" ? "?onizleme=1" : ""}`} className="btn-ghost btn-sm ml-1">Etkinlik sayfası <ExternalLink className="h-3 w-3" aria-hidden /></Link>
+        </div>
       </div>
       {children}
     </div>
