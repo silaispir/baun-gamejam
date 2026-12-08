@@ -27,7 +27,7 @@ export default async function MyPayoutsPage({ params }: { params: Promise<{ even
   return (
     <>
       <PageHeader eyebrow="Eğitim kampı" title="Hakedişlerim" description="Onaylanan eğitim sürelerine göre oluşan ücret kayıtlarınız." />
-      <div className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Stat label="Toplam süre" value={fmtMinutes(minutes)} icon={<Clock className="h-4 w-4" />} />
         <Stat label="Toplam hakediş" value={fmtMoney(sum(() => true))} icon={<Wallet className="h-4 w-4" />} />
         <Stat label="Ödenen" value={fmtMoney(sum((s) => s === "PAID"))} tone="success" icon={<CheckCircle2 className="h-4 w-4" />} />

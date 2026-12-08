@@ -3,7 +3,7 @@ import { AlertTriangle, Megaphone, Inbox, UserCheck, Users, Gamepad2, CheckCircl
 import { db } from "@/lib/db";
 import { eventPage } from "@/lib/event-context";
 import { EVENT_SECTIONS } from "@/lib/nav";
-import { fmtDateTime } from "@/lib/format";
+import { fmtDateTime, fmtMoney } from "@/lib/format";
 import { eventPhase, PHASE_LABEL } from "@/lib/settings";
 import { Card, CardBody, CardHeader, EmptyState, PageHeader, Stat } from "@/components/ui";
 import { Countdown } from "@/components/ui/client";
@@ -42,6 +42,19 @@ export default async function EventOverview({ params, searchParams }: { params: 
     ]);
     const me = stats.find((x) => x.userId === ctx.user.id);
     return { me, cfg, team: member?.team ?? null, inputs, inputTotal: creativeFieldsOf(event.creativeConfig).fields.reduce((n, f) => n + f.count, 0) };
+  })() : null;
+  const staff = !org && (ctx.roles.includes("INSTRUCTOR") || ctx.roles.includes("ASSISTANT"));
+  const teach = staff ? await (async () => {
+    const [sessions, upcoming, openQ, payouts, tickets] = await Promise.all([
+      db.trainingStaff.count({ where: { userId: ctx.user.id, session: { eventId } } }),
+      db.trainingSession.findFirst({ where: { eventId, startsAt: { gte: now }, staff: { some: { userId: ctx.user.id } } }, orderBy: { startsAt: "asc" }, select: { id: true, title: true, startsAt: true } }),
+      db.question.count({ where: { answer: null, session: { eventId, staff: { some: { userId: ctx.user.id } } } } }),
+      db.payout.findMany({ where: { userId: ctx.user.id, session: { eventId } }, select: { amount: true, status: true } }),
+      db.supportTicket.count({ where: { eventId, status: { not: "RESOLVED" } } }),
+    ]);
+    const total = payouts.reduce((n, x) => n + x.amount, 0);
+    const waiting = payouts.filter((x) => x.status !== "PAID").reduce((n, x) => n + x.amount, 0);
+    return { sessions, upcoming, openQ, total, waiting, tickets };
   })() : null;
   const pending = org ? await Promise.all([
     db.application.count({ where: { eventId, status: "SUBMITTED" } }),
@@ -97,6 +110,22 @@ export default async function EventOverview({ params, searchParams }: { params: 
             <MyTile href={`/panel/e/${eventId}/yaratici`} icon="Palette" label="Yaratıcı girdiler"
               value={`${Math.min(mine.inputs, mine.inputTotal)} / ${mine.inputTotal}`} note={mine.inputs >= mine.inputTotal ? "Tüm girdiler tamam" : "Eksik girdi var"}
               tone={mine.inputs >= mine.inputTotal ? "success" : "warning"} progress={mine.inputTotal ? (Math.min(mine.inputs, mine.inputTotal) / mine.inputTotal) * 100 : undefined} />
+          </div>
+        </section>
+      )}
+
+      {teach && (
+        <section aria-label="Benim durumum" className="mb-8">
+          <h2 className="eyebrow mb-3">Benim durumum</h2>
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            <MyTile href={teach.upcoming ? `/panel/e/${eventId}/egitimler/${teach.upcoming.id}` : `/panel/e/${eventId}/egitimler`} icon="GraduationCap" label="Oturumlarım"
+              value={`${teach.sessions} oturum`} note={teach.upcoming ? `Sıradaki: ${teach.upcoming.title} · ${fmtDateTime(teach.upcoming.startsAt)}` : "Yaklaşan oturumunuz yok"} tone={teach.upcoming ? "brand" : "muted"} />
+            <MyTile href={`/panel/e/${eventId}/egitimler`} icon="MessageSquare" label="Cevap bekleyen soru"
+              value={String(teach.openQ)} note={teach.openQ ? "Oturum sayfalarından yanıtlayın" : "Tüm sorular yanıtlandı"} tone={teach.openQ ? "warning" : "success"} />
+            <MyTile href={`/panel/e/${eventId}/hakedis`} icon="Wallet" label="Hakedişim"
+              value={fmtMoney(teach.total)} note={teach.waiting ? `${fmtMoney(teach.waiting)} ödeme bekliyor` : teach.total ? "Tümü ödendi" : "Henüz hakediş yok"} tone={teach.waiting ? "warning" : teach.total ? "success" : "muted"} />
+            <MyTile href={`/panel/e/${eventId}/destek`} icon="LifeBuoy" label="Açık destek talebi"
+              value={String(teach.tickets)} note={teach.tickets ? "Takımlar yardım bekliyor" : "Açık talep yok"} tone={teach.tickets ? "warning" : "success"} />
           </div>
         </section>
       )}

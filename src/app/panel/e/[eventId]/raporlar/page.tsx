@@ -36,7 +36,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
         ))}
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Stat label="Başvuru" value={a.total} hint={`${a.repeat} tekrar başvuru`} icon={<Users className="h-4 w-4" />} />
         <Stat label="Kabul (asil)" value={a.accepted} hint={`Kabul oranı ${pct(a.accepted, a.total)}`} icon={<Users className="h-4 w-4" />} tone="success" />
         <Stat label="Yedek" value={a.waitlist} icon={<Users className="h-4 w-4" />} tone="accent" />

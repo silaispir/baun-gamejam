@@ -21,7 +21,7 @@ function RateForm({ eventId, staff, sessions, card }: { eventId: string; staff: 
     <ActionForm action={saveRateCard} resetOnSuccess={!card} className="space-y-3">
       <input type="hidden" name="eventId" value={eventId} />
       {card && <input type="hidden" name="id" value={card.id} />}
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <Field label="Rol" required><select name="role" required defaultValue={card?.role ?? "INSTRUCTOR"} className="input"><option value="INSTRUCTOR">Eğitmen</option><option value="ASSISTANT">Yardımcı eğitmen</option></select></Field>
         <Field label="Kişi" hint="Boş = rol varsayılanı"><select name="userId" defaultValue={card?.userId ?? ""} className="input"><option value="">— Rol varsayılanı —</option>{staff.map((p) => <option key={p.id + p.role} value={p.id}>{p.name} ({ROLE_LABEL[p.role]})</option>)}</select></Field>
         <Field label="Oturum" hint="Yalnızca kişi seçiliyse"><select name="sessionId" defaultValue={card?.sessionId ?? ""} className="input"><option value="">— Tüm oturumlar —</option>{sessions.map((s) => <option key={s.id} value={s.id}>{s.title}</option>)}</select></Field>

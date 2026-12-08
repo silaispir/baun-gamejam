@@ -32,7 +32,7 @@ export default async function MyAttendancePage({ params }: { params: Promise<{ e
           <div>{me.meets ? `Devam oranınız (%${me.rate}) uyarı eşiğinin (%${cfg.warnBelow}) altında; koşula yaklaşıyorsunuz.` : `Devam oranınız (%${me.rate}) gerekli koşulun (%${cfg.threshold}) altında. Sonraki oturumlara katılmaya özen gösterin.`}</div>
         </div>
       )}
-      <div className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Stat label="Devam oranı" value={`%${me.rate}`} tone={me.meets ? "success" : "danger"} icon={<CheckCircle2 className="h-4 w-4" />} hint={`Eşik: %${cfg.threshold}`} />
         <Stat label="Katıldı" value={me.present} hint={`${me.total} başlamış oturumdan`} />
         <Stat label="Geç / mazeretli" value={`${me.late} / ${me.excused}`} tone="accent" />

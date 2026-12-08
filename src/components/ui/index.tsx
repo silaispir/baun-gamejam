@@ -78,7 +78,7 @@ export function Stat({ label, value, hint, icon, tone = "brand" }: { label: stri
         <span className="eyebrow">{label}</span>
         {icon && <span className={cn("[&_svg]:h-4 [&_svg]:w-4", t)}>{icon}</span>}
       </div>
-      <div className="mt-3 font-display text-[34px] font-semibold leading-none tracking-tight tabular-nums">{value}</div>
+      <div className="mt-3 break-words font-display text-[clamp(1.5rem,2.2vw,2.125rem)] font-semibold leading-none tracking-tight tabular-nums">{value}</div>
       {hint && <div className="mt-2 text-xs text-muted">{hint}</div>}
     </div>
   );
