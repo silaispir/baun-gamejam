@@ -1,12 +1,12 @@
 import Link from "next/link";
-import { CalendarPlus, ExternalLink } from "lucide-react";
+import { CalendarDays, CalendarPlus, ExternalLink, Gamepad2, Inbox, MapPin, Users } from "lucide-react";
 import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/authz";
 import { EVENT_STATUS_LABEL } from "@/lib/constants";
 import { eventPhase, PHASE_LABEL } from "@/lib/settings";
 import { fmtDate } from "@/lib/format";
 import { ActionForm, SubmitButton } from "@/components/ui/client";
-import { Badge, Card, CardBody, CardHeader, EmptyState, Field, PageHeader, StatusBadge, TableWrap } from "@/components/ui";
+import { Badge, Card, CardBody, CardHeader, EmptyState, Field, PageHeader, Stat, StatusBadge } from "@/components/ui";
 import { SCHEDULE_FIELDS } from "@/components/events/schedule";
 import { createEventAction } from "@/server/admin";
 
@@ -17,34 +17,57 @@ export default async function AdminEventsPage() {
     include: { _count: { select: { applications: true, teams: true, games: true } }, roles: { where: { role: "ORGANIZER", active: true }, select: { user: { select: { name: true } } } } },
   });
   const yearNow = new Date().getFullYear();
+  const [users, apps, games] = await Promise.all([db.user.count(), db.application.count(), db.game.count()]);
+  const live = events.filter((e) => e.status === "PUBLISHED").length;
 
   return (
     <>
       <PageHeader eyebrow="Sistem yönetimi" title="Etkinlikler" description="Tüm etkinlikleri yönetin, yeni etkinlik oluşturun veya önceki etkinlikten ayarları kopyalayın." />
+      <div className="mb-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <Stat label="Etkinlik" value={events.length} icon={<CalendarDays className="h-4 w-4" />} hint={`${live} yayında`} />
+        <Stat label="Kullanıcı" value={users} icon={<Users className="h-4 w-4" />} tone="accent" />
+        <Stat label="Toplam başvuru" value={apps} icon={<Inbox className="h-4 w-4" />} />
+        <Stat label="Teslim edilen oyun" value={games} icon={<Gamepad2 className="h-4 w-4" />} tone="success" />
+      </div>
+
       <Card className="mb-8">
-        <TableWrap>
-          {events.length === 0 ? <CardBody><EmptyState title="Henüz etkinlik yok" description="Aşağıdaki formla ilk etkinliği oluşturun." /></CardBody> : (
-            <table className="table">
-              <thead><tr><th>Etkinlik</th><th>Yıl</th><th>Durum</th><th>Aşama</th><th>Organizatör</th><th className="text-right">Başvuru</th><th className="text-right">Takım</th><th className="text-right">Oyun</th><th /></tr></thead>
-              <tbody>
-                {events.map((e) => (
-                  <tr key={e.id}>
-                    <td><div className="font-medium">{e.name}</div><div className="text-xs text-muted">/{e.slug} · Jam {fmtDate(e.jamStart)}</div></td>
-                    <td>{e.year}</td>
-                    <td><StatusBadge status={e.status} labels={EVENT_STATUS_LABEL} /></td>
-                    <td><Badge>{PHASE_LABEL[eventPhase(e)]}</Badge></td>
-                    <td className="max-w-[200px] text-xs">{e.roles.length ? [...new Set(e.roles.map((r) => r.user.name))].join(", ") : <span className="text-warning">Atanmadı</span>}</td>
-                    <td className="text-right tabular-nums">{e._count.applications}</td><td className="text-right tabular-nums">{e._count.teams}</td><td className="text-right tabular-nums">{e._count.games}</td>
-                    <td className="whitespace-nowrap text-right">
-                      <Link href={`/panel/e/${e.id}`} className="btn-secondary btn-sm">Yönet</Link>{" "}
-                      <Link href={`/etkinlik/${e.slug}${e.status === "DRAFT" ? "?onizleme=1" : ""}`} className="btn-ghost btn-sm" aria-label={`${e.name} sayfasını aç`}><ExternalLink className="h-3.5 w-3.5" /></Link>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          )}
-        </TableWrap>
+        <CardHeader title="Tüm etkinlikler" description="Taslak, yayında ve arşivlenmiş etkinlikler; yıl ve oluşturma sırasına göre" />
+        {events.length === 0 ? <CardBody><EmptyState title="Henüz etkinlik yok" description="Aşağıdaki formla ilk etkinliği oluşturun." /></CardBody> : (
+          <ul className="divide-y divide-border">
+            {events.map((e) => {
+              const orgs = [...new Set(e.roles.map((r) => r.user.name))];
+              return (
+                <li key={e.id} className="flex flex-wrap items-center gap-x-6 gap-y-3 px-5 py-4">
+                  <div className="grid h-12 w-12 shrink-0 place-items-center rounded-lg border border-border bg-surface-2/60 text-center leading-none">
+                    <span className="font-display text-sm font-semibold">{e.year}</span>
+                  </div>
+                  <div className="min-w-0 flex-1 basis-56">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-semibold">{e.name}</span>
+                      <StatusBadge status={e.status} labels={EVENT_STATUS_LABEL} />
+                      <Badge>{PHASE_LABEL[eventPhase(e)]}</Badge>
+                    </div>
+                    <div className="mt-1 flex flex-wrap gap-x-4 gap-y-0.5 text-xs text-muted">
+                      <span className="font-mono">/{e.slug}</span>
+                      <span className="inline-flex items-center gap-1"><CalendarDays className="h-3 w-3" aria-hidden /> Jam {fmtDate(e.jamStart)}</span>
+                      {e.location && <span className="inline-flex items-center gap-1"><MapPin className="h-3 w-3" aria-hidden /> <span className="max-w-[220px] truncate">{e.location}</span></span>}
+                    </div>
+                    <div className="mt-1 text-xs">{orgs.length ? <span className="text-muted">Organizatör: <span className="text-fg/80">{orgs.join(", ")}</span></span> : <span className="text-warning">Organizatör atanmadı</span>}</div>
+                  </div>
+                  <dl className="flex gap-5 text-center">
+                    {[["Başvuru", e._count.applications], ["Takım", e._count.teams], ["Oyun", e._count.games]].map(([l, n]) => (
+                      <div key={l as string}><dd className="font-display text-lg font-semibold tabular-nums leading-none">{n}</dd><dt className="mt-1 font-mono text-[10px] uppercase tracking-wider text-muted">{l}</dt></div>
+                    ))}
+                  </dl>
+                  <div className="flex shrink-0 items-center gap-1">
+                    <Link href={`/panel/e/${e.id}`} className="btn-secondary btn-sm">Yönet</Link>
+                    <Link href={`/etkinlik/${e.slug}${e.status === "DRAFT" ? "?onizleme=1" : ""}`} className="btn-ghost btn-sm" aria-label={`${e.name} sayfasını aç`} title="Etkinlik sayfası"><ExternalLink className="h-3.5 w-3.5" /></Link>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        )}
       </Card>
 
       <Card>

@@ -1,8 +1,9 @@
 import Link from "next/link";
+import { AUDIT_LABEL, auditTone } from "@/lib/audit-labels";
 import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/authz";
 import { fmtDateTime } from "@/lib/format";
-import { Card, EmptyState, PageHeader, Pagination, TableWrap } from "@/components/ui";
+import { Badge, Card, EmptyState, PageHeader, Pagination, TableWrap } from "@/components/ui";
 
 const PER = 30;
 
@@ -47,7 +48,7 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
                   <tr key={l.id}>
                     <td className="whitespace-nowrap text-xs text-muted">{fmtDateTime(l.createdAt)}</td>
                     <td>{l.actorId ? an.get(l.actorId) ?? <span className="font-mono text-xs text-muted">{l.actorId.slice(0, 8)}</span> : <span className="text-muted">Sistem</span>}</td>
-                    <td><code className="rounded bg-surface-2 px-1.5 py-0.5 text-xs">{l.action}</code></td>
+                    <td><Badge tone={auditTone(l.action)}>{AUDIT_LABEL[l.action] ?? l.action}</Badge><code className="mt-1 block font-mono text-[10px] text-muted">{l.action}</code></td>
                     <td className="text-xs">{l.entity}{l.entityId && <span className="block font-mono text-muted">{l.entityId.slice(0, 10)}</span>}</td>
                     <td className="text-xs">{l.eventId ? en.get(l.eventId) ?? "—" : "—"}</td>
                     <td className="max-w-[260px] break-all font-mono text-[11px] text-muted">{l.data ?? ""}</td>
