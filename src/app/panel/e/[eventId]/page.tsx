@@ -5,10 +5,12 @@ import { eventPage } from "@/lib/event-context";
 import { EVENT_SECTIONS } from "@/lib/nav";
 import { fmtDate, fmtDateTime, fmtMoney } from "@/lib/format";
 import { eventPhase, PHASE_LABEL } from "@/lib/settings";
-import { Card, CardBody, CardHeader, EmptyState, PageHeader, Stat } from "@/components/ui";
+import { Card, CardBody, CardHeader, EmptyState, Stat } from "@/components/ui";
 import { Countdown } from "@/components/ui/client";
 import { Timeline } from "@/components/events/sections";
-import { nextMilestone } from "@/components/events/data";
+import { loadTheme, nextMilestone } from "@/components/events/data";
+import { PixelStage } from "@/components/events/PixelStage";
+import { CalendarDays, MapPin } from "lucide-react";
 import { Icon } from "@/components/layout/Icon";
 import { attendanceStats, getAttendanceConfig } from "@/server/attendance";
 import { creativeFieldsOf } from "@/server/teams";
@@ -33,6 +35,7 @@ export default async function EventOverview({ params, searchParams }: { params: 
     db.game.count({ where: { eventId } }),
   ]) : null;
   const next = nextMilestone(event, now);
+  const theme = await loadTheme(eventId);
   const links = EVENT_SECTIONS.filter((s) => s.key && (ctx.admin || s.roles.some((r) => ctx.roles.includes(r))));
   const participant = ctx.roles.includes("PARTICIPANT");
   const mine = participant ? await (async () => {
@@ -86,7 +89,28 @@ export default async function EventOverview({ params, searchParams }: { params: 
 
   return (
     <>
-      <PageHeader eyebrow={PHASE_LABEL[eventPhase(event)]} title={event.name} description="Etkinlik genel bakışı: aşamalar, duyurular ve rolünüze özel kısayollar." />
+      <section className="relative mb-8 overflow-hidden rounded-2xl border border-white/10 bg-[#0b1120] text-white shadow-pop" aria-label="Etkinlik özeti">
+        <PixelStage seed={event.id} primary={theme.primaryColor} accent={theme.accentColor} />
+        <div className="pointer-events-none absolute inset-y-0 left-0 w-full bg-gradient-to-r from-[#0b1120] via-[#0b1120]/80 to-transparent sm:w-3/4" aria-hidden />
+        <div className="relative grid items-end gap-6 px-6 pb-14 pt-7 sm:px-8 lg:grid-cols-[minmax(0,1fr)_auto]">
+          <div className="min-w-0">
+            <span className="inline-flex items-center gap-2 rounded-md border border-white/15 bg-white/[0.06] px-2.5 py-1 font-mono text-[10.5px] uppercase tracking-[0.16em] text-white/80 backdrop-blur">
+              <span className="h-1.5 w-1.5 animate-pulse rounded-full" style={{ background: theme.accentColor }} />{PHASE_LABEL[eventPhase(event)]}
+            </span>
+            <h1 className="mt-4 font-display text-3xl font-semibold leading-[1.05] tracking-tight sm:text-[42px]">{event.name}</h1>
+            <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm text-white/65">
+              <span className="inline-flex items-center gap-1.5"><CalendarDays className="h-3.5 w-3.5" aria-hidden /> Jam {fmtDate(event.jamStart)} – {fmtDate(event.jamEnd)}</span>
+              {event.location && <span className="inline-flex items-center gap-1.5"><MapPin className="h-3.5 w-3.5" aria-hidden /> {event.location}</span>}
+            </div>
+          </div>
+          {next && (
+            <div className="rounded-xl border border-white/10 bg-black/30 px-5 py-4 backdrop-blur-sm">
+              <p className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-white/55">Sıradaki · {next.label}</p>
+              <Countdown to={next.at.toISOString()} className="mt-2" />
+            </div>
+          )}
+        </div>
+      </section>
       {sp.yetkisiz === "1" && (
         <p role="alert" className="mb-6 flex items-start gap-2 alert alert-warning text-sm text-warning">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden /> Girmeye çalıştığınız sayfa için bu etkinlikte yetkiniz bulunmuyor.
@@ -157,16 +181,6 @@ export default async function EventOverview({ params, searchParams }: { params: 
 
       <div className="grid gap-6 xl:grid-cols-3">
         <div className="space-y-6 xl:col-span-2">
-          {next && (
-            <div className="flex flex-wrap items-end justify-between gap-6 rounded-xl border border-border bg-[#0f172a] p-6 text-white">
-              <div>
-                <p className="font-mono text-[11px] uppercase tracking-[0.14em] opacity-60">Sıradaki kilometre taşı</p>
-                <p className="mt-2 font-display text-2xl font-semibold">{next.label}</p>
-                <p className="mt-1 text-sm opacity-60">{fmtDateTime(next.at)}</p>
-              </div>
-              <Countdown to={next.at.toISOString()} />
-            </div>
-          )}
           <Card>
             <CardHeader title="Aşamalar" description="Etkinlik takvimi" />
             <CardBody><Timeline e={event} now={now} /></CardBody>
