@@ -1,6 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, Check, FileText, Gamepad2, Palette, QrCode, ScrollText, ShieldCheck, Users, Gavel } from "lucide-react";
-import { BIT, spritePaths } from "./pixel";
+import { ArrowRight, Check, Code2, FileText, Gamepad2, Music2, Palette, PenTool, Play, QrCode, ScrollText, ShieldCheck, Users, Gavel } from "lucide-react";
 import { Reveal, Spotlight } from "./motion";
 
 /** Bölüm başlığı: göz atma etiketi + başlık + açıklama, kaydırınca belirir. */
@@ -33,15 +32,6 @@ export function Marquee({ words }: { words: string[] }) {
     <div className="marquee relative flex overflow-hidden border-y border-border py-7 [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)]">
       {row(false)}{row(true)}
     </div>
-  );
-}
-
-function MiniBit({ className }: { className?: string }) {
-  const fill: Record<string, string> = { "1": "rgb(var(--brand))", "2": "#0b1120", "3": "rgb(var(--accent))", "4": "#67e8f9", "5": "rgb(var(--accent))", "6": "#0b1120" };
-  return (
-    <svg viewBox="0 0 10 12" className={className} shapeRendering="crispEdges" aria-hidden>
-      {spritePaths(BIT.idle, fill).map((p) => <path key={p.fill} d={p.d} fill={p.fill} />)}
-    </svg>
   );
 }
 
@@ -82,12 +72,16 @@ export function FeatureBento() {
 
       <Reveal className={`${tile} lg:col-span-2`}>
         <FeatTitle icon={Gamepad2} title="Oyunlar tarayıcıda oynanır" text="WebGL / HTML5 teslimler korumalı alanda (sandbox + CSP) çalışır; kurulum gerekmez." />
-        <div className="relative mt-6 h-[118px] overflow-hidden rounded-xl bg-[#0b1022]" aria-hidden>
-          <div className="dot-grid absolute inset-0 opacity-25" />
-          <div className="absolute inset-x-0 bottom-0 h-3 bg-[#3d4c8f]" />
-          <div className="mini-coin absolute bottom-[52px] left-[58%] h-3 w-3 rounded-full border-2 border-[#b45309] bg-[#fbbf24]" />
-          <MiniBit className="mini-bit absolute bottom-3 left-[38%] h-12 w-10" />
-          <span className="absolute right-2.5 top-2.5 rounded bg-white/10 px-1.5 py-0.5 font-pixel text-[10px] text-white/80">WebGL</span>
+        <div className="relative mt-6 h-[118px] overflow-hidden rounded-xl border border-border bg-[#120f2a]" aria-hidden>
+          <div className="absolute inset-0 bg-gradient-to-b from-[#1b1645] via-[#3b2a6b] to-[#e07a52]" />
+          <div className="absolute bottom-[26px] left-[58%] h-9 w-9 rounded-full bg-[#ffc98a] opacity-90" />
+          <svg viewBox="0 0 240 118" preserveAspectRatio="none" className="absolute inset-0 h-full w-full"><path d="M0 92 Q 60 70 120 86 T 240 82 V118 H0 Z" fill="#2c2152" /><rect y="100" width="240" height="18" fill="#1b1638" /></svg>
+          <div className="play-hero absolute bottom-[18px] left-0 w-full"><svg viewBox="-12 -30 24 32" className="h-8 w-6"><path d="M-9 0 Q -9 -20 0 -27 Q 9 -20 9 0 Z" fill="#e8e6f5" /><path d="M-4 -24 Q 0 -29 4 -24 L3 -18 Q 0 -16 -3 -18 Z" fill="#1b1638" /><circle cx="9" cy="-12" r="3" fill="#fde68a" /></svg></div>
+          <div className="absolute inset-x-0 top-0 flex items-center gap-2 bg-black/30 px-2.5 py-1.5 text-[10.5px] text-white/85 backdrop-blur">
+            <Play className="h-3 w-3" /><span className="font-medium">Oyna</span>
+            <span className="ml-auto h-1 w-16 overflow-hidden rounded-full bg-white/15"><span className="play-load block h-full bg-emerald-400" /></span>
+            <span className="font-mono">WebGL</span>
+          </div>
         </div>
       </Reveal>
 
@@ -146,17 +140,27 @@ function FeatTitle({ icon: Icon, title, text }: { icon: React.ElementType; title
   );
 }
 
-/** Kapanış çağrısı: gece sahnesi, zıplayan Bit ve "PRESS START" rozeti. */
+/** Kapanış çağrısı: koyu panel, ızgara ve süzülen takım rolleri. */
 export function FinalCta({ applyHref, applyOpen }: { applyHref: string; applyOpen: boolean }) {
+  const roles = [
+    { icon: Code2, label: "Programcı", pos: "left-[7%] top-[18%]", r: "-4deg", d: "0s", c: "#38bdf8" },
+    { icon: PenTool, label: "Tasarımcı", pos: "right-[8%] top-[22%]", r: "5deg", d: "-1.5s", c: "#f59e0b" },
+    { icon: Palette, label: "Sanatçı", pos: "left-[11%] bottom-[16%]", r: "4deg", d: "-3s", c: "#c084fc" },
+    { icon: Music2, label: "Ses", pos: "right-[12%] bottom-[18%]", r: "-5deg", d: "-4.5s", c: "#34d399" },
+  ];
   return (
     <section className="mx-auto max-w-7xl px-4 pt-28 sm:px-6">
-      <Reveal variant="scale" className="cta-panel relative overflow-hidden rounded-[28px] bg-[#0b1022] px-6 py-16 text-center text-white sm:px-12 sm:py-20">
-        <div className="cta-stars absolute inset-0" aria-hidden />
-        <div className="absolute inset-x-0 bottom-0 h-6 bg-[#1d2550]" aria-hidden><div className="h-1 bg-[#3d4c8f]" /></div>
-        <MiniBit className="cta-bit absolute bottom-6 left-[12%] hidden h-[60px] w-[50px] sm:block" />
-        <div className="absolute bottom-6 right-[12%] hidden gap-2 sm:flex" aria-hidden>{[0, 1, 2].map((k) => <span key={k} className="cta-coin h-4 w-4 rounded-full border-[3px] border-[#b45309] bg-[#fbbf24]" style={{ animationDelay: `${k * 0.25}s` }} />)}</div>
+      <Reveal variant="scale" className="cta-panel relative overflow-hidden rounded-[28px] bg-[#0b1022] px-6 py-16 text-center text-white sm:px-12 sm:py-24">
+        <div className="absolute inset-0 opacity-60 [background-image:linear-gradient(rgb(255_255_255/0.06)_1px,transparent_1px),linear-gradient(90deg,rgb(255_255_255/0.06)_1px,transparent_1px)] [background-size:44px_44px] [mask-image:radial-gradient(ellipse_at_center,#000_20%,transparent_70%)]" aria-hidden />
+        <div className="absolute -left-24 -top-24 h-72 w-72 rounded-full bg-[rgb(var(--brand))] opacity-40 blur-[90px]" aria-hidden />
+        <div className="absolute -bottom-24 -right-16 h-72 w-72 rounded-full bg-[rgb(var(--accent))] opacity-30 blur-[90px]" aria-hidden />
+        {roles.map(({ icon: Icon, label, pos, r, d, c }) => (
+          <span key={label} className={`cta-role absolute hidden items-center gap-2 rounded-xl border border-white/10 bg-white/[0.06] px-3 py-2 text-[13px] font-medium text-white/85 shadow-xl backdrop-blur lg:inline-flex ${pos}`} style={{ ["--r" as string]: r, animationDelay: d, transform: `rotate(${r})` }} aria-hidden>
+            <span className="grid h-6 w-6 place-items-center rounded-md" style={{ background: c }}><Icon className="h-3.5 w-3.5 text-[#0b1022]" /></span>{label}
+          </span>
+        ))}
         <div className="relative">
-          <span className="press-start inline-flex items-center gap-2 rounded-md border border-white/15 bg-white/5 px-3 py-1 font-pixel text-[12px] uppercase tracking-[0.2em] text-white/80">Press start</span>
+          <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-[13px] text-white/80"><span className="live-dot" aria-hidden />Sıradaki jam seni bekliyor</span>
           <h2 className="mx-auto mt-6 max-w-3xl font-display text-[40px] font-semibold leading-[1.02] tracking-tight sm:text-[64px]">Bir sonraki oyun<br />senin takımından çıksın.</h2>
           <p className="mx-auto mt-5 max-w-xl text-[16px] leading-relaxed text-white/70">Eğitim kampında öğren, 48 saatte üret, jüriye sun. Belgen QR koduyla her yerde doğrulanır.</p>
           <div className="mt-9 flex flex-wrap justify-center gap-3">

@@ -41,7 +41,7 @@ export async function PublicHeader() {
             </details>
             <ThemeToggle />
             {user ? (
-              <Link href="/panel" className="btn-ink btn-sm whitespace-nowrap">Panel<span className="hidden sm:inline">im</span> <ArrowUpRight className="hidden h-3.5 w-3.5 sm:block" aria-hidden /></Link>
+              <Link href="/panel" className="btn-ink btn-sm whitespace-nowrap"><span>Panel<span className="hidden sm:inline">im</span></span><ArrowUpRight className="hidden h-3.5 w-3.5 sm:block" aria-hidden /></Link>
             ) : (
               <>
                 <Link href="/giris" className="btn-ghost btn-sm hidden sm:inline-flex">Giriş yap</Link>

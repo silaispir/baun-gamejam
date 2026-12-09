@@ -3,6 +3,19 @@
 Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) esinlidir; sürümler [Anlamsal Sürümleme](https://semver.org/lang/tr/) ile numaralanır.
 Her sürüm git'te `vX.Y.Z` etiketiyle işaretlidir.
 
+## [1.5.0] — 2026-12-10
+
+### Değişenler
+- **Kahraman yeniden tasarlandı:** piksel mini oyun ve maskot kaldırıldı. Yerine özgün **Jam stüdyosu** tanıtımı geldi:
+  örnek bir takımın 48 saati eskiz → gri kutu prototip → bitmiş oyun olarak canlanır; zaman çizelgesi sürüklenebilir,
+  duraklatılabilir, klavyeyle sarılabilir. Arka plan sade ızgara ve süzülen renk ışıkları.
+- **Süreç haritası** sadeleşti: robot, jeton ve kilitler yerine parlayan ilerleme işaretçisi, ilerleme çubuğu ve tarih etiketleri.
+- Özellik kutusundaki oyun önizlemesi ve kapanış bölümü yeni görsel dile uyarlandı (süzülen takım rolleri).
+- Piksel yazı tipi kaldırıldı; tüm metinler okunaklı yazı tiplerinde.
+
+### Düzeltilenler
+- Başlıktaki "Panelim" düğmesinde oluşan boşluk.
+
 ## [1.4.0] — 2026-12-10
 
 ### Eklenenler
@@ -85,6 +98,7 @@ Her sürüm git'te `vX.Y.Z` etiketiyle işaretlidir.
   medya, sertifika, sponsor/bütçe, arşiv, raporlar.
 - Birim ve entegrasyon testleri; mimari, güvenlik ve test belgeleri; sentetik seed (5 örnek etkinlik).
 
+[1.5.0]: https://github.com/silaispir/baun-gamejam/compare/v1.4.0...v1.5.0
 [1.4.0]: https://github.com/silaispir/baun-gamejam/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/silaispir/baun-gamejam/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/silaispir/baun-gamejam/compare/v1.1.0...v1.2.0

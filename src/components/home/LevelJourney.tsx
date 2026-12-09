@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Check, ChevronsDown, FileCheck2, Flag, Lock, QrCode, ScrollText, Sparkles, Timer, Trophy, Users } from "lucide-react";
-import { BIT, spritePaths } from "./pixel";
+import { Check, ChevronsDown, FileCheck2, Flag, QrCode, ScrollText, Sparkles, Timer, Trophy, Users } from "lucide-react";
 import { Reveal } from "./motion";
 
 export type JourneyStep = { title: string; text: string; points: string[]; when?: string };
@@ -18,16 +17,16 @@ const SEGS = [
 const ICONS = [FileCheck2, Users, QrCode, Timer, Trophy];
 
 /**
- * Süreç bölümü: geniş ekranda sabitlenen (sticky) bir seviye haritası. Sayfa kaydırıldıkça maskot Bit yol boyunca
- * seviyeden seviyeye yürür, yol çizilir, jetonlar toplanır ve soldaki açıklama değişir.
+ * Süreç bölümü: geniş ekranda sabitlenen (sticky) bir süreç haritası. Sayfa kaydırıldıkça parlayan işaretçi yol boyunca
+ * aşamadan aşamaya ilerler, yol çizilir, soldaki açıklama ve sağ alttaki örnek ekran değişir.
  * Küçük ekranda ve "hareketi azalt" tercihinde sade, dikey bir zaman çizelgesine döner.
  */
 export function LevelJourney({ steps, current, eventName }: { steps: JourneyStep[]; current: number; eventName?: string }) {
   const sec = useRef<HTMLElement>(null);
-  const bit = useRef<SVGGElement>(null);
+  const marker = useRef<SVGGElement>(null);
   const trail = useRef<(SVGPathElement | null)[]>([]);
+  const bar = useRef<HTMLSpanElement>(null);
   const [active, setActive] = useState(0);
-  const [coins, setCoins] = useState(0);
   const [pinned, setPinned] = useState(false);
 
   useEffect(() => {
@@ -39,12 +38,12 @@ export function LevelJourney({ steps, current, eventName }: { steps: JourneyStep
 
   useEffect(() => {
     if (!pinned) return;
-    const el = sec.current, g = bit.current;
+    const el = sec.current, g = marker.current;
     if (!el || !g) return;
     const paths = trail.current.filter(Boolean) as SVGPathElement[];
     const lens = paths.map((p) => p.getTotalLength());
     paths.forEach((p, i) => { p.style.strokeDasharray = `${lens[i]}`; p.style.strokeDashoffset = `${lens[i]}`; });
-    let raf = 0, lastX: number = NODES[0][0], face = 1, lastA = -1, lastC = -1;
+    let raf = 0, lastA = -1;
     const n = NODES.length;
     const update = () => {
       const r = el.getBoundingClientRect();
@@ -59,14 +58,11 @@ export function LevelJourney({ steps, current, eventName }: { steps: JourneyStep
       let x: number, y: number;
       if (s >= n - 1) { [x, y] = NODES[n - 1]; }
       else if (w === 0) { [x, y] = NODES[i]; }
-      else { const pt = paths[i].getPointAtLength(lens[i] * w); x = pt.x; y = pt.y - Math.abs(Math.sin(w * Math.PI * 5)) * 7; }
-      if (Math.abs(x - lastX) > 0.4) face = x > lastX ? 1 : -1;
-      lastX = x;
-      g.setAttribute("transform", `translate(${x - (face > 0 ? 15 : -15)} ${y - 44}) scale(${face * 3} 3)`);
+      else { const pt = paths[i].getPointAtLength(lens[i] * w); x = pt.x; y = pt.y; }
+      g.setAttribute("transform", `translate(${x} ${y})`);
+      if (bar.current) bar.current.style.transform = `scaleX(${prog})`;
       const a = s >= n - 1 ? n - 1 : w > 0.55 ? i + 1 : i;
-      const c = i + (w > 0.5 || s >= n - 1 ? 1 : 0);
       if (a !== lastA) { lastA = a; setActive(a); }
-      if (c !== lastC) { lastC = c; setCoins(c); }
     };
     const on = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(update); };
     update();
@@ -99,8 +95,8 @@ export function LevelJourney({ steps, current, eventName }: { steps: JourneyStep
                 </span>
                 <div className="card flex-1 p-5">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-pixel text-[11px] uppercase tracking-[0.14em] text-muted">Seviye {i + 1}</span>
-                    {state === "now" && <span className="rounded-md bg-brand/10 px-2 py-0.5 text-xs font-medium text-brand">Şu an bu seviyede</span>}
+                    <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted">Aşama {i + 1}</span>
+                    {state === "now" && <span className="rounded-md bg-brand/10 px-2 py-0.5 text-xs font-medium text-brand">Şu an bu aşamada</span>}
                     {s.when && <span className="ml-auto font-mono text-xs text-muted">{s.when}</span>}
                   </div>
                   <h3 className="mt-2 text-xl font-semibold">{s.title}</h3>
@@ -112,14 +108,14 @@ export function LevelJourney({ steps, current, eventName }: { steps: JourneyStep
           })}
         </ol>
       </section>
-    <section ref={sec} className="journey relative hidden lg:block" style={{ height: `${steps.length * 90}vh` }} aria-label="Süreç seviye haritası">
+    <section ref={sec} className="journey relative hidden lg:block" style={{ height: `${steps.length * 90}vh` }} aria-label="Süreç haritası">
       <div className="sticky top-[var(--pin-top)] flex h-[calc(100vh-var(--pin-top))] items-center overflow-hidden">
         <div className="mx-auto grid w-full max-w-7xl items-center gap-12 px-6 lg:grid-cols-[0.85fr_1.15fr]">
           <div>
             <Head eventName={eventName} current={current} />
             <div key={active} className="journey-in mt-10" aria-live="polite">
               <div className="flex items-center gap-3">
-                <span className="font-pixel text-[13px] uppercase tracking-[0.16em] text-brand">Seviye {active + 1}</span>
+                <span className="font-mono text-[12px] font-medium uppercase tracking-[0.16em] text-brand">Aşama {active + 1} / {steps.length}</span>
                 <span className="h-px flex-1 bg-border" />
                 {s.when && <span className="font-mono text-xs text-muted">{s.when}</span>}
               </div>
@@ -132,13 +128,13 @@ export function LevelJourney({ steps, current, eventName }: { steps: JourneyStep
                   </li>
                 ))}
               </ul>
-              {active === current && <p className="mt-6 inline-flex items-center gap-2 rounded-lg border border-brand/30 bg-brand/[0.06] px-3 py-1.5 text-sm font-medium text-brand"><Flag className="h-4 w-4" aria-hidden /> {eventName} şu an bu seviyede</p>}
+              {active === current && <p className="mt-6 inline-flex items-center gap-2 rounded-lg border border-brand/30 bg-brand/[0.06] px-3 py-1.5 text-sm font-medium text-brand"><Flag className="h-4 w-4" aria-hidden /> {eventName} şu an bu aşamada</p>}
             </div>
-            <nav className="mt-10 flex gap-1.5" aria-label="Seviyeler">
+            <nav className="mt-10 flex gap-1.5" aria-label="Aşamalar">
               {steps.map((st, i) => (
                 <button key={st.title} type="button" onClick={() => goTo(i)} aria-current={i === active ? "step" : undefined}
                   className={`journey-dot group relative h-1.5 rounded-full transition-all duration-500 ${i === active ? "w-12 bg-brand" : i < active ? "w-6 bg-fg/50" : "w-6 bg-border hover:bg-fg/30"}`}>
-                  <span className="sr-only">Seviye {i + 1}: {st.title}</span>
+                  <span className="sr-only">Aşama {i + 1}: {st.title}</span>
                 </button>
               ))}
             </nav>
@@ -152,10 +148,8 @@ export function LevelJourney({ steps, current, eventName }: { steps: JourneyStep
                 <radialGradient id="jglow"><stop offset="0" stopColor="rgb(var(--brand))" stopOpacity="0.55" /><stop offset="1" stopColor="rgb(var(--brand))" stopOpacity="0" /></radialGradient>
               </defs>
               <rect width="640" height="440" fill="url(#jgrid)" />
-              <Deco />
-              {SEGS.map((d) => <path key={d} d={d} fill="none" stroke="#ffffff" strokeOpacity="0.12" strokeWidth="6" strokeLinecap="round" strokeDasharray="2 12" />)}
-              {SEGS.map((d, i) => <path key={`t${i}`} ref={(p) => { trail.current[i] = p; }} d={d} fill="none" stroke="url(#jtrail)" strokeWidth="6" strokeLinecap="round" />)}
-              {SEGS.map((d, i) => <MidCoin key={`c${i}`} d={d} taken={coins > i} />)}
+              {SEGS.map((d) => <path key={d} d={d} fill="none" stroke="#ffffff" strokeOpacity="0.1" strokeWidth="4" strokeLinecap="round" />)}
+              {SEGS.map((d, i) => <path key={`t${i}`} ref={(p) => { trail.current[i] = p; }} d={d} fill="none" stroke="url(#jtrail)" strokeWidth="4" strokeLinecap="round" />)}
               {NODES.map(([x, y], i) => {
                 const Icon = ICONS[i];
                 const reached = i <= active;
@@ -163,28 +157,31 @@ export function LevelJourney({ steps, current, eventName }: { steps: JourneyStep
                 return (
                   <g key={i} className="journey-node" data-on={reached ? "" : undefined}>
                     {i === active && <circle cx={x} cy={y} r="58" fill="url(#jglow)" className="journey-glow" />}
-                    <rect x={x - 26} y={y - 22} width="52" height="44" rx="12" fill={reached ? "rgb(var(--brand))" : "#161c36"} stroke={reached ? "rgb(255 255 255 / 0.35)" : "rgb(255 255 255 / 0.12)"} strokeWidth="1.5" style={{ transition: "fill 500ms" }} />
-                    <rect x={x - 26} y={y + 16} width="52" height="6" rx="3" fill="#000" opacity="0.25" />
-                    <foreignObject x={x - 12} y={y - 12} width="24" height="24">
-                      <div className={`grid h-6 w-6 place-items-center ${reached ? "text-white" : "text-white/35"}`}>{reached ? <Icon className="h-5 w-5" /> : <Lock className="h-4 w-4" />}</div>
+                    <rect x={x - 25} y={y - 25} width="50" height="50" rx="14" fill={reached ? "rgb(var(--brand))" : "#141a31"} stroke={reached ? "rgb(255 255 255 / 0.3)" : "rgb(255 255 255 / 0.1)"} strokeWidth="1" style={{ transition: "fill 500ms" }} />
+                    <foreignObject x={x - 11} y={y - 11} width="22" height="22">
+                      <div className={`grid h-[22px] w-[22px] place-items-center transition-colors duration-500 ${reached ? "text-white" : "text-white/40"}`}><Icon className="h-[18px] w-[18px]" /></div>
                     </foreignObject>
-                    <text x={x} y={y + 44} textAnchor="middle" className="font-pixel" fontSize="12" fill={reached ? "#e2e8f0" : "#64748b"}>{i + 1}. {steps[i].title}</text>
+                    <text x={x} y={y + 46} textAnchor="middle" fontSize="13" fontWeight="600" fill={reached ? "#e2e8f0" : "#64748b"} style={{ transition: "fill 500ms" }}>{steps[i].title}</text>
+                    <text x={x} y={y + 62} textAnchor="middle" fontSize="10.5" fontFamily="var(--font-mono)" fill="#64748b">{steps[i].when ?? `Aşama ${i + 1}`}</text>
                     {now && (
-                      <g transform={`translate(${x + 18} ${y - 52})`}>
-                        <rect x="0" y="0" width="2" height="30" fill="#e2e8f0" />
-                        <path d="M2 0 h34 l-7 7 l7 7 h-34 z" fill="rgb(var(--accent))" className="journey-flag" />
-                        <text x="6" y="10.5" fontSize="8.5" className="font-pixel" fill="#fff">ŞU AN</text>
+                      <g transform={`translate(${x + 18} ${y - 44})`}>
+                        <rect width="48" height="20" rx="10" fill="rgb(var(--accent))" />
+                        <circle cx="10" cy="10" r="3" fill="#fff" className="journey-glow" />
+                        <text x="17" y="14" fontSize="10.5" fontWeight="600" fill="#fff">Şu an</text>
                       </g>
                     )}
                   </g>
                 );
               })}
-              <g ref={bit} transform={`translate(${NODES[0][0] - 15} ${NODES[0][1] - 44}) scale(3 3)`}>
-                <BitSprite />
+              <g ref={marker} transform={`translate(${NODES[0][0]} ${NODES[0][1]})`} className="pointer-events-none">
+                <circle r="30" fill="url(#jglow)" />
+                <circle r="9" fill="none" stroke="#fff" strokeWidth="1.5" className="journey-marker-ring" />
+                <circle r="7" fill="#fff" /><circle r="3.5" fill="rgb(var(--accent))" />
               </g>
             </svg>
-            <div className="absolute left-4 top-4 flex items-center gap-2 rounded-lg border border-white/10 bg-white/[0.06] px-2.5 py-1.5 font-pixel text-[11px] text-white/80 backdrop-blur">
-              <span className="hud-coin" aria-hidden /> {coins} / {SEGS.length}
+            <div className="absolute left-4 top-4 w-40 rounded-lg border border-white/10 bg-white/[0.06] px-3 py-2 text-[11px] text-white/75 backdrop-blur" aria-hidden>
+              <div className="flex justify-between"><span>İlerleme</span><span className="font-mono text-white">{active + 1}/{steps.length}</span></div>
+              <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-white/10"><span ref={bar} className="block h-full origin-left rounded-full bg-gradient-to-r from-[rgb(var(--brand))] to-[rgb(var(--accent))]" style={{ transform: "scaleX(0)" }} /></div>
             </div>
             <div className="absolute right-4 top-4 flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.06] px-2.5 py-1.5 text-[11px] text-white/70 backdrop-blur"><ChevronsDown className="h-3.5 w-3.5 animate-bounce" aria-hidden /> Kaydırdıkça ilerle</div>
             <div key={`m${active}`} className="journey-mock absolute bottom-4 right-4 w-[min(280px,44%)]"><Mock i={active} /></div>
@@ -200,68 +197,23 @@ function Head({ eventName, current }: { eventName?: string; current: number }) {
   return (
     <div>
       <div className="eyebrow flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden />Süreç</div>
-      <h2 className="mt-3 text-3xl font-semibold sm:text-[40px] sm:leading-[1.08]">Başvurudan belgeye<br className="hidden lg:block" /> beş seviye</h2>
+      <h2 className="mt-3 text-3xl font-semibold sm:text-[40px] sm:leading-[1.08]">Başvurudan belgeye<br className="hidden lg:block" /> beş aşama</h2>
       <p className="mt-3 max-w-md text-[15px] leading-relaxed text-muted">
-        {eventName && current >= 0 ? `${eventName} şu an ${Math.min(current, 4) + 1}. seviyede. ` : ""}Her seviye rol bazlı yetkiyle yönetilir; herkes yalnızca kendi ekranlarını görür.
+        {eventName && current >= 0 ? `${eventName} şu an ${Math.min(current, 4) + 1}. aşamada. ` : ""}Her aşama rol bazlı yetkiyle yönetilir; herkes yalnızca kendi ekranlarını görür.
       </p>
     </div>
   );
 }
 
-function BitSprite() {
-  const fill: Record<string, string> = { "1": "rgb(var(--brand-sprite, 129 140 248))", "2": "#0b1120", "3": "rgb(var(--accent))", "4": "#67e8f9", "5": "rgb(var(--accent))", "6": "#0b1120" };
-  return (
-    <g className="journey-bit" shapeRendering="crispEdges">
-      {spritePaths(BIT.idle, fill).map((p) => <path key={p.fill} d={p.d} fill={p.fill} />)}
-    </g>
-  );
-}
-
-function MidCoin({ d, taken }: { d: string; taken: boolean }) {
-  const ref = useRef<SVGGElement>(null);
-  const [pt, setPt] = useState<{ x: number; y: number } | null>(null);
-  useEffect(() => {
-    const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
-    p.setAttribute("d", d);
-    const q = p.getPointAtLength(p.getTotalLength() / 2);
-    setPt({ x: q.x, y: q.y - 22 });
-  }, [d]);
-  if (!pt) return null;
-  return (
-    <g ref={ref} transform={`translate(${pt.x} ${pt.y})`} className="journey-coin" data-taken={taken ? "" : undefined}>
-      <g className="journey-coin-inner">
-        <circle r="8" fill="#b45309" /><circle r="6" fill="#fbbf24" /><rect x="-1" y="-4" width="2" height="8" fill="#fff7cc" opacity="0.8" />
-      </g>
-      <text y="-12" textAnchor="middle" fontSize="10" className="font-pixel journey-plus" fill="#fde68a">+1</text>
-    </g>
-  );
-}
-
-function Deco() {
-  // Haritayı süsleyen sakin piksel öğeler: ağaçlar, kayalar, yıldızlar
-  const trees = [[40, 250], [160, 210], [560, 330], [600, 200], [380, 400], [200, 80], [420, 60]];
-  return (
-    <g opacity="0.9">
-      {trees.map(([x, y], i) => (
-        <g key={i} transform={`translate(${x} ${y})`} shapeRendering="crispEdges">
-          <rect x="-2" y="6" width="4" height="8" fill="#1e2547" />
-          <rect x="-9" y="-6" width="18" height="12" fill="#1b2a4f" /><rect x="-6" y="-10" width="12" height="4" fill="#1b2a4f" /><rect x="-5" y="-6" width="6" height="4" fill="#243766" />
-        </g>
-      ))}
-      {[[110, 70], [250, 40], [590, 120], [40, 150], [520, 400], [620, 40]].map(([x, y], i) => <rect key={`s${i}`} x={x} y={y} width="3" height="3" fill="#c7d2fe" className="journey-star" style={{ animationDelay: `${i * 0.7}s` }} />)}
-    </g>
-  );
-}
-
 function easeInOut(x: number) { return x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2; }
 
-/** Her seviyenin küçük arayüz önizlemesi (örnek veriler, gerçek kişi bilgisi içermez). */
+/** Her aşamanın küçük arayüz önizlemesi (örnek veriler, gerçek kişi bilgisi içermez). */
 function Mock({ i }: { i: number }) {
   const box = "rounded-xl border border-white/10 bg-[#111833]/90 p-3.5 text-[12px] text-slate-200 shadow-2xl backdrop-blur";
   const bar = (label: string, v: number, max: number, d: number) => (
     <div key={label}>
       <div className="flex justify-between text-[11px] text-slate-400"><span>{label}</span><span className="tabular-nums text-slate-200">{v}/{max}</span></div>
-      <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-white/10"><div className="mock-bar h-full rounded-full bg-[rgb(var(--brand-sprite,129_140_248))]" style={{ width: `${(v / max) * 100}%`, animationDelay: `${d}ms` }} /></div>
+      <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-white/10"><div className="mock-bar h-full rounded-full bg-sky-400" style={{ width: `${(v / max) * 100}%`, animationDelay: `${d}ms` }} /></div>
     </div>
   );
   if (i === 0) return (
