@@ -53,7 +53,9 @@
   .card { @apply rounded-xl border border-border bg-surface; }
   .input { @apply w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-fg shadow-[inset_0_1px_0_rgb(0_0_0/0.02)] placeholder:text-muted/70 transition-colors focus:border-brand focus:outline-none focus:ring-[3px] focus:ring-brand/15 disabled:bg-surface-2 disabled:opacity-70; }
   .label { @apply mb-1.5 block text-[13px] font-medium text-fg; }
-  .btn { @apply inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg px-3.5 py-2 text-sm font-medium transition-colors disabled:pointer-events-none disabled:opacity-50; }
+  .btn { @apply inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg px-3.5 py-2 text-sm font-medium disabled:pointer-events-none disabled:opacity-50; transition: color var(--dur-1) ease, background-color var(--dur-1) ease, border-color var(--dur-1) ease, box-shadow var(--dur-2) var(--ease-out), transform var(--dur-1) var(--ease-out); }
+  .btn:active:not(:disabled) { transform: scale(0.97); }
+  .btn-primary:hover, .btn-ink:hover { box-shadow: 0 6px 18px -8px rgb(var(--brand) / 0.55); }
   .btn-primary { @apply btn bg-brand text-brand-fg hover:bg-brand/90; }
   .btn-ink { @apply btn bg-fg text-bg hover:bg-fg/85; }
   .btn-secondary { @apply btn border border-border bg-surface text-fg hover:border-fg/25 hover:bg-surface-2/60; }
@@ -113,3 +115,71 @@ html:not(.dark) .ev-scope {
 }
 .ev-scope { --brand: var(--ev-brand); --accent: var(--ev-accent); }
 html.dark .ev-scope { --brand: var(--ev-brand-dark); --accent: var(--ev-accent-dark); }
+
+
+/* ───────── Hareket sistemi ─────────
+   Tek ölçek: süreler --dur-*, eğri --ease-out (hızlı başlar, yumuşak durur).
+   Yalnızca transform/opacity canlandırılır (yerleşimi zorlamaz, 60 fps). prefers-reduced-motion'da tamamen kapanır. */
+:root { --ease-out: cubic-bezier(0.22, 1, 0.36, 1); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1); --dur-1: 150ms; --dur-2: 220ms; --dur-3: 420ms; }
+
+/* Etkileşimli kart: üstüne gelince hafif yükselir, gölge derinleşir */
+.lift { transition: transform var(--dur-2) var(--ease-out), box-shadow var(--dur-2) var(--ease-out), border-color var(--dur-1) ease; }
+.lift:hover { transform: translateY(-3px); box-shadow: 0 14px 32px -16px rgb(15 23 42 / 0.28); border-color: rgb(var(--fg) / 0.18); }
+.lift:active { transform: translateY(-1px); transition-duration: 80ms; }
+.dark .lift:hover { box-shadow: 0 14px 32px -14px rgb(0 0 0 / 0.6); }
+
+/* Ok/simge kayması: grubun üstüne gelince sağa süzülür */
+.nudge { transition: transform var(--dur-2) var(--ease-out); }
+.group:hover .nudge, .nudge-parent:hover .nudge { transform: translateX(3px); }
+
+/* Alt çizgi soldan sağa çizilir */
+.underline-anim { background-image: linear-gradient(currentColor, currentColor); background-size: 0% 1.5px; background-position: 0 100%; background-repeat: no-repeat; transition: background-size var(--dur-3) var(--ease-out); }
+.underline-anim:hover, .group:hover .underline-anim { background-size: 100% 1.5px; }
+
+/* Sayfa geçişi: içerik 6px aşağıdan solarak gelir (yalnızca "from" → sabit/fixed öğeleri bozmaz) */
+@keyframes page-in { from { opacity: 0; transform: translateY(6px); } }
+.page-enter { animation: page-in var(--dur-3) var(--ease-out) backwards; }
+
+/* Sıralı giriş: alt öğeler 60 ms arayla belirir */
+.stagger > * { animation: page-in 520ms var(--ease-out) backwards; }
+.stagger > *:nth-child(2) { animation-delay: 60ms; } .stagger > *:nth-child(3) { animation-delay: 120ms; }
+.stagger > *:nth-child(4) { animation-delay: 180ms; } .stagger > *:nth-child(5) { animation-delay: 240ms; }
+.stagger > *:nth-child(6) { animation-delay: 300ms; } .stagger > *:nth-child(n + 7) { animation-delay: 340ms; }
+
+/* Kaydırınca görünme: destekleyen tarayıcılarda (scroll-driven animations); desteklemeyenlerde içerik zaten görünür */
+@keyframes reveal { from { opacity: 0; transform: translateY(18px); } }
+@supports (animation-timeline: view()) {
+  .reveal { animation: reveal linear backwards; animation-timeline: view(); animation-range: entry 5% entry 40%; }
+}
+
+/* İlerleme çubuğu dolumu ve hafif parıltı */
+@keyframes bar-fill { from { transform: scaleX(0); } }
+.bar-fill { transform-origin: left; animation: bar-fill 1100ms var(--ease-out) 200ms backwards; }
+@keyframes shimmer { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+.shimmer { position: relative; overflow: hidden; }
+.shimmer::after { content: ""; position: absolute; inset: 0; width: 40%; background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.35), transparent); animation: shimmer 2.8s var(--ease-in-out) 1.4s infinite; }
+
+/* Şu anki seviyenin yumuşak nabzı */
+@keyframes soft-ping { 0% { box-shadow: 0 0 0 0 rgb(var(--brand) / 0.35); } 100% { box-shadow: 0 0 0 10px rgb(var(--brand) / 0); } }
+.ping { animation: soft-ping 2.2s var(--ease-out) infinite; }
+
+/* Rozet kazanma parlaması (kazanılmış rozetlerde, üstüne gelince) */
+.badge-earned { transition: transform var(--dur-2) var(--ease-out), box-shadow var(--dur-2) var(--ease-out); }
+.badge-earned:hover { transform: translateY(-2px) rotate(-1deg); box-shadow: 0 10px 24px -12px rgb(var(--accent) / 0.55); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; animation-delay: 0ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+  .lift:hover, .badge-earned:hover { transform: none; }
+}
+
+/* Açılır menüler ve çekmece */
+@keyframes pop-in { from { opacity: 0; transform: translateY(-4px) scale(0.98); } }
+.pop-in { animation: pop-in var(--dur-2) var(--ease-out) backwards; transform-origin: top; }
+@keyframes fade-in { from { opacity: 0; } }
+.fade-in { animation: fade-in var(--dur-2) ease backwards; }
+@keyframes drawer-in { from { transform: translateX(-100%); } }
+.drawer-in { animation: drawer-in 280ms var(--ease-out) backwards; }
+/* Yan menü bağlantıları: renk ve arka plan yumuşak geçer, simge üstüne gelince hafif kayar */
+.nav-item { transition: color var(--dur-1) ease, background-color var(--dur-1) ease; }
+.nav-item svg { transition: transform var(--dur-2) var(--ease-out); }
+.nav-item:hover svg { transform: translateX(1px) scale(1.06); }

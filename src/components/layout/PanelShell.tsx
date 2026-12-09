@@ -69,8 +69,8 @@ export function PanelShell({ groups: baseGroups, eventMenus, allSections, action
 
       {drawer && (
         <div className="fixed inset-0 z-50 md:hidden" role="dialog" aria-modal="true" aria-label="Panel menüsü">
-          <div className="absolute inset-0 bg-slate-950/60 backdrop-blur-[2px]" onClick={() => setDrawer(false)} />
-          <div className="absolute inset-y-0 left-0 w-[284px] max-w-[85vw] bg-[#0b1120] text-slate-300 shadow-pop">
+          <div className="fade-in absolute inset-0 bg-slate-950/60 backdrop-blur-[2px]" onClick={() => setDrawer(false)} />
+          <div className="drawer-in absolute inset-y-0 left-0 w-[284px] max-w-[85vw] bg-[#0b1120] text-slate-300 shadow-pop">
             <button className="absolute right-3 top-3.5 z-10 grid h-8 w-8 place-items-center rounded-md text-slate-400 hover:bg-white/10 hover:text-white" onClick={() => setDrawer(false)} aria-label="Menüyü kapat" autoFocus><X className="h-4 w-4" /></button>
             {sidebar}
           </div>
@@ -114,7 +114,7 @@ function NavSection({ group, isActive }: { group: NavGroup; isActive: (h: string
             return (
               <li key={i.href}>
                 <Link href={i.href} aria-current={active ? "page" : undefined}
-                  className={clsx("relative flex items-center gap-2.5 rounded-md px-2.5 py-[7px] text-[13.5px] transition-colors",
+                  className={clsx("nav-item relative flex items-center gap-2.5 rounded-md px-2.5 py-[7px] text-[13.5px]",
                     active ? "bg-white/[0.08] font-medium text-white before:absolute before:-left-3 before:top-1.5 before:bottom-1.5 before:w-[3px] before:rounded-r before:bg-[rgb(var(--accent))]" : "text-slate-400 hover:bg-white/[0.04] hover:text-slate-100")}>
                   <Icon name={i.icon} className={clsx("h-4 w-4 shrink-0", active ? "text-white" : "text-slate-500")} />
                   <span className="truncate">{i.label}</span>
@@ -155,7 +155,7 @@ function WorkspaceSwitcher({ current, events }: { current: WS | null; events: WS
         <ChevronsUpDown className="h-4 w-4 shrink-0 text-slate-500" aria-hidden />
       </button>
       {open && (
-        <div role="listbox" className="absolute inset-x-0 top-full z-20 mt-1.5 max-h-80 overflow-y-auto rounded-lg border border-white/10 bg-[#111a2e] p-1 shadow-pop">
+        <div role="listbox" className="pop-in absolute inset-x-0 top-full z-20 mt-1.5 max-h-80 overflow-y-auto rounded-lg border border-white/10 bg-[#111a2e] p-1 shadow-pop">
           <Link href="/panel" role="option" aria-selected={!current} onClick={() => setOpen(false)} className="flex items-center gap-2 rounded-md px-2.5 py-2 text-[13px] text-slate-300 hover:bg-white/[0.06] hover:text-white">
             <LayoutGrid className="h-4 w-4 text-slate-500" /> Genel çalışma alanı {!current && <Check className="ml-auto h-3.5 w-3.5" />}
           </Link>

@@ -50,4 +50,29 @@ test.describe("Arayüz (madde 25)", () => {
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL(/\/panel/);
   });
+
+  test("katılımcı başarımlarını gerçek verilerden görür", async ({ page }) => {
+    await login(page, USERS.participant);
+    const id = await eventId(page, "Kış Kampı");
+    await page.goto(`/panel/e/${id}`);
+    const section = page.locator("section[aria-labelledby=basarimlar]");
+    await expect(section.getByRole("heading", { name: "Başarımlar" })).toBeVisible();
+    await expect(section.getByText(/\d+ \/ 10 kazanıldı/)).toBeVisible();
+    await expect(section.getByText("Takım oyuncusu")).toBeVisible();
+  });
+
+  test("ana sayfa seviye çizelgesi şu anki aşamayı işaretler", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.getByRole("heading", { name: "Başvurudan belgeye beş seviye" })).toBeVisible();
+    await expect(page.getByText("Şu an bu seviyede")).toHaveCount(1);
+  });
+
+  test("hareketi azalt tercihinde animasyonlar kapanır", async ({ browser }) => {
+    const ctx = await browser.newContext({ reducedMotion: "reduce" });
+    const page = await ctx.newPage();
+    await page.goto("/");
+    const dur = await page.locator(".page-enter").evaluate((el) => parseFloat(getComputedStyle(el).animationDuration));
+    expect(dur).toBeLessThan(0.01);
+    await ctx.close();
+  });
 });

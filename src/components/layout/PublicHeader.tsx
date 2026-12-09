@@ -31,7 +31,7 @@ export async function PublicHeader() {
           <div className="flex items-center gap-1.5">
             <details className="group md:hidden">
               <summary className="grid h-9 w-9 cursor-pointer list-none place-items-center rounded-md border border-border hover:bg-surface-2 [&::-webkit-details-marker]:hidden" aria-label="Menü"><Menu className="h-4 w-4" /></summary>
-              <nav aria-label="Mobil menü" className="absolute inset-x-3 top-full mt-1 rounded-xl border border-border bg-surface p-1.5 shadow-pop">
+              <nav aria-label="Mobil menü" className="pop-in absolute inset-x-3 top-full mt-1 rounded-xl border border-border bg-surface p-1.5 shadow-pop">
                 {NAV.map((n) => <Link key={n.href} href={n.href} className="block rounded-md px-3 py-2 text-sm hover:bg-surface-2">{n.label}</Link>)}
                 {!user && <Link href="/giris" className="mt-1 block rounded-md border-t border-border px-3 py-2 text-sm font-medium hover:bg-surface-2 sm:hidden">Giriş yap</Link>}
               </nav>

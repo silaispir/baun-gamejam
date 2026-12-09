@@ -10,6 +10,8 @@ import { Countdown } from "@/components/ui/client";
 import { Timeline } from "@/components/events/sections";
 import { loadTheme, nextMilestone } from "@/components/events/data";
 import { PixelStage } from "@/components/events/PixelStage";
+import { resultsVisible } from "@/server/game-utils";
+import { Achievements, type Achievement } from "@/components/panel/Achievements";
 import { CalendarDays, MapPin } from "lucide-react";
 import { Icon } from "@/components/layout/Icon";
 import { attendanceStats, getAttendanceConfig } from "@/server/attendance";
@@ -39,13 +41,32 @@ export default async function EventOverview({ params, searchParams }: { params: 
   const links = EVENT_SECTIONS.filter((s) => s.key && (ctx.admin || s.roles.some((r) => ctx.roles.includes(r))));
   const participant = ctx.roles.includes("PARTICIPANT");
   const mine = participant ? await (async () => {
-    const [stats, cfg, member, inputs] = await Promise.all([
+    const [stats, cfg, member, inputs, devlogs, certs, voted] = await Promise.all([
       attendanceStats(eventId), getAttendanceConfig(eventId),
-      db.teamMember.findFirst({ where: { userId: ctx.user.id, leftAt: null, team: { eventId } }, select: { team: { select: { name: true, game: { select: { title: true, finalVersion: true, _count: { select: { submissions: true } } } } } } } }),
+      db.teamMember.findFirst({ where: { userId: ctx.user.id, leftAt: null, team: { eventId } }, select: { team: { select: { name: true, game: { select: { title: true, finalVersion: true, _count: { select: { submissions: true, awards: true } } } } } } } }),
       db.creativeInput.count({ where: { eventId, userId: ctx.user.id, value: { not: "" } } }),
+      db.devlog.count({ where: { authorId: ctx.user.id, team: { eventId } } }),
+      db.certificate.count({ where: { eventId, userId: ctx.user.id, revokedAt: null } }),
+      db.vote.count({ where: { eventId, voterId: ctx.user.id } }),
     ]);
     const me = stats.find((x) => x.userId === ctx.user.id);
-    return { me, cfg, team: member?.team ?? null, inputs, inputTotal: creativeFieldsOf(event.creativeConfig).fields.reduce((n, f) => n + f.count, 0) };
+    const inputTotal = creativeFieldsOf(event.creativeConfig).fields.reduce((n, f) => n + f.count, 0);
+    const team = member?.team ?? null;
+    const game = team?.game ?? null;
+    const attended = !!me && me.total > 0;
+    const achievements: Achievement[] = [
+      { key: "team", icon: "Users", title: "Takım oyuncusu", earned: !!team, earnedText: `${team?.name ?? ""} takımındasın.`, howTo: "Takımlar oluşturulduğunda bir takıma katıl." },
+      { key: "creative", icon: "Palette", title: "Yaratıcı kıvılcım", earned: inputTotal > 0 && inputs >= inputTotal, earnedText: "Tüm yaratıcı girdilerini gönderdin.", howTo: `Yaratıcı girdilerini tamamla (${inputs}/${inputTotal}).`, progress: inputTotal ? inputs / inputTotal : 0 },
+      { key: "attendance", icon: "CalendarCheck", title: "Devam koşulu", earned: attended && me!.meets, earnedText: `Devam koşulunu karşıladın (%${me?.rate ?? 0}).`, howTo: `Oturumlara katıl; koşul %${cfg.threshold}.`, progress: attended ? me!.rate / Math.max(1, cfg.threshold) : 0 },
+      { key: "perfect", icon: "Sparkles", title: "Tam devam", earned: attended && me!.rate >= 100, earnedText: "Tüm oturumlara katıldın.", howTo: "Hiç oturum kaçırma.", progress: attended ? me!.rate / 100 : 0 },
+      { key: "devlog", icon: "NotebookPen", title: "Günlük yazarı", earned: devlogs > 0, earnedText: `${devlogs} Devlog yazısı paylaştın.`, howTo: "Takım çalışma alanında bir Devlog yaz." },
+      { key: "first", icon: "Rocket", title: "İlk sürüm", earned: (game?._count.submissions ?? 0) > 0, earnedText: `${game?._count.submissions ?? 0} sürüm teslim edildi.`, howTo: "Oyununun ilk sürümünü yükle." },
+      { key: "final", icon: "Flag", title: "Jüriye hazır", earned: game?.finalVersion != null, earnedText: `v${game?.finalVersion ?? ""} jüriye sunuldu.`, howTo: "Jüriye sunulacak sürümü kesinleştir." },
+      { key: "vote", icon: "Vote", title: "Halkın sesi", earned: voted > 0, earnedText: "Halkın favorisi oylamasına katıldın.", howTo: "Oylama açıldığında favori oyununa oy ver." },
+      { key: "award", icon: "Trophy", title: "Ödüllü", earned: resultsVisible(event) && (game?._count.awards ?? 0) > 0, earnedText: "Takımının oyunu ödül aldı.", howTo: "Sonuçlar açıklandığında ödül kazan." },
+      { key: "cert", icon: "ScrollText", title: "Belge sahibi", earned: certs > 0, earnedText: "Doğrulanabilir belgen düzenlendi.", howTo: "Katılım koşullarını tamamla, belgen otomatik düzenlenir." },
+    ];
+    return { me, cfg, team, inputs, inputTotal, achievements };
   })() : null;
   const staff = !org && (ctx.roles.includes("INSTRUCTOR") || ctx.roles.includes("ASSISTANT"));
   const teach = staff ? await (async () => {
@@ -149,6 +170,8 @@ export default async function EventOverview({ params, searchParams }: { params: 
         </section>
       )}
 
+      {mine && <Achievements items={mine.achievements} />}
+
       {jury && (
         <section aria-label="Benim durumum" className="mb-8">
           <h2 className="eyebrow mb-3">Benim durumum</h2>
@@ -243,7 +266,7 @@ const BAR = { success: "bg-success", danger: "bg-danger", warning: "bg-warning",
 
 function MyTile({ href, icon, label, value, note, tone, progress }: { href: string; icon: string; label: string; value: string; note: string; tone: keyof typeof TONE; progress?: number }) {
   return (
-    <Link href={href} className="card group flex flex-col p-4 transition-colors hover:border-fg/25">
+    <Link href={href} className="lift card group flex flex-col p-4 transition-colors hover:border-fg/25">
       <div className="flex items-center justify-between">
         <span className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-muted">{label}</span>
         <span className="icon-chip h-7 w-7 group-hover:text-fg"><Icon name={icon} className="h-3.5 w-3.5" /></span>

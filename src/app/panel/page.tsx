@@ -75,7 +75,7 @@ export default async function PanelHome({ searchParams }: { searchParams: Promis
               const step = Math.max(0, Math.min(5, order.indexOf(ph)));
               return (
                 <li key={e.id}>
-                  <Link href={`/panel/e/${e.id}`} className="group grid items-center gap-4 px-5 py-4 transition-colors hover:bg-surface-2/40 sm:grid-cols-[1fr_180px_auto]">
+                  <Link href={`/panel/e/${e.id}`} className="group grid items-center gap-4 px-5 py-4 transition-colors duration-150 hover:bg-surface-2/50 sm:grid-cols-[1fr_180px_auto]">
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
                         <h3 className="truncate font-sans text-[15px] font-semibold group-hover:text-brand">{e.name}</h3>
