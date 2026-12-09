@@ -13,6 +13,7 @@ import { queueEmail, kickOutbox } from "@/lib/mail";
 import { rateLimit } from "@/lib/ratelimit";
 import { getCurrentUser } from "@/lib/auth";
 import { loadSessionOrThrow, canManageSession } from "./training";
+import { appUrl } from "@/lib/app-url";
 
 type R = ActionResult<unknown>;
 
@@ -74,7 +75,7 @@ export async function generateQr(_: R | null, fd: FormData): Promise<R> {
     const token = randomToken(24);
     const expiresAt = new Date(now.getTime() + d.minutes * 60e3);
     await db.attendanceToken.create({ data: { sessionId: s.id, tokenHash: sha256(token), expiresAt } });
-    const url = `${process.env.APP_URL ?? "http://localhost:3000"}/yoklama/${token}`;
+    const url = `${appUrl()}/yoklama/${token}`;
     const dataUrl = await QRCode.toDataURL(url, { width: 360, margin: 2, errorCorrectionLevel: "M" });
     await audit({ actorId: ctx.user.id, eventId: d.eventId, action: "ATTENDANCE_QR_CREATE", entity: "TrainingSession", entityId: s.id, data: { minutes: d.minutes } });
     return { ok: true, data: { dataUrl, url, expiresAt: expiresAt.toISOString() }, message: "QR oluşturuldu." };

@@ -6,7 +6,7 @@ export default defineConfig({
     environment: "node",
     include: ["tests/**/*.test.ts"],
     globalSetup: ["./tests/global-setup.ts"],
-    env: { DATABASE_URL: "file:./test.db", SESSION_SECRET: "test-secret", UNIVERSITY_EMAIL_DOMAINS: "ogr.balikesir.edu.tr,balikesir.edu.tr" },
+    env: { DATABASE_URL: process.env.TEST_DATABASE_URL ?? "file:./test.db", SESSION_SECRET: "test-secret", UNIVERSITY_EMAIL_DOMAINS: "ogr.balikesir.edu.tr,balikesir.edu.tr" },
     fileParallelism: false,
     testTimeout: 30000,
     reporters: ["default", "json"],

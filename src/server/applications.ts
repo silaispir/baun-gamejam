@@ -16,10 +16,11 @@ import { getGithubSummary } from "@/server/github";
 import { FIXED_OPTIONAL_FIELDS, FIXED_KEYS, RESERVED_KEYS, parseOptions, type TranscriptPreview } from "@/components/applications/shared";
 import { assertTranscriptEligible, nameKey, transcriptPreview, TranscriptError, type Transcript } from "@/server/transcript";
 import { readTranscriptPdf } from "@/server/transcript-pdf";
+import { appUrl } from "@/lib/app-url";
 
 type R = Promise<ActionResult<unknown>>;
 type Prev = ActionResult<unknown> | null;
-const APP_URL = () => process.env.APP_URL ?? "http://localhost:3000";
+const APP_URL = appUrl;
 
 // ───────────────────────── Başvuru formu ─────────────────────────
 

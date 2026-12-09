@@ -6,6 +6,7 @@ import { ActionButton } from "@/components/ui/client";
 import { Avatar, Badge, Card, EmptyState, PageHeader, Pagination } from "@/components/ui";
 import { fmtDateTime } from "@/lib/format";
 import { sendResetLinkAction, setUserActiveAction, setUserAdminAction, unlockUserAction } from "@/server/admin";
+import { ci } from "@/lib/db-search";
 
 const PER = 20;
 const maskPhone = (p: string | null) => (p ? `•••• ${p.replace(/\D/g, "").slice(-2)}` : "—");
@@ -15,7 +16,7 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: P
   const me = await requireAdmin();
   const sp = await searchParams;
   const q = (sp.q ?? "").trim().slice(0, 80);
-  const where = q ? { OR: [{ name: { contains: q } }, { email: { contains: q.toLowerCase() } }] } : {};
+  const where = q ? { OR: [{ name: ci(q) }, { email: ci(q.toLowerCase()) }] } : {};
   const total = await db.user.count({ where });
   const pageCount = Math.max(1, Math.ceil(total / PER));
   const page = Math.min(pageCount, Math.max(1, Number(sp.sayfa) || 1));

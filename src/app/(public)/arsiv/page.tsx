@@ -6,6 +6,7 @@ import { fmtDate } from "@/lib/format";
 import { EmptyState, Badge } from "@/components/ui";
 import { loadTheme } from "@/components/events/data";
 import { safeAssetUrl } from "@/components/events/theme";
+import { ci } from "@/lib/db-search";
 
 export const metadata: Metadata = { title: "Arşiv", description: "Geçmiş Game Jam ve oyun geliştirme kampı etkinlikleri" };
 export const dynamic = "force-dynamic";
@@ -19,7 +20,7 @@ export default async function ArchivePage({ searchParams }: { searchParams: Prom
   const [years, events] = await Promise.all([
     db.event.findMany({ where: base, select: { year: true }, distinct: ["year"], orderBy: { year: "desc" } }),
     db.event.findMany({
-      where: { AND: [base, ...(year ? [{ year }] : []), ...(q ? [{ OR: [{ name: { contains: q } }, { description: { contains: q } }, { location: { contains: q } }] }] : [])] },
+      where: { AND: [base, ...(year ? [{ year }] : []), ...(q ? [{ OR: [{ name: ci(q) }, { description: ci(q) }, { location: { contains: q } }] }] : [])] },
       orderBy: [{ year: "desc" }, { jamStart: "desc" }],
     }),
   ]);

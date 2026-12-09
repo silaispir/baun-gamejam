@@ -10,6 +10,7 @@ import { ActionButton, ActionForm, SubmitButton } from "@/components/ui/client";
 import { expireInvitations } from "@/server/invitations";
 import { createFormField, deleteFormField, moveFormField, setFixedFieldRequired, setFormFieldFlag } from "@/server/applications";
 import { FIELD_TYPE_LABEL, FIXED_KEYS, FIXED_OPTIONAL_FIELDS } from "@/components/applications/shared";
+import { ci } from "@/lib/db-search";
 
 export const metadata = { title: "Başvurular" };
 export const dynamic = "force-dynamic";
@@ -46,7 +47,7 @@ async function ListTab({ eventId, sp }: { eventId: string; sp: SP }) {
   if (sp.verified === "1") where.studentVerified = true;
   if (sp.verified === "0") where.studentVerified = false;
   const q = sp.q?.trim().slice(0, 80);
-  if (q) where.OR = [{ fullName: { contains: q } }, { studentNo: { contains: q } }];
+  if (q) where.OR = [{ fullName: ci(q) }, { studentNo: { contains: q } }];
   const orderBy: Prisma.ApplicationOrderByWithRelationInput[] =
     sp.sort === "gpa" ? [{ gpa: "desc" }, { createdAt: "asc" }] : sp.sort === "score" ? [{ computedScore: "desc" }, { createdAt: "asc" }] : sp.sort === "old" ? [{ createdAt: "asc" }] : [{ createdAt: "desc" }];
 
