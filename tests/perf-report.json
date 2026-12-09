@@ -1,0 +1,130 @@
+{
+  "date": "2026-12-09 21:33",
+  "base": "http://localhost:3000",
+  "requests": 200,
+  "concurrency": 20,
+  "env": "11th Gen Intel(R) Core(TM) i7-11800H @ 2.30GHz (16 çekirdek), 16 GB RAM, Node v22.15.0, win32",
+  "p95LimitMs": 1000,
+  "results": [
+    {
+      "name": "Ana sayfa",
+      "path": "/",
+      "requests": 200,
+      "errors": 0,
+      "rps": 53.9,
+      "p50": 366,
+      "p95": 465,
+      "p99": 469,
+      "max": 471,
+      "kbPerReq": 94.4
+    },
+    {
+      "name": "Oyun galerisi",
+      "path": "/oyunlar",
+      "requests": 200,
+      "errors": 0,
+      "rps": 74.1,
+      "p50": 267,
+      "p95": 332,
+      "p99": 395,
+      "max": 442,
+      "kbPerReq": 67.8
+    },
+    {
+      "name": "Etkinlik sayfası",
+      "path": "/etkinlik/kis-kampi-2026",
+      "requests": 200,
+      "errors": 0,
+      "rps": 58.5,
+      "p50": 333,
+      "p95": 422,
+      "p99": 424,
+      "max": 471,
+      "kbPerReq": 90.5
+    },
+    {
+      "name": "Arşiv",
+      "path": "/arsiv",
+      "requests": 200,
+      "errors": 0,
+      "rps": 106.3,
+      "p50": 187,
+      "p95": 210,
+      "p99": 243,
+      "max": 273,
+      "kbPerReq": 40.4
+    },
+    {
+      "name": "Tema API (no-store)",
+      "path": "/api/events/cmxfak3pa0056c1zkdv4kya4n/jam-theme",
+      "requests": 200,
+      "errors": 0,
+      "rps": 801.5,
+      "p50": 25,
+      "p95": 27,
+      "p99": 27,
+      "max": 27,
+      "kbPerReq": 0.1
+    },
+    {
+      "name": "Panel ana sayfa",
+      "path": "/panel",
+      "requests": 200,
+      "errors": 0,
+      "rps": 76.8,
+      "p50": 257,
+      "p95": 276,
+      "p99": 282,
+      "max": 300,
+      "kbPerReq": 68.5
+    },
+    {
+      "name": "Etkinlik genel bakış",
+      "path": "/panel/e/cmxfak3pa0056c1zkdv4kya4n",
+      "requests": 200,
+      "errors": 0,
+      "rps": 40.5,
+      "p50": 490,
+      "p95": 570,
+      "p99": 592,
+      "max": 650,
+      "kbPerReq": 145
+    },
+    {
+      "name": "Başvuru listesi (sayfalı)",
+      "path": "/panel/e/cmxfak3pa0056c1zkdv4kya4n/basvurular",
+      "requests": 200,
+      "errors": 0,
+      "rps": 40.2,
+      "p50": 493,
+      "p95": 575,
+      "p99": 592,
+      "max": 684,
+      "kbPerReq": 151.7
+    },
+    {
+      "name": "Raporlar (grafikler)",
+      "path": "/panel/e/cmxfak3pa0056c1zkdv4kya4n/raporlar",
+      "requests": 200,
+      "errors": 0,
+      "rps": 30.5,
+      "p50": 657,
+      "p95": 786,
+      "p99": 828,
+      "max": 843,
+      "kbPerReq": 173.5
+    },
+    {
+      "name": "Denetim kayıtları",
+      "path": "/panel/admin/denetim",
+      "requests": 200,
+      "errors": 0,
+      "rps": 60.3,
+      "p50": 320,
+      "p95": 410,
+      "p99": 411,
+      "max": 413,
+      "kbPerReq": 86.7
+    }
+  ]
+}
