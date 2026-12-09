@@ -3,10 +3,12 @@ import { ArrowUpRight, Menu } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth";
 import { Logo, LogoMark } from "./Logo";
 import { ThemeToggle } from "@/components/ui/client";
+import { ScrollFx } from "@/components/home/motion";
 
 const NAV = [
   { href: "/#etkinlikler", label: "Etkinlikler" },
   { href: "/#surec", label: "Süreç" },
+  { href: "/#sss", label: "SSS" },
   { href: "/oyunlar", label: "Oyunlar" },
   { href: "/arsiv", label: "Arşiv" },
   { href: "/dogrula", label: "Belge doğrula" },
@@ -15,18 +17,19 @@ const NAV = [
 export async function PublicHeader() {
   const user = await getCurrentUser();
   return (
-    <header className="sticky top-0 z-40">
+    <header className="site-header sticky top-0 z-40">
+      <ScrollFx />
       <div className="hidden border-b border-white/10 bg-[#0f172a] text-white sm:block">
         <div className="mx-auto flex h-8 max-w-7xl items-center justify-between px-6 font-mono text-[10.5px] uppercase tracking-[0.14em]">
           <span className="truncate opacity-80">T.C. Balıkesir Üniversitesi · Mühendislik Fakültesi · Bilgisayar Mühendisliği</span>
           <span className="hidden opacity-60 xl:inline">Oyun Geliştirme Kampı ve Game Jam Yönetim Platformu</span>
         </div>
       </div>
-      <div className="border-b border-border bg-bg/85 backdrop-blur-md">
+      <div className="header-bar border-b border-border bg-bg/85 backdrop-blur-md transition-shadow duration-300">
         <div className="relative mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:gap-6 sm:px-6">
           <Logo />
           <nav className="hidden items-center gap-7 text-[14px] md:flex" aria-label="Ana menü">
-            {NAV.map((n) => <Link key={n.href} href={n.href} className="text-muted transition-colors hover:text-fg">{n.label}</Link>)}
+            {NAV.map((n) => <Link key={n.href} href={n.href} className="nav-link text-muted transition-colors hover:text-fg">{n.label}</Link>)}
           </nav>
           <div className="flex items-center gap-1.5">
             <details className="group md:hidden">
@@ -38,7 +41,7 @@ export async function PublicHeader() {
             </details>
             <ThemeToggle />
             {user ? (
-              <Link href="/panel" className="btn-ink btn-sm">Panelim <ArrowUpRight className="h-3.5 w-3.5" aria-hidden /></Link>
+              <Link href="/panel" className="btn-ink btn-sm whitespace-nowrap">Panel<span className="hidden sm:inline">im</span> <ArrowUpRight className="hidden h-3.5 w-3.5 sm:block" aria-hidden /></Link>
             ) : (
               <>
                 <Link href="/giris" className="btn-ghost btn-sm hidden sm:inline-flex">Giriş yap</Link>

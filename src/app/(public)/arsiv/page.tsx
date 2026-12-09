@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Reveal } from "@/components/home/motion";
 import type { Metadata } from "next";
 import { Archive, CalendarDays, MapPin, Search } from "lucide-react";
 import { db } from "@/lib/db";
@@ -55,12 +56,12 @@ export default async function ArchivePage({ searchParams }: { searchParams: Prom
         <EmptyState icon={<Archive className="h-5 w-5" />} title="Etkinlik bulunamadı" description={year || q ? "Filtrelerinize uyan arşivlenmiş etkinlik yok." : "Henüz tamamlanmış etkinlik bulunmuyor."} action={(year || q) ? <Link href="/arsiv" className="btn-secondary btn-sm">Filtreleri temizle</Link> : undefined} />
       ) : (
         <ul className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {events.map((e) => {
+          {events.map((e, i) => {
             const t = themes.get(e.id)!;
             const cover = safeAssetUrl(t.coverUrl);
             const href = e.status === "ARCHIVED" ? `/arsiv/${e.slug}` : `/etkinlik/${e.slug}`;
             return (
-              <li key={e.id}>
+              <Reveal as="li" key={e.id} delay={(i % 3) * 80}>
                 <Link href={href} className="lift card group flex h-full flex-col overflow-hidden transition hover:border-fg/25 hover:shadow-pop">
                   <div className="relative h-32 overflow-hidden text-white" style={{ background: t.primaryColor }}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -82,7 +83,7 @@ export default async function ArchivePage({ searchParams }: { searchParams: Prom
                     </div>
                   </div>
                 </Link>
-              </li>
+              </Reveal>
             );
           })}
         </ul>

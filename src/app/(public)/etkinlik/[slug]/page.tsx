@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Reveal } from "@/components/home/motion";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { Eye, Gamepad2, Trophy, Send } from "lucide-react";
@@ -68,16 +69,16 @@ export default async function EventPublicPage({ params, searchParams }: { params
         showCountdown={vis.showCountdown} nextAt={next?.at} nextLabel={next?.label} />
 
       <div className="mx-auto max-w-5xl space-y-20 px-4 py-16 sm:px-6">
-        <section aria-labelledby="hakkinda">
+        <Reveal as="section" labelledBy="hakkinda">
           <SectionTitle id="hakkinda" eyebrow="Hakkında" title="Etkinlik hakkında" />
           <p className="whitespace-pre-line text-base leading-relaxed">{event.description}</p>
           <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted">
             <span>Konum: <b className="text-fg">{event.location}</b></span>
             <ContactLine contact={event.contact} />
           </div>
-        </section>
+        </Reveal>
 
-        <section aria-labelledby="takvim">
+        <Reveal as="section" labelledBy="takvim">
           <SectionTitle id="takvim" eyebrow="Takvim" title="Aşamalar ve takvim" />
           <div className="grid gap-8 md:grid-cols-[1.4fr_1fr]">
             <Timeline e={event} />
@@ -91,36 +92,36 @@ export default async function EventPublicPage({ params, searchParams }: { params
               {next && <p className="mt-4 border-t border-border pt-3 text-xs text-muted">Sıradaki: <b className="text-fg">{next.label}</b> · {fmtDateTime(next.at)}</p>}
             </div>
           </div>
-        </section>
+        </Reveal>
 
         {event.rules.trim() && (
-          <section aria-labelledby="kurallar">
+          <Reveal as="section" labelledBy="kurallar">
             <SectionTitle id="kurallar" eyebrow="Kurallar" title="Katılım kuralları" />
             <div className="card whitespace-pre-line p-5 text-sm leading-relaxed">{event.rules}</div>
-          </section>
+          </Reveal>
         )}
 
         {((vis.showOrganizers && people.organizers.length > 0) || (vis.showInstructors && (people.instructors.length > 0 || people.assistants.length > 0))) && (
-          <section aria-labelledby="ekip" className="space-y-8">
+          <Reveal as="section" labelledBy="ekip" className="space-y-8">
             <SectionTitle id="ekip" eyebrow="Ekip" title="Organizatörler ve eğitmenler" />
             {vis.showOrganizers && <PeopleGroup title="Organizatörler" names={people.organizers} />}
             {vis.showInstructors && <PeopleGroup title="Eğitmenler" names={people.instructors} />}
             {vis.showInstructors && <PeopleGroup title="Yardımcı eğitmenler" names={people.assistants} />}
-          </section>
+          </Reveal>
         )}
 
         {vis.showSponsors && sponsors.length > 0 && (
-          <section aria-labelledby="sponsorlar">
+          <Reveal as="section" labelledBy="sponsorlar">
             <SectionTitle id="sponsorlar" eyebrow="Destekçiler" title="Sponsorlar" />
             <SponsorGroups groups={sponsors} />
-          </section>
+          </Reveal>
         )}
 
         {vis.showFaq && faqs.length > 0 && (
-          <section aria-labelledby="sss">
+          <Reveal as="section" labelledBy="sss">
             <SectionTitle id="sss" eyebrow="SSS" title="Sık sorulan sorular" />
             <FaqList items={faqs} />
-          </section>
+          </Reveal>
         )}
       </div>
     </ThemeScope>

@@ -1,40 +1,47 @@
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, CalendarDays, Check, Lock, MapPin } from "lucide-react";
-import { PixelStage } from "@/components/events/PixelStage";
+import { ArrowRight, ArrowUpRight, CalendarDays, MapPin } from "lucide-react";
 import { db } from "@/lib/db";
 import { eventPhase, PHASE_LABEL } from "@/lib/settings";
 import { fmtDate } from "@/lib/format";
 import { EmptyState, cn } from "@/components/ui";
-import { Countdown } from "@/components/ui/client";
 import { PhaseBadge } from "@/components/events/sections";
 import { loadTheme } from "@/components/events/data";
-import { safeAssetUrl } from "@/components/events/theme";
 import { GameCard } from "@/components/games/GameCard";
 import { resultsVisible } from "@/server/game-utils";
+import { HeroWorld } from "@/components/home/HeroWorld";
+import { LevelJourney, type JourneyStep } from "@/components/home/LevelJourney";
+import { RoleShowcase } from "@/components/home/RoleShowcase";
+import { FeatureBento, FinalCta, Marquee, SectionHead } from "@/components/home/showcase";
+import { Faq, RollingCountdown } from "@/components/home/interactive";
+import { CountUp, Magnetic, Reveal, Tilt } from "@/components/home/motion";
 
 export const dynamic = "force-dynamic";
 
-const STEPS = [
-  { n: "01", title: "Başvuru", text: "Üniversite e-postasıyla hesap açılır; e-Devlet transkripti yüklenir, sınıf ve GNO otomatik okunur." },
-  { n: "02", title: "Seçim", text: "Organizatörler bağımsız puanlar; GitHub, programlama dersleri ve GNO otomatik hesaplanır, asil/yedek önerilir." },
-  { n: "03", title: "Eğitim kampı", text: "Takvimli oturumlar, materyaller ve QR ile yoklama. Eğitmen hakedişleri saatten otomatik hesaplanır." },
-  { n: "04", title: "Game Jam", text: "Karma takımlar kurulur, tema açıklanır, oyunlar süre dolmadan yüklenir ve tarayıcıda oynanır." },
-  { n: "05", title: "Jüri ve belge", text: "Ağırlıklı jüri puanlaması, sonuç ilanı ve QR ile doğrulanabilir katılım / başarı belgeleri." },
+const STEPS: Omit<JourneyStep, "when">[] = [
+  { title: "Başvuru", text: "Üniversite e-postasıyla hesap açılır, e-Devlet transkripti yüklenir; sınıf ve GNO otomatik okunur.", points: ["Üniversite e-postası doğrulaması", "Transkriptten sınıf, GNO ve dersler", "Başvuru durumunu anlık takip"] },
+  { title: "Seçim", text: "Organizatörler adayları bağımsız puanlar; GitHub, programlama dersleri ve GNO puanı otomatik hesaplanır.", points: ["Bağımsız organizatör puanları", "GitHub ve ders puanı otomatik", "Asil / yedek önerisi ve ilan"] },
+  { title: "Eğitim kampı", text: "Takvimli oturumlar ve materyallerle jam öncesi hazırlık. Yoklama süreli QR kodla alınır.", points: ["Oturum takvimi ve materyaller", "QR ile yoklama, devam koşulu", "Eğitmen hakedişi otomatik"] },
+  { title: "Game Jam", text: "Dengeli karma takımlar kurulur, tema açıklanır; oyunlar süre dolmadan sürüm olarak yüklenir.", points: ["Karma takımlar ve tema açılışı", "Sürümlü teslim ve geri sayım", "WebGL oyunlar tarayıcıda"] },
+  { title: "Jüri ve belge", text: "Ağırlıklı kriterlerle jüri puanlaması, sonuç ilanı ve QR ile doğrulanabilir belgeler.", points: ["Ağırlıklı kriterlerle puanlama", "Halkın favorisi oylaması", "Doğrulanabilir katılım belgesi"] },
 ];
-
-/** Öne çıkan etkinliğin aşaması → seviye (0–4); tamamlanmış etkinlikte 5 = hepsi tamam. */
-const LEVEL_OF: Record<string, number> = { UPCOMING: -1, DRAFT: -1, ARCHIVED: 5, APPLICATION: 0, SELECTION: 1, TRAINING: 2, JAM: 3, JUDGING: 4, COMPLETED: 5 };
+const LEVEL_OF: Record<string, number> = { APPLICATION: 0, SELECTION: 1, TRAINING: 2, JAM: 3, JUDGING: 4, COMPLETED: 5, ARCHIVED: 5 };
+const PLATFORM_FAQ = [
+  { q: "Takımları kim kuruyor?", a: "Organizatörler, programcı ve tasarımcı dağılımını gözeten otomatik dağıtımla karma takımlar kurar; takımlar arasındaki fark en fazla bir kişidir." },
+  { q: "Oyunumu nasıl teslim ederim?", a: "Takım alanından oyununuzu sürüm olarak yüklersiniz. Jüriye sunulacak sürümü süre dolmadan kesinleştirirsiniz; WebGL / HTML5 oyunlar doğrudan tarayıcıda oynanır." },
+  { q: "Belgemin gerçek olduğu nasıl doğrulanır?", a: "Her belgenin benzersiz bir kodu ve QR'ı vardır. Belge doğrulama sayfasından herkes kodu girerek belgenin geçerliliğini görebilir." },
+];
 
 type Ev = { applicationStart: Date; applicationEnd: Date; trainingStart: Date; trainingEnd: Date; jamStart: Date; jamEnd: Date; resultsAt: Date };
 function stages(e: Ev) {
   return [
     { key: "APPLICATION", label: "Başvuru", from: e.applicationStart, to: e.applicationEnd },
     { key: "SELECTION", label: "Seçim", from: e.applicationEnd, to: e.trainingStart },
-    { key: "TRAINING", label: "Eğitim kampı", from: e.trainingStart, to: e.trainingEnd },
-    { key: "JAM", label: "Game Jam", from: e.jamStart, to: e.jamEnd },
-    { key: "JUDGING", label: "Sonuçlar", from: e.jamEnd, to: e.resultsAt },
+    { key: "TRAINING", label: "Eğitim", from: e.trainingStart, to: e.trainingEnd },
+    { key: "JAM", label: "Jam", from: e.jamStart, to: e.jamEnd },
+    { key: "JUDGING", label: "Sonuç", from: e.jamEnd, to: e.resultsAt },
   ];
 }
+const short = (d: Date) => fmtDate(d).replace(/ \d{4}$/, "");
 
 export default async function HomePage() {
   const [events, archived, gameCount, appCount, teamCount, games] = await Promise.all([
@@ -51,126 +58,126 @@ export default async function HomePage() {
   const withPhase = events.map((e) => ({ e, phase: eventPhase(e) }));
   const featured = withPhase.find((x) => x.phase === "APPLICATION") ?? withPhase.find((x) => x.phase !== "COMPLETED") ?? withPhase[0] ?? null;
   const themes = new Map(await Promise.all(events.map(async (e) => [e.id, await loadTheme(e.id)] as const)));
+  const faqs = featured ? await db.faq.findMany({ where: { eventId: featured.e.id }, orderBy: { order: "asc" }, take: 4 }) : [];
   const now = new Date();
   const ft = featured ? themes.get(featured.e.id) : null;
   const colors = { primary: ft?.primaryColor ?? "#2540c8", accent: ft?.accentColor ?? "#e06228" };
-  const level = featured ? LEVEL_OF[featured.phase] ?? 0 : -1;
+  const level = featured ? LEVEL_OF[featured.phase] ?? -1 : -1;
+  const applyOpen = featured?.phase === "APPLICATION";
+  const applyHref = featured && applyOpen ? `/etkinlik/${featured.e.slug}/basvuru` : "#etkinlikler";
+  const sign = applyOpen ? `Başvurular açık • ${featured!.e.name}` : featured ? `${featured.e.name} • ${PHASE_LABEL[featured.phase]}` : "BAÜN Game Jam";
+  const steps: JourneyStep[] = STEPS.map((s, i) => {
+    if (!featured) return s;
+    const st = stages(featured.e)[i];
+    return { ...s, when: i === 1 || i === 4 ? short(st.from) : `${short(st.from)} – ${short(st.to)}` };
+  });
+  const faqItems = [...faqs.map((f) => ({ q: f.question, a: f.answer })), ...PLATFORM_FAQ].slice(0, 6);
 
   return (
     <>
-      {/* ── Hero: editoryal başlık + öne çıkan etkinliğin canlı takvimi ── */}
-      <section className="relative border-b border-border">
-        <div className="dot-grid absolute inset-0 [mask-image:linear-gradient(to_bottom,black,transparent_85%)]" aria-hidden />
-        <div className="relative mx-auto grid max-w-7xl gap-12 px-4 pb-16 pt-14 sm:px-6 lg:grid-cols-[1.25fr_1fr] lg:gap-16 lg:pb-24 lg:pt-20">
+      {/* ── Kahraman: oynanabilir kampüs + öne çıkan etkinlik ── */}
+      <section className="hero relative isolate flex min-h-[calc(100svh-4rem)] flex-col overflow-hidden border-b border-border sm:min-h-[calc(100svh-6rem)]">
+        <HeroWorld primary={colors.primary} accent={colors.accent} sign={sign} />
+        <div className="hero-content relative z-10 mx-auto grid w-full max-w-7xl flex-1 content-start gap-10 px-4 pb-[210px] pt-10 sm:px-6 lg:grid-cols-[1.12fr_0.88fr] lg:gap-14 lg:pb-[260px] lg:pt-14">
           <div className="flex flex-col">
-            <div className="eyebrow flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden /> Balıkesir Üniversitesi · {now.getFullYear()}–{now.getFullYear() + 1}</div>
-            <h1 className="mt-6 text-[44px] font-semibold leading-[1.02] sm:text-[64px] lg:text-[76px]">
-              Fikirden<br />oynanabilir oyuna,<br /><span className="relative whitespace-nowrap">48 saatte<span className="text-accent">.</span>
-                <svg viewBox="0 0 300 12" className="absolute -bottom-2 left-0 h-3 w-full text-accent" preserveAspectRatio="none" aria-hidden><path d="M2 9 C 80 2, 200 2, 298 8" stroke="currentColor" strokeWidth="3" fill="none" strokeLinecap="round" /></svg>
+            {featured && (
+              <Link href={`/etkinlik/${featured.e.slug}`} className="hero-chip group w-fit">
+                <span className="live-dot" aria-hidden />
+                <span className="font-medium">{applyOpen ? "Başvurular açık" : PHASE_LABEL[featured.phase]}</span>
+                <span className="text-muted">· {featured.e.name}</span>
+                <ArrowRight className="nudge h-3.5 w-3.5 text-muted" aria-hidden />
+              </Link>
+            )}
+            <h1 className="hero-title mt-6 text-[42px] font-semibold leading-[1.02] tracking-tight sm:text-[58px] lg:text-[64px]" aria-label="Fikirden oynanabilir oyuna, 48 saatte.">
+              <span className="words" aria-hidden>
+                {["Fikirden", "oynanabilir", "oyuna,"].map((w, i) => <span key={w}><span style={{ ["--i" as string]: i }}>{w}</span></span>)}
+                <br />
+                <span><span style={{ ["--i" as string]: 3 }} className="grad-text">48 saatte.</span></span>
               </span>
             </h1>
-            <p className="mt-8 max-w-xl text-[17px] leading-relaxed text-muted">
-              Oyun Geliştirme Kampı ve Game Jam&apos;in tüm süreci tek platformda: başvuru ve şeffaf seçim, eğitim kampı ve yoklama, takım kurma, oyun teslimi, jüri değerlendirmesi ve doğrulanabilir belgeler.
+            <p className="hero-sub mt-6 max-w-xl text-[17px] leading-relaxed text-muted">
+              Balıkesir Üniversitesi Oyun Geliştirme Kampı ve Game Jam&apos;in tüm süreci tek platformda: başvuru ve şeffaf seçim, eğitim kampı ve yoklama, takım kurma, oyun teslimi, jüri ve doğrulanabilir belgeler.
             </p>
-            <div className="mt-9 flex flex-wrap gap-3">
-              {featured && featured.phase === "APPLICATION" ? (
-                <Link href={`/etkinlik/${featured.e.slug}/basvuru`} className="btn-primary px-5 py-2.5 text-[15px]">Başvuru yap <ArrowRight className="h-4 w-4" aria-hidden /></Link>
-              ) : (
-                <Link href="#etkinlikler" className="btn-primary px-5 py-2.5 text-[15px]">Etkinlikleri gör <ArrowRight className="h-4 w-4" aria-hidden /></Link>
-              )}
-              <Link href="/oyunlar" className="btn-secondary px-5 py-2.5 text-[15px]">Oyun galerisi</Link>
+            <div className="hero-cta mt-8 flex flex-wrap items-center gap-3">
+              <Magnetic>
+                <Link href={applyHref} className="btn-primary btn-glow px-5 py-3 text-[15px]">{applyOpen ? "Başvuru yap" : "Etkinlikleri gör"} <ArrowRight className="h-4 w-4" aria-hidden /></Link>
+              </Magnetic>
+              <Link href="#surec" className="btn-secondary px-5 py-3 text-[15px]">Nasıl işliyor?</Link>
+              <Link href="/oyunlar" className="btn-ghost px-3 py-3 text-[15px]">Oyun galerisi <ArrowUpRight className="h-4 w-4" aria-hidden /></Link>
             </div>
           </div>
 
-          {featured ? <FeaturedCard f={featured} cover={safeAssetUrl(themes.get(featured.e.id)?.coverUrl)} now={now} colors={colors} /> : (
+          {featured ? <FeaturedPanel f={featured} now={now} /> : (
             <EmptyState title="Yayında etkinlik yok" description="Yeni etkinlik yayınlandığında takvimi burada görünecek." />
           )}
-
-          {/* Oyun ekranı şeridi: sakin piksel sahne + skor tablosu (HUD) biçiminde gerçek istatistikler */}
-          <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-[#0b1120] text-white shadow-pop lg:col-span-2">
-            <PixelStage seed="baun-home" primary={colors.primary} accent={colors.accent} />
-            <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#0b1120]/70 via-[#0b1120]/30 to-transparent" aria-hidden />
-            <dl className="stagger relative grid grid-cols-2 gap-px px-2 pb-14 pt-5 sm:grid-cols-4">
-              {[{ v: appCount, l: "Başvuru" }, { v: teamCount, l: "Takım" }, { v: gameCount, l: "Yayınlanan oyun" }, { v: events.length + archived, l: "Etkinlik" }].map((s) => (
-                <div key={s.l} className="px-4 py-2">
-                  <dt className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-white/55">{s.l}</dt>
-                  <dd className="mt-1.5 font-display text-[34px] font-semibold leading-none tabular-nums">{String(s.v).padStart(2, "0")}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
         </div>
       </section>
 
-      {/* ── Süreç: seviyeler ── */}
-      <section id="surec" className="reveal mx-auto max-w-7xl scroll-mt-28 px-4 pt-24 sm:px-6">
-        <SectionHead eyebrow="Süreç" title="Başvurudan belgeye beş seviye"
-          text={featured && level >= 0 ? `${featured.e.name} şu an ${Math.min(level, 4) + 1}. seviyede. Her seviye rol bazlı yetkiyle yönetilir; herkes yalnızca kendi ekranlarını görür.` : "Her aşama rol bazlı yetkilendirmeyle yönetilir; organizatör, eğitmen, jüri ve katılımcı yalnızca kendi ekranlarını görür."} />
-        {level >= 0 && (
-          <div className="mb-6" aria-hidden>
-            <div className="flex items-center justify-between font-mono text-[10.5px] uppercase tracking-[0.14em] text-muted">
-              <span>İlerleme</span><span className="tabular-nums">{Math.min(level + 1, 5)} / 5</span>
-            </div>
-            <div className="mt-2 grid h-2 grid-cols-5 gap-1">
-              {STEPS.map((s, i) => (
-                <div key={s.n} className="overflow-hidden rounded-full bg-surface-2">
-                  {i <= level && <div className={cn("bar-fill h-full rounded-full", i < level ? "bg-fg/70" : "shimmer bg-brand")} style={{ animationDelay: `${200 + i * 140}ms` }} />}
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-        <ol className="stagger grid gap-3 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-5">
-          {STEPS.map((s, i) => {
-            const state = level < 0 ? "next" : i < level ? "done" : i === level ? "now" : "next";
-            return (
-              <li key={s.n} className={cn("lift card relative flex flex-col p-5", state === "now" && "border-brand/50 bg-brand/[0.04]")}>
-                <div className="flex items-center justify-between">
-                  <span className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-muted">Seviye {s.n}</span>
-                  <span className={cn("grid h-6 w-6 place-items-center rounded-full border",
-                    state === "done" ? "border-fg bg-fg text-bg" : state === "now" ? "ping border-brand bg-brand text-brand-fg" : "border-border text-muted")}>
-                    {state === "done" ? <Check className="h-3.5 w-3.5" aria-hidden /> : state === "now" ? <span className="h-1.5 w-1.5 rounded-full bg-current" /> : <Lock className="h-3 w-3" aria-hidden />}
-                  </span>
-                </div>
-                <h3 className="mt-4 text-lg font-semibold">{s.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-muted">{s.text}</p>
-                {state === "now" && <span className="mt-4 inline-flex w-fit items-center gap-1.5 rounded-md bg-brand/10 px-2 py-0.5 text-xs font-medium text-brand">Şu an bu seviyede</span>}
-                <span className="sr-only">{state === "done" ? "(tamamlandı)" : state === "now" ? "(şu an)" : "(henüz başlamadı)"}</span>
-              </li>
-            );
-          })}
-        </ol>
+      <Marquee words={["Unity", "Godot", "Pixel art", "Oyun tasarımı", "48 saat", "Takım ruhu", "WebGL", "Jüri", "Belge"]} />
+
+      {/* ── Rakamlar ── */}
+      <section className="mx-auto max-w-7xl px-4 pt-24 sm:px-6" aria-label="Rakamlarla Game Jam">
+        <ul className="grid grid-cols-2 gap-y-12 lg:grid-cols-4">
+          {[
+            { v: appCount, l: "Başvuru", c: "e-Devlet transkriptiyle" },
+            { v: teamCount, l: "Takım", c: "dengeli karma kuruldu" },
+            { v: gameCount, l: "Yayınlanan oyun", c: "tarayıcıda oynanabilir" },
+            { v: events.length + archived, l: "Etkinlik", c: "arşivdekilerle birlikte" },
+          ].map((s, i) => (
+            <Reveal as="li" key={s.l} delay={i * 90} className={cn("px-2 sm:px-6", i > 0 && "lg:border-l lg:border-border", i % 2 === 1 && "border-l border-border lg:border-l")}>
+              <div className="stat-num font-display text-[60px] font-semibold leading-none tracking-tight tabular-nums sm:text-[80px]"><CountUp value={s.v} pad={2} /></div>
+              <p className="mt-4 text-[15px] font-semibold">{s.l}</p>
+              <p className="mt-0.5 text-sm text-muted">{s.c}</p>
+            </Reveal>
+          ))}
+        </ul>
+      </section>
+
+      <LevelJourney steps={steps} current={level} eventName={featured?.e.name} />
+
+      {/* ── Roller ── */}
+      <section className="mx-auto max-w-7xl px-4 pt-28 sm:px-6">
+        <SectionHead eyebrow="Roller" title={<>Herkese kendi ekranı,<br className="hidden sm:block" /> tek bir platform.</>} text="Katılımcı, organizatör, eğitmen ve jüri yalnızca kendi işine odaklanır; yetkiler etkinlik bazında atanır." />
+        <Reveal><RoleShowcase /></Reveal>
+      </section>
+
+      {/* ── Özellikler ── */}
+      <section className="mx-auto max-w-7xl px-4 pt-28 sm:px-6">
+        <SectionHead eyebrow="Özellikler" title="Kağıt, tablo ve e-posta zincirine son." text="Bir jam'i yönetmek için gereken her şey; hepsi otomatik, denetim kaydıyla ve güvenli." />
+        <FeatureBento />
       </section>
 
       {/* ── Etkinlikler ── */}
-      <section id="etkinlikler" className="reveal mx-auto max-w-7xl scroll-mt-28 px-4 pt-24 sm:px-6">
+      <section id="etkinlikler" className="mx-auto max-w-7xl scroll-mt-28 px-4 pt-28 sm:px-6">
         <SectionHead eyebrow="Etkinlikler" title="Yayındaki etkinlikler" action={<Link href="/arsiv" className="btn-secondary btn-sm">Arşiv <ArrowUpRight className="h-3.5 w-3.5" aria-hidden /></Link>} />
         {withPhase.length === 0 ? (
           <EmptyState title="Şu anda yayında etkinlik yok" description="Yeni etkinlikler yayınlandığında burada görünecek." action={<Link href="/arsiv" className="btn-secondary btn-sm">Arşive git</Link>} />
         ) : (
-          <ul className="divide-y divide-border border-y border-border">
-            {withPhase.map(({ e, phase }) => {
+          <ul className="space-y-3">
+            {withPhase.map(({ e, phase }, i) => {
               const t = themes.get(e.id)!;
               return (
-                <li key={e.id}>
-                  <Link href={`/etkinlik/${e.slug}`} className="group grid items-center gap-4 py-6 transition-colors sm:grid-cols-[72px_1fr_auto] sm:gap-8 sm:px-2 hover:bg-surface/70">
-                    <div className="hidden h-[72px] w-[72px] flex-col justify-between rounded-lg p-2.5 text-white sm:flex" style={{ background: t.primaryColor }}>
+                <Reveal as="li" key={e.id} delay={i * 70}>
+                  <Link href={`/etkinlik/${e.slug}`} className="event-row group relative grid items-center gap-4 overflow-hidden rounded-2xl border border-border bg-surface p-4 sm:grid-cols-[76px_1fr_auto] sm:gap-7 sm:p-5" style={{ ["--ev" as string]: t.primaryColor }}>
+                    <span className="event-bar absolute inset-y-0 left-0 w-1" style={{ background: t.primaryColor }} aria-hidden />
+                    <div className="hidden h-[76px] w-[76px] flex-col justify-between rounded-xl p-2.5 text-white transition-transform duration-300 group-hover:-rotate-3 group-hover:scale-105 sm:flex" style={{ background: t.primaryColor }}>
                       <span className="font-mono text-[10px] uppercase tracking-[0.12em] opacity-80">{fmtDate(e.jamStart).split(" ")[1]}</span>
-                      <span className="font-display text-2xl font-semibold leading-none">{e.jamStart.getDate()}</span>
+                      <span className="font-display text-[28px] font-semibold leading-none">{e.jamStart.getDate()}</span>
                     </div>
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2"><PhaseBadge phase={phase} /><span className="font-mono text-xs text-muted">{e.year}</span></div>
-                      <h3 className="mt-2 text-xl font-semibold group-hover:text-brand">{e.name}</h3>
+                      <h3 className="mt-2 text-xl font-semibold transition-colors group-hover:text-brand">{e.name}</h3>
                       <div className="mt-1.5 flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted">
                         <span className="inline-flex items-center gap-1.5"><CalendarDays className="h-3.5 w-3.5" aria-hidden /> Jam {fmtDate(e.jamStart)} – {fmtDate(e.jamEnd)}</span>
                         <span className="inline-flex items-center gap-1.5"><MapPin className="h-3.5 w-3.5" aria-hidden /> {e.location}</span>
                       </div>
                     </div>
-                    <span className="inline-flex items-center gap-1.5 text-sm font-medium text-fg/80 group-hover:text-brand">
-                      {phase === "APPLICATION" ? "Başvuru açık" : "Detaylar"} <ArrowRight className="nudge h-4 w-4" aria-hidden />
+                    <span className="inline-flex items-center gap-2 text-sm font-medium">
+                      {phase === "APPLICATION" ? "Başvuru açık" : "Detaylar"}
+                      <span className="grid h-9 w-9 place-items-center rounded-full border border-border transition-all duration-300 group-hover:border-transparent group-hover:bg-fg group-hover:text-bg"><ArrowRight className="nudge h-4 w-4" aria-hidden /></span>
                     </span>
                   </Link>
-                </li>
+                </Reveal>
               );
             })}
           </ul>
@@ -179,73 +186,71 @@ export default async function HomePage() {
 
       {/* ── Oyunlar ── */}
       {games.length > 0 && (
-        <section className="reveal mx-auto max-w-7xl px-4 pt-24 sm:px-6">
+        <section className="mx-auto max-w-7xl px-4 pt-28 sm:px-6">
           <SectionHead eyebrow="Galeri" title="Jam'lerden çıkan oyunlar" text="Teslim edilen WebGL oyunlar doğrudan tarayıcıda oynanabilir." action={<Link href="/oyunlar" className="btn-secondary btn-sm">Tüm oyunlar <ArrowUpRight className="h-3.5 w-3.5" aria-hidden /></Link>} />
-          <div className="stagger grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {games.map((g) => (
-              <GameCard key={g.id} slug={g.slug} title={g.title} cover={g.coverUrl} genre={g.genre} engine={g.engine} team={g.team.name} eventName={g.event.name} awards={resultsVisible(g.event) ? g.awards.map((a) => a.name) : []} />
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {games.map((g, i) => (
+              <Reveal key={g.id} delay={i * 90}>
+                <Tilt>
+                  <GameCard slug={g.slug} title={g.title} cover={g.coverUrl} genre={g.genre} engine={g.engine} team={g.team.name} eventName={g.event.name} awards={resultsVisible(g.event) ? g.awards.map((a) => a.name) : []} />
+                </Tilt>
+              </Reveal>
             ))}
           </div>
         </section>
       )}
+
+      {/* ── SSS ── */}
+      <section id="sss" className="mx-auto grid max-w-7xl scroll-mt-28 gap-10 px-4 pt-28 sm:px-6 lg:grid-cols-[0.8fr_1.2fr]">
+        <div className="lg:sticky lg:top-32 lg:self-start">
+          <SectionHead eyebrow="SSS" title="Aklındaki sorular" text={featured ? `${featured.e.name} ve platform hakkında en çok sorulanlar.` : "Platform hakkında en çok sorulanlar."} />
+        </div>
+        <Reveal><Faq items={faqItems} /></Reveal>
+      </section>
+
+      <FinalCta applyHref={applyHref} applyOpen={applyOpen} />
     </>
   );
 }
 
-function SectionHead({ eyebrow, title, text, action }: { eyebrow: string; title: string; text?: string; action?: React.ReactNode }) {
-  return (
-    <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
-      <div className="max-w-2xl">
-        <div className="eyebrow flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden />{eyebrow}</div>
-        <h2 className="mt-3 text-3xl font-semibold sm:text-[40px] sm:leading-[1.1]">{title}</h2>
-        {text && <p className="mt-3 text-[15px] leading-relaxed text-muted">{text}</p>}
-      </div>
-      {action}
-    </div>
-  );
-}
-
-function FeaturedCard({ f, cover, now, colors }: { colors: { primary: string; accent: string }; f: { e: Ev & { name: string; slug: string; location: string; jamTheme: string | null }; phase: string }; cover: string | null; now: Date }) {
+function FeaturedPanel({ f, now }: { f: { e: Ev & { name: string; slug: string; location: string }; phase: string }; now: Date }) {
   const st = stages(f.e);
   const next = f.phase === "APPLICATION" ? { at: f.e.applicationEnd, label: "Başvuruların kapanmasına" }
+    : now < f.e.trainingStart ? { at: f.e.trainingStart, label: "Eğitim kampına" }
     : now < f.e.jamStart ? { at: f.e.jamStart, label: "Game Jam başlangıcına" }
     : now < f.e.jamEnd ? { at: f.e.jamEnd, label: "Teslim süresinin dolmasına" } : null;
+  const cur = st.findIndex((s) => now >= s.from && now <= s.to);
   return (
-    <aside className="self-start overflow-hidden rounded-xl border border-border bg-surface shadow-pop">
-      <div className="relative overflow-hidden bg-[#0f172a] px-6 pb-6 pt-5 text-white">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        {cover ? <img src={cover} alt="" className="absolute inset-0 h-full w-full object-cover opacity-25" /> : <PixelStage seed="baun-featured" primary={colors.primary} accent={colors.accent} walker={false} className="opacity-70" />}
-        {!cover && <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#0f172a] via-[#0f172a]/85 to-[#0f172a]/40" aria-hidden />}
-        <div className="relative">
-          <div className="flex items-center justify-between font-mono text-[10.5px] uppercase tracking-[0.14em] opacity-70">
-            <span>Öne çıkan etkinlik</span><span>{PHASE_LABEL[f.phase as keyof typeof PHASE_LABEL]}</span>
-          </div>
-          <h2 className="mt-4 text-[26px] font-semibold leading-tight">{f.e.name}</h2>
-          <p className="mt-1 text-sm opacity-70">{f.e.location}</p>
-          {next && next.at > now && <Countdown to={next.at.toISOString()} label={next.label} className="mt-6" />}
+    <aside className="hero-card self-start rounded-[22px] border border-border bg-surface/80 p-6 shadow-[0_30px_80px_-30px_rgb(15_23_42/0.35)] backdrop-blur-xl" aria-label="Öne çıkan etkinlik">
+      <div className="flex items-center justify-between gap-3">
+        <span className="eyebrow">Öne çıkan etkinlik</span>
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-success/10 px-2.5 py-0.5 text-xs font-medium text-success"><span className="live-dot" aria-hidden />{PHASE_LABEL[f.phase as keyof typeof PHASE_LABEL]}</span>
+      </div>
+      <h2 className="mt-4 font-display text-[28px] font-semibold leading-tight tracking-tight">{f.e.name}</h2>
+      <p className="mt-1 flex items-center gap-1.5 text-sm text-muted"><MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden /> {f.e.location}</p>
+      {next && next.at > now && <div className="mt-6"><RollingCountdown to={next.at.toISOString()} label={next.label} /></div>}
+      <div className="mt-6">
+        <div className="grid grid-cols-5 gap-1.5">
+          {st.map((s, i) => {
+            const state = now > s.to ? "done" : i === cur ? "now" : "next";
+            return (
+              <div key={s.key} className="min-w-0">
+                <div className="h-1.5 overflow-hidden rounded-full bg-surface-2">
+                  {state !== "next" && <div className={cn("bar-fill h-full rounded-full", state === "done" ? "bg-fg/60" : "shimmer bg-brand")} style={{ animationDelay: `${300 + i * 120}ms`, width: state === "now" ? `${Math.max(8, Math.min(100, ((now.getTime() - s.from.getTime()) / Math.max(1, s.to.getTime() - s.from.getTime())) * 100))}%` : "100%" }} />}
+                </div>
+                <div className={cn("mt-2 truncate text-[11.5px]", state === "now" ? "font-semibold text-fg" : "text-muted")}>{s.label}</div>
+                <div className="truncate font-mono text-[10.5px] text-muted/80">{short(s.from)}</div>
+                {state === "now" && <span className="sr-only">(şu an)</span>}
+              </div>
+            );
+          })}
         </div>
       </div>
-      <ol className="divide-y divide-border">
-        {st.map((s) => {
-          const state = now > s.to ? "done" : now >= s.from ? "now" : "next";
-          return (
-            <li key={s.key} className={cn("flex items-center gap-4 px-6 py-3.5", state === "now" && "bg-brand/[0.05]")}>
-              <span className={cn("grid h-5 w-5 shrink-0 place-items-center rounded-full border text-[10px]",
-                state === "done" ? "border-fg bg-fg text-bg" : state === "now" ? "border-brand bg-brand text-brand-fg" : "border-border text-muted")} aria-hidden>
-                {state === "done" ? "✓" : state === "now" ? "●" : ""}
-              </span>
-              <span className={cn("flex-1 text-sm", state === "next" ? "text-muted" : "font-medium")}>{s.label}</span>
-              <span className="font-mono text-xs tabular-nums text-muted">{fmtDate(s.from).replace(/ \d{4}$/, "")}{s.key !== "SELECTION" && s.key !== "JUDGING" ? ` – ${fmtDate(s.to).replace(/ \d{4}$/, "")}` : ""}</span>
-              {state === "now" && <span className="sr-only">(şu an)</span>}
-            </li>
-          );
-        })}
-      </ol>
-      <div className="flex items-center justify-between gap-3 border-t border-border bg-surface-2/40 px-6 py-4">
-        <Link href={`/etkinlik/${f.e.slug}`} className="text-sm font-medium hover:text-brand">Etkinlik sayfası</Link>
+      <div className="mt-6 flex items-center gap-2 border-t border-border pt-5">
         {f.phase === "APPLICATION"
-          ? <Link href={`/etkinlik/${f.e.slug}/basvuru`} className="btn-ink btn-sm">Başvur <ArrowRight className="h-3.5 w-3.5" aria-hidden /></Link>
-          : <Link href={`/etkinlik/${f.e.slug}`} className="btn-ink btn-sm">İncele <ArrowRight className="h-3.5 w-3.5" aria-hidden /></Link>}
+          ? <Link href={`/etkinlik/${f.e.slug}/basvuru`} className="btn-ink flex-1 py-2.5">Başvur <ArrowRight className="h-4 w-4" aria-hidden /></Link>
+          : <Link href={`/etkinlik/${f.e.slug}`} className="btn-ink flex-1 py-2.5">İncele <ArrowRight className="h-4 w-4" aria-hidden /></Link>}
+        <Link href={`/etkinlik/${f.e.slug}`} className="btn-secondary py-2.5">Etkinlik sayfası</Link>
       </div>
     </aside>
   );
