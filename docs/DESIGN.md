@@ -46,25 +46,25 @@ Etkinlik temasında seçilen yazı tipi yalnızca o etkinliğin başlıklarına 
 - **Durum ekranları**: `panel/loading.tsx` iskelet, `panel/error.tsx` güvenli hata + tekrar dene, `not-found.tsx` 404.
 
 
-## Ana sayfa deneyimi ve oyun kimliği
+## Ana sayfa deneyimi
 
-**İlke:** oyun hissi güçlü ama okunabilirlik pahasına değil. Tüm metinler okunaklı yazı tiplerinde (Geist / Bricolage Grotesque);
-piksel yazı tipi (Pixelify Sans) yalnızca küçük vurgu etiketlerinde (skor, seviye, "press start"). Piksel çizimler sakin,
-düşük kontrastlı tonlarda; açık temada gündüz pastel, koyu temada gece.
+**İlke:** Game Jam ruhu, ürün tanıtımı ciddiyetinde. Oyun karakteri / piksel oyun yok; jam'in kendisi (48 saat, takım, eskizden oyuna)
+anlatılır. Tüm metinler okunaklı yazı tiplerinde (Geist / Bricolage Grotesque); animasyonlar sakin ve yalnızca `transform` / `opacity`.
 
 | Bölüm | Ne yapar | Teknik |
 | --- | --- | --- |
-| **Oynanabilir kampüs** (kahraman) | Maskot **Bit** kendi kendine koşar, jeton toplar, "bug"ları ezer. **Oyna** ile kontrol kullanıcıya geçer (← → / A D, Boşluk / ↑, dokunmatik tuşlar), **Esc** ile çıkılır. Başarım bildirimleri ("İlk jeton", "Hata avcısı"…), isteğe bağlı 8-bit sesler (varsayılan kapalı). | `HeroWorld.tsx` — tek `<canvas>`, düşük çözünürlükte çizilip `image-rendering: pixelated` ile büyütülür; paralaks katmanlar (tepe, şehir, BAÜN binası, kayan LED pano, ağaç/fener), tema değişince güneş batar / ay doğar. Görünmezken ve sekme arkadayken durur. |
+| **Kahraman** | Başlık, öne çıkan etkinlik kartı (geri sayım, 5 aşama çubuğu), hafif ızgara ve süzülen renk ışıkları. | Saf CSS |
+| **Jam stüdyosu** | Örnek bir takımın 48 saati: sahne **eskiz → gri kutu prototip → bitmiş oyun** olarak soldan sağa taranarak dönüşür. Hiyerarşi ve özellik paneli saate göre dolar, takım imleçleri gezinir, "ilk oynanabilir sürüm" gibi bildirimler çıkar, sonunda "v3 jüriye teslim edildi". Alttaki 48 saatlik zaman çizelgesi (Tasarım / Kod / Sanat / Ses izleri) sürüklenerek ya da ok tuşlarıyla sarılır; duraklat / oynat düğmesi vardır. Kaydırınca pencere eğik görünümden düze gelir. | `JamStudio.tsx` — tek rAF döngüsü yalnızca CSS değişkenleri yazar (`--p`, `--h`, `--sk`…); SVG eskiz çizgileri `stroke-dashoffset`, katman geçişleri `clip-path`. Görünmezken ve sekme arkadayken durur. Erişilebilir ad, `role="slider"` (input range) ve `aria-valuetext`. |
 | **Kayan şerit** | Anahtar kelimeler sonsuz kayar, üstüne gelince durur. | Saf CSS |
 | **Rakamlar** | Gerçek sayılar görünür olunca sayarak gelir. | `CountUp` (IntersectionObserver) — SSR çıktısı gerçek sayıdır |
-| **Seviye haritası** (süreç) | Geniş ekranda bölüm sabitlenir; kaydırdıkça Bit yol boyunca yürür, yol çizilir, jetonlar toplanır, soldaki açıklama ve sağ alttaki örnek ekran değişir. Öne çıkan etkinliğin gerçek aşaması bayrakla işaretlenir; nokta gezinmesiyle seviyeye atlanır. | `LevelJourney.tsx` — `position: sticky` + kaydırma ilerlemesi, SVG `getPointAtLength`, `stroke-dashoffset`. Küçük ekranda ve hareketi azalt tercihinde dikey zaman çizelgesi. |
+| **Süreç haritası** | Geniş ekranda bölüm sabitlenir; kaydırdıkça parlayan işaretçi yol boyunca aşamadan aşamaya ilerler, yol çizilir, ilerleme çubuğu dolar, soldaki açıklama ve sağ alttaki örnek ekran değişir. Öne çıkan etkinliğin gerçek aşaması "Şu an" etiketiyle işaretlenir; noktalarla aşamaya atlanır. | `LevelJourney.tsx` — `position: sticky` + kaydırma ilerlemesi, SVG `getPointAtLength`, `stroke-dashoffset`. Küçük ekranda ve hareketi azalt tercihinde dikey zaman çizelgesi. |
 | **Roller** | Katılımcı / organizatör / eğitmen / jüri ekranlarının canlı önizlemesi; sekmeler kendiliğinden ilerler, üstüne gelince durur. | ARIA sekme deseni (ok tuşları), örnek veriler |
 | **Özellikler** | Transkript okuma, süreli QR, tarayıcıda oyun, ağırlıklı jüri, doğrulanabilir belge, dengeli takım, etkinlik teması — her kutu kendi küçük canlandırmasıyla; imleci izleyen ışık. | Saf CSS + `Spotlight` |
 | **Etkinlikler / Oyunlar** | Satır yükselir, renk şeridi çizilir; oyun kartları imlece göre 3B eğilir ve parlar. | `Tilt`, `Reveal` |
 | **SSS** | Öne çıkan etkinliğin SSS'si + platform soruları; akıcı aç/kapa. | `grid-template-rows` geçişi |
-| **Kapanış** | Gece sahnesinde zıplayan Bit, "Press start". | Saf CSS |
+| **Kapanış** | Koyu panel, ızgara, çevresinde süzülen takım rolleri (Programcı, Tasarımcı, Sanatçı, Ses). | Saf CSS |
 
-**Örnek ekranlardaki veriler** (Aday 01, Katılımcı 03, "Piksel Korsanları", GNO 3,21 vb.) tamamen sentetiktir; gerçek kişi bilgisi içermez.
+**Örnek ekranlardaki veriler** (örnek proje "Saat Kulesi", örnek tema "Zaman döngüsü", takım baş harfleri, GNO 3,21 vb.) tamamen sentetiktir; gerçek kişi bilgisi içermez.
 
 ## Hareket sistemi
 
@@ -75,4 +75,4 @@ düşük kontrastlı tonlarda; açık temada gündüz pastel, koyu temada gece.
 - **Etkileşim:** `.lift` kartlar yükselir, `.btn` basınca %97'ye küçülür, `.nudge` oklar kayar, menü bağlantılarının alt çizgisi soldan çizilir,
   birincil düğme imleci hafifçe izler (`Magnetic`), sayfa üstünde okuma ilerlemesi çubuğu, kaydırınca başlık gölgelenir.
 - **Erişilebilirlik:** `prefers-reduced-motion: reduce` tercihinde tüm animasyonlar kapanır, sabitlenen harita dikey listeye döner,
-  mini oyun kendiliğinden oynamaz (E2E testiyle doğrulanır). Klavye: oyun yalnızca **Oyna** sonrası tuşları dinler; sayfa kaydırmayı kaçırmaz.
+  jam stüdyosu kendiliğinden oynamaz, doğrudan bitmiş oyunu gösterir (E2E testiyle doğrulanır). Zaman çizelgesi klavyeyle (← → Home End) sarılır.

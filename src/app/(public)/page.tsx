@@ -8,7 +8,7 @@ import { PhaseBadge } from "@/components/events/sections";
 import { loadTheme } from "@/components/events/data";
 import { GameCard } from "@/components/games/GameCard";
 import { resultsVisible } from "@/server/game-utils";
-import { HeroWorld } from "@/components/home/HeroWorld";
+import { JamStudio } from "@/components/home/JamStudio";
 import { LevelJourney, type JourneyStep } from "@/components/home/LevelJourney";
 import { RoleShowcase } from "@/components/home/RoleShowcase";
 import { FeatureBento, FinalCta, Marquee, SectionHead } from "@/components/home/showcase";
@@ -60,12 +60,9 @@ export default async function HomePage() {
   const themes = new Map(await Promise.all(events.map(async (e) => [e.id, await loadTheme(e.id)] as const)));
   const faqs = featured ? await db.faq.findMany({ where: { eventId: featured.e.id }, orderBy: { order: "asc" }, take: 4 }) : [];
   const now = new Date();
-  const ft = featured ? themes.get(featured.e.id) : null;
-  const colors = { primary: ft?.primaryColor ?? "#2540c8", accent: ft?.accentColor ?? "#e06228" };
   const level = featured ? LEVEL_OF[featured.phase] ?? -1 : -1;
   const applyOpen = featured?.phase === "APPLICATION";
   const applyHref = featured && applyOpen ? `/etkinlik/${featured.e.slug}/basvuru` : "#etkinlikler";
-  const sign = applyOpen ? `Başvurular açık • ${featured!.e.name}` : featured ? `${featured.e.name} • ${PHASE_LABEL[featured.phase]}` : "BAÜN Game Jam";
   const steps: JourneyStep[] = STEPS.map((s, i) => {
     if (!featured) return s;
     const st = stages(featured.e)[i];
@@ -75,10 +72,10 @@ export default async function HomePage() {
 
   return (
     <>
-      {/* ── Kahraman: oynanabilir kampüs + öne çıkan etkinlik ── */}
-      <section className="hero relative isolate flex min-h-[calc(100svh-4rem)] flex-col overflow-hidden border-b border-border sm:min-h-[calc(100svh-6rem)]">
-        <HeroWorld primary={colors.primary} accent={colors.accent} sign={sign} />
-        <div className="hero-content relative z-10 mx-auto grid w-full max-w-7xl flex-1 content-start gap-10 px-4 pb-[210px] pt-10 sm:px-6 lg:grid-cols-[1.12fr_0.88fr] lg:gap-14 lg:pb-[260px] lg:pt-14">
+      {/* ── Kahraman: başlık + öne çıkan etkinlik + jam stüdyosu tanıtımı ── */}
+      <section className="hero relative isolate overflow-hidden border-b border-border">
+        <div className="hero-bg" aria-hidden><span className="hero-orb o1" /><span className="hero-orb o2" /><span className="hero-orb o3" /></div>
+        <div className="hero-content relative z-10 mx-auto grid w-full max-w-7xl content-start gap-10 px-4 pt-10 sm:px-6 lg:grid-cols-[1.12fr_0.88fr] lg:gap-14 lg:pt-16">
           <div className="flex flex-col">
             {featured && (
               <Link href={`/etkinlik/${featured.e.slug}`} className="hero-chip group w-fit">
@@ -110,6 +107,16 @@ export default async function HomePage() {
           {featured ? <FeaturedPanel f={featured} now={now} /> : (
             <EmptyState title="Yayında etkinlik yok" description="Yeni etkinlik yayınlandığında takvimi burada görünecek." />
           )}
+        </div>
+        <div className="relative z-10 mx-auto mt-14 max-w-6xl px-4 pb-20 sm:px-6 lg:mt-20 lg:pb-28">
+          <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <div className="eyebrow flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden />48 saat, tek ekranda</div>
+              <p className="mt-2 max-w-xl text-[15px] leading-relaxed text-muted">Bir takımın tema açıklandığı andan teslime kadar geçen 48 saati izle: eskiz → prototip → oyun. Zaman çizelgesini sürükleyerek ileri geri sarabilirsin.</p>
+            </div>
+            <span className="hidden items-center gap-2 text-xs text-muted sm:inline-flex"><span className="h-2 w-2 rounded-full bg-[#f43f5e]" aria-hidden />Örnek proje · temsili</span>
+          </div>
+          <JamStudio />
         </div>
       </section>
 

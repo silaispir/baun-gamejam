@@ -61,26 +61,32 @@ test.describe("Arayüz (madde 25)", () => {
     await expect(section.getByText("Takım oyuncusu")).toBeVisible();
   });
 
-  test("ana sayfa seviye haritası kaydırdıkça ilerler ve şu anki aşamayı işaretler", async ({ page }) => {
+  test("ana sayfa süreç haritası kaydırdıkça ilerler ve şu anki aşamayı işaretler", async ({ page }) => {
     await page.goto("/");
     const map = page.locator("section.journey");
     await expect(map.getByRole("heading", { name: /Başvurudan belgeye/ })).toBeVisible();
     const to = (k: number) => map.evaluate((el, k) => { const r = el.getBoundingClientRect(); window.scrollTo(0, r.top + window.scrollY - 96 + (r.height - window.innerHeight + 96) * k); }, k);
     await to(0.02);
     await expect(map.getByRole("heading", { level: 3 })).toHaveText("Başvuru");
-    await expect(map.getByText(/şu an bu seviyede/i)).toBeVisible();
-    // haritanın %60'ına kaydır: 3. seviyeye (Eğitim kampı) geçilmiş olmalı
+    await expect(map.getByText(/şu an bu aşamada/i)).toBeVisible();
+    // haritanın %60'ına kaydır: 3. aşamaya (Eğitim kampı) geçilmiş olmalı
     await to(0.6);
     await expect(map.getByRole("heading", { level: 3 })).toHaveText("Eğitim kampı");
   });
 
-  test("ana sayfa mini oyunu Oyna ile başlar, Esc ile biter", async ({ page }) => {
+  test("jam stüdyosu tanıtımı duraklatılır ve zaman çizelgesi klavyeyle sarılır", async ({ page }) => {
     await page.goto("/");
-    await page.getByRole("button", { name: /Oyna/ }).click();
-    await expect(page.getByRole("button", { name: "Oyundan çık" })).toBeVisible();
-    await page.keyboard.down("ArrowRight"); await page.waitForTimeout(400); await page.keyboard.up("ArrowRight");
-    await page.keyboard.press("Escape");
-    await expect(page.getByRole("button", { name: /Oyna/ })).toBeVisible();
+    const studio = page.getByRole("region", { name: /48 saatte fikirden oynanabilir oyuna/ });
+    await studio.scrollIntoViewIfNeeded();
+    await studio.getByRole("button", { name: "Tanıtımı duraklat" }).click();
+    await expect(studio.getByRole("button", { name: "Tanıtımı oynat" })).toBeVisible();
+    const time = studio.getByRole("slider", { name: /Jam zaman çizelgesi/ });
+    await time.focus();
+    await page.keyboard.press("End");
+    await expect(time).toHaveAttribute("aria-valuetext", /Oyun aşaması/);
+    await expect(studio.getByText("v3 jüriye teslim edildi")).toBeVisible();
+    await page.keyboard.press("Home");
+    await expect(time).toHaveAttribute("aria-valuetext", /Fikir aşaması/);
   });
 
   test("roller sekmeleri klavyeyle değişir, SSS açılıp kapanır", async ({ page }) => {
@@ -104,6 +110,9 @@ test.describe("Arayüz (madde 25)", () => {
     await page.goto("/");
     const dur = await page.locator(".page-enter").evaluate((el) => parseFloat(getComputedStyle(el).animationDuration));
     expect(dur).toBeLessThan(0.01);
+    // tanıtım kendiliğinden oynamaz, bitmiş oyunu gösterir
+    await expect(page.getByRole("button", { name: "Tanıtımı oynat" })).toBeVisible();
+    await expect(page.getByText("v3 jüriye teslim edildi")).toBeVisible();
     await ctx.close();
   });
 });
