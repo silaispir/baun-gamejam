@@ -3,6 +3,20 @@
 Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) esinlidir; sürümler [Anlamsal Sürümleme](https://semver.org/lang/tr/) ile numaralanır.
 Her sürüm git'te `vX.Y.Z` etiketiyle işaretlidir.
 
+## [1.4.0] — 2026-12-10
+
+### Eklenenler
+- **Yeni ana sayfa deneyimi:** maskot Bit ile oynanabilir piksel kampüs (otomatik oynanış + kullanıcı kontrolü, başarım bildirimleri,
+  isteğe bağlı 8-bit ses, gündüz/gece teması), kayan anahtar kelime şeridi, sayarak gelen rakamlar.
+- **Kaydırmaya bağlı seviye haritası:** süreç bölümü sabitlenir; kaydırdıkça Bit seviyeden seviyeye yürür, yol çizilir, örnek ekranlar değişir.
+- **Roller vitrini** (katılımcı / organizatör / eğitmen / jüri ekran önizlemeleri) ve **özellik kutuları** (kendi canlandırmalarıyla, imleci izleyen ışık).
+- Oyun kartlarında 3B eğilme, etkinlik satırlarında yükselme, akıcı SSS, kapanış çağrısı; sayfa üstünde okuma ilerleme çubuğu.
+- Oyun galerisi, arşiv ve etkinlik sayfasında kaydırınca belirme.
+- 2 yeni uçtan uca test (mini oyun, roller/SSS) ve güncellenen seviye haritası testi → toplam 26.
+
+### Düzeltilenler
+- Mobilde başlıktaki "Panelim" düğmesinin taşması.
+
 ## [1.3.0] — 2026-12-10
 
 ### Eklenenler
@@ -71,6 +85,7 @@ Her sürüm git'te `vX.Y.Z` etiketiyle işaretlidir.
   medya, sertifika, sponsor/bütçe, arşiv, raporlar.
 - Birim ve entegrasyon testleri; mimari, güvenlik ve test belgeleri; sentetik seed (5 örnek etkinlik).
 
+[1.4.0]: https://github.com/silaispir/baun-gamejam/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/silaispir/baun-gamejam/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/silaispir/baun-gamejam/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/silaispir/baun-gamejam/compare/v1.0.0...v1.1.0

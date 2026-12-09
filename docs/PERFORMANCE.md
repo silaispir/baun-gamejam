@@ -2,7 +2,7 @@
 
 Otomatik olarak `npm run test:perf` tarafından üretilir (`scripts/perf.mjs`). Makine okunur çıktı: `tests/perf-report.json`.
 
-- **Tarih:** 2026-12-09 21:33 (UTC)
+- **Tarih:** 2026-12-09 23:00 (UTC)
 - **Hedef:** üretim derlemesi (`npm run build && npm start`), SQLite, sentetik seed verisi
 - **Yük:** uç nokta başına 200 istek, 20 eş zamanlı bağlantı (uç nokta başına 5 ısınma isteği ölçüme dahil değil)
 - **Ortam:** 11th Gen Intel(R) Core(TM) i7-11800H @ 2.30GHz (16 çekirdek), 16 GB RAM, Node v22.15.0, win32
@@ -10,16 +10,16 @@ Otomatik olarak `npm run test:perf` tarafından üretilir (`scripts/perf.mjs`). 
 
 | Uç nokta | Oturum | p50 (ms) | p95 (ms) | p99 (ms) | En yüksek (ms) | İstek/sn | Hata | Boyut (KB) |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
-| Ana sayfa | ziyaretçi | 366 | 465 | 469 | 471 | 53.9 | 0 | 94.4 |
-| Oyun galerisi | ziyaretçi | 267 | 332 | 395 | 442 | 74.1 | 0 | 67.8 |
-| Etkinlik sayfası | ziyaretçi | 333 | 422 | 424 | 471 | 58.5 | 0 | 90.5 |
-| Arşiv | ziyaretçi | 187 | 210 | 243 | 273 | 106.3 | 0 | 40.4 |
-| Tema API (no-store) | ziyaretçi | 25 | 27 | 27 | 27 | 801.5 | 0 | 0.1 |
-| Panel ana sayfa | yönetici | 257 | 276 | 282 | 300 | 76.8 | 0 | 68.5 |
-| Etkinlik genel bakış | yönetici | 490 | 570 | 592 | 650 | 40.5 | 0 | 145 |
-| Başvuru listesi (sayfalı) | yönetici | 493 | 575 | 592 | 684 | 40.2 | 0 | 151.7 |
-| Raporlar (grafikler) | yönetici | 657 | 786 | 828 | 843 | 30.5 | 0 | 173.5 |
-| Denetim kayıtları | yönetici | 320 | 410 | 411 | 413 | 60.3 | 0 | 86.7 |
+| Ana sayfa | ziyaretçi | 554 | 786 | 835 | 865 | 34.6 | 0 | 224.6 |
+| Oyun galerisi | ziyaretçi | 225 | 277 | 278 | 279 | 85.2 | 0 | 70.9 |
+| Etkinlik sayfası | ziyaretçi | 298 | 364 | 389 | 450 | 65.3 | 0 | 92.4 |
+| Arşiv | ziyaretçi | 173 | 242 | 312 | 313 | 111 | 0 | 42.3 |
+| Tema API (no-store) | ziyaretçi | 30 | 34 | 36 | 38 | 640 | 0 | 0.1 |
+| Panel ana sayfa | yönetici | 214 | 254 | 265 | 265 | 89.5 | 0 | 69.1 |
+| Etkinlik genel bakış | yönetici | 406 | 449 | 491 | 527 | 49.8 | 0 | 144.1 |
+| Başvuru listesi (sayfalı) | yönetici | 427 | 500 | 547 | 552 | 46.4 | 0 | 152.1 |
+| Raporlar (grafikler) | yönetici | 485 | 551 | 604 | 621 | 40.7 | 0 | 173.9 |
+| Denetim kayıtları | yönetici | 190 | 212 | 247 | 263 | 103.7 | 0 | 56.8 |
 
 ## Yorum ve uygulanan optimizasyonlar
 

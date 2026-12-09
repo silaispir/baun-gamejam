@@ -46,19 +46,33 @@ Etkinlik temasında seçilen yazı tipi yalnızca o etkinliğin başlıklarına 
 - **Durum ekranları**: `panel/loading.tsx` iskelet, `panel/error.tsx` güvenli hata + tekrar dene, `not-found.tsx` 404.
 
 
-## Hareket ve oyun kimliği
+## Ana sayfa deneyimi ve oyun kimliği
 
-**İlke:** oyun hissi vurgu olarak, okunabilirlik pahasına değil. Metinler her zaman sistem fontuyla (Geist / Space Grotesk);
-piksel dil yalnızca koyu "oyun ekranı" yüzeylerinde (ana sayfa HUD şeridi, öne çıkan etkinlik kartı, etkinlik banner'ı) kullanılır.
+**İlke:** oyun hissi güçlü ama okunabilirlik pahasına değil. Tüm metinler okunaklı yazı tiplerinde (Geist / Bricolage Grotesque);
+piksel yazı tipi (Pixelify Sans) yalnızca küçük vurgu etiketlerinde (skor, seviye, "press start"). Piksel çizimler sakin,
+düşük kontrastlı tonlarda; açık temada gündüz pastel, koyu temada gece.
 
-- **Ana sayfa:** gerçek istatistikleri skor tablosu (HUD) gibi gösteren sakin piksel sahne; süreç "5 seviye" olarak, öne çıkan
-  etkinliğin aşamasına göre tamamlandı / şu an / kilitli durumları ve dolan ilerleme çubuğuyla.
-- **Başarımlar:** katılımcı genel bakışında 10 rozet (takım, yaratıcı girdi, devam koşulu, tam devam, Devlog, ilk sürüm, jüriye hazır,
-  oy, ödül, belge). Tamamı veritabanındaki gerçek kayıtlardan hesaplanır; kazanılmayanlar nasıl kazanılacağını ve ilerlemeyi gösterir.
-- **Hareket sistemi** (`globals.css`): süreler `--dur-1` 150 ms (renk), `--dur-2` 220 ms (hover), `--dur-3` 420 ms (giriş);
-  eğri `--ease-out` (hızlı başlar, yumuşak durur). Yalnızca `transform` ve `opacity` canlandırılır.
-  - Sayfa geçişi: `template.tsx` ile içerik 6 px aşağıdan solarak gelir (menü ve başlık sabit kalır).
-  - `.lift` kartlar üstüne gelince 3 px yükselir; `.btn` basınca %97'ye küçülür; `.nudge` oklar sağa kayar.
-  - `.stagger` liste öğeleri 60 ms arayla, `.reveal` bölümler kaydırınca belirir (destekleyen tarayıcılarda).
-  - Açılır menü `.pop-in`, mobil çekmece `.drawer-in`, arka plan `.fade-in`.
-- **Erişilebilirlik:** `prefers-reduced-motion: reduce` tercihinde tüm animasyon ve geçişler kapanır (E2E testiyle doğrulanır).
+| Bölüm | Ne yapar | Teknik |
+| --- | --- | --- |
+| **Oynanabilir kampüs** (kahraman) | Maskot **Bit** kendi kendine koşar, jeton toplar, "bug"ları ezer. **Oyna** ile kontrol kullanıcıya geçer (← → / A D, Boşluk / ↑, dokunmatik tuşlar), **Esc** ile çıkılır. Başarım bildirimleri ("İlk jeton", "Hata avcısı"…), isteğe bağlı 8-bit sesler (varsayılan kapalı). | `HeroWorld.tsx` — tek `<canvas>`, düşük çözünürlükte çizilip `image-rendering: pixelated` ile büyütülür; paralaks katmanlar (tepe, şehir, BAÜN binası, kayan LED pano, ağaç/fener), tema değişince güneş batar / ay doğar. Görünmezken ve sekme arkadayken durur. |
+| **Kayan şerit** | Anahtar kelimeler sonsuz kayar, üstüne gelince durur. | Saf CSS |
+| **Rakamlar** | Gerçek sayılar görünür olunca sayarak gelir. | `CountUp` (IntersectionObserver) — SSR çıktısı gerçek sayıdır |
+| **Seviye haritası** (süreç) | Geniş ekranda bölüm sabitlenir; kaydırdıkça Bit yol boyunca yürür, yol çizilir, jetonlar toplanır, soldaki açıklama ve sağ alttaki örnek ekran değişir. Öne çıkan etkinliğin gerçek aşaması bayrakla işaretlenir; nokta gezinmesiyle seviyeye atlanır. | `LevelJourney.tsx` — `position: sticky` + kaydırma ilerlemesi, SVG `getPointAtLength`, `stroke-dashoffset`. Küçük ekranda ve hareketi azalt tercihinde dikey zaman çizelgesi. |
+| **Roller** | Katılımcı / organizatör / eğitmen / jüri ekranlarının canlı önizlemesi; sekmeler kendiliğinden ilerler, üstüne gelince durur. | ARIA sekme deseni (ok tuşları), örnek veriler |
+| **Özellikler** | Transkript okuma, süreli QR, tarayıcıda oyun, ağırlıklı jüri, doğrulanabilir belge, dengeli takım, etkinlik teması — her kutu kendi küçük canlandırmasıyla; imleci izleyen ışık. | Saf CSS + `Spotlight` |
+| **Etkinlikler / Oyunlar** | Satır yükselir, renk şeridi çizilir; oyun kartları imlece göre 3B eğilir ve parlar. | `Tilt`, `Reveal` |
+| **SSS** | Öne çıkan etkinliğin SSS'si + platform soruları; akıcı aç/kapa. | `grid-template-rows` geçişi |
+| **Kapanış** | Gece sahnesinde zıplayan Bit, "Press start". | Saf CSS |
+
+**Örnek ekranlardaki veriler** (Aday 01, Katılımcı 03, "Piksel Korsanları", GNO 3,21 vb.) tamamen sentetiktir; gerçek kişi bilgisi içermez.
+
+## Hareket sistemi
+
+- Süreler `--dur-1` 150 ms (renk), `--dur-2` 220 ms (hover), `--dur-3` 420 ms (giriş); eğri `--ease-out` (hızlı başlar, yumuşak durur).
+  Yalnızca `transform` ve `opacity` canlandırılır (yerleşimi zorlamaz).
+- **Sayfa geçişi:** `template.tsx` ile içerik 6 px aşağıdan solarak gelir; başlık ve menü sabit kalır.
+- **Kaydırınca belirme:** `Reveal` bileşeni (IntersectionObserver). Gizleme yalnızca `<html class="js">` varken uygulanır — JS kapalıysa içerik görünür kalır.
+- **Etkileşim:** `.lift` kartlar yükselir, `.btn` basınca %97'ye küçülür, `.nudge` oklar kayar, menü bağlantılarının alt çizgisi soldan çizilir,
+  birincil düğme imleci hafifçe izler (`Magnetic`), sayfa üstünde okuma ilerlemesi çubuğu, kaydırınca başlık gölgelenir.
+- **Erişilebilirlik:** `prefers-reduced-motion: reduce` tercihinde tüm animasyonlar kapanır, sabitlenen harita dikey listeye döner,
+  mini oyun kendiliğinden oynamaz (E2E testiyle doğrulanır). Klavye: oyun yalnızca **Oyna** sonrası tuşları dinler; sayfa kaydırmayı kaçırmaz.

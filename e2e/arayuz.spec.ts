@@ -61,10 +61,41 @@ test.describe("Arayüz (madde 25)", () => {
     await expect(section.getByText("Takım oyuncusu")).toBeVisible();
   });
 
-  test("ana sayfa seviye çizelgesi şu anki aşamayı işaretler", async ({ page }) => {
+  test("ana sayfa seviye haritası kaydırdıkça ilerler ve şu anki aşamayı işaretler", async ({ page }) => {
     await page.goto("/");
-    await expect(page.getByRole("heading", { name: "Başvurudan belgeye beş seviye" })).toBeVisible();
-    await expect(page.getByText("Şu an bu seviyede")).toHaveCount(1);
+    const map = page.locator("section.journey");
+    await expect(map.getByRole("heading", { name: /Başvurudan belgeye/ })).toBeVisible();
+    const to = (k: number) => map.evaluate((el, k) => { const r = el.getBoundingClientRect(); window.scrollTo(0, r.top + window.scrollY - 96 + (r.height - window.innerHeight + 96) * k); }, k);
+    await to(0.02);
+    await expect(map.getByRole("heading", { level: 3 })).toHaveText("Başvuru");
+    await expect(map.getByText(/şu an bu seviyede/i)).toBeVisible();
+    // haritanın %60'ına kaydır: 3. seviyeye (Eğitim kampı) geçilmiş olmalı
+    await to(0.6);
+    await expect(map.getByRole("heading", { level: 3 })).toHaveText("Eğitim kampı");
+  });
+
+  test("ana sayfa mini oyunu Oyna ile başlar, Esc ile biter", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("button", { name: /Oyna/ }).click();
+    await expect(page.getByRole("button", { name: "Oyundan çık" })).toBeVisible();
+    await page.keyboard.down("ArrowRight"); await page.waitForTimeout(400); await page.keyboard.up("ArrowRight");
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("button", { name: /Oyna/ })).toBeVisible();
+  });
+
+  test("roller sekmeleri klavyeyle değişir, SSS açılıp kapanır", async ({ page }) => {
+    await page.goto("/");
+    const tab = page.getByRole("tab", { name: "Katılımcı" });
+    await tab.scrollIntoViewIfNeeded();
+    await tab.focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(page.getByRole("tab", { name: "Organizatör" })).toHaveAttribute("aria-selected", "true");
+    await expect(page.getByRole("tabpanel")).toContainText("Etkinliği uçtan uca");
+    const q = page.getByRole("button", { name: "Takımları kim kuruyor?" });
+    await q.click();
+    await expect(q).toHaveAttribute("aria-expanded", "true");
+    await q.click();
+    await expect(q).toHaveAttribute("aria-expanded", "false");
   });
 
   test("hareketi azalt tercihinde animasyonlar kapanır", async ({ browser }) => {

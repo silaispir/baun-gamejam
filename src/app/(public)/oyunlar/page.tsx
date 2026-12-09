@@ -3,6 +3,7 @@ import { Gamepad2 } from "lucide-react";
 import { db } from "@/lib/db";
 import { EmptyState, Pagination } from "@/components/ui";
 import { GameCard } from "@/components/games/GameCard";
+import { Reveal, Tilt } from "@/components/home/motion";
 import { resultsVisible } from "@/server/game-utils";
 import type { Prisma } from "@prisma/client";
 
@@ -85,8 +86,10 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
         <>
           <p className="mb-4 text-sm text-muted">{total} oyun</p>
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {games.map((g) => (
-              <GameCard key={g.id} slug={g.slug} title={g.title} cover={g.coverUrl} genre={g.genre} engine={g.engine} team={g.team.name} eventName={g.event.name} awards={resultsVisible(g.event) ? g.awards.map((a) => a.name) : []} />
+            {games.map((g, i) => (
+              <Reveal key={g.id} delay={(i % 4) * 70}>
+                <Tilt><GameCard slug={g.slug} title={g.title} cover={g.coverUrl} genre={g.genre} engine={g.engine} team={g.team.name} eventName={g.event.name} awards={resultsVisible(g.event) ? g.awards.map((a) => a.name) : []} /></Tilt>
+              </Reveal>
             ))}
           </div>
           <div className="card mt-8 overflow-hidden"><Pagination page={Math.min(page, pageCount)} pageCount={pageCount} makeHref={href} /></div>

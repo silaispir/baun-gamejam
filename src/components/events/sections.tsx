@@ -103,7 +103,7 @@ export function Timeline({ e, now = new Date() }: { e: Dates; now?: Date }) {
         const state = (s.to ? now > s.to : now >= s.from) ? "done" : now >= s.from ? "now" : "next";
         return (
           <li key={s.label} className="relative">
-            <span className={cn("absolute -left-[31px] top-1.5 h-3 w-3 rounded-full border-2", state === "done" ? "border-success bg-success" : state === "now" ? "animate-pulse border-brand bg-brand" : "border-border bg-bg")} aria-hidden />
+            <span className={cn("absolute -left-[31px] top-1.5 h-3 w-3 rounded-full border-2", state === "done" ? "border-success bg-success" : state === "now" ? "ping border-brand bg-brand" : "border-border bg-bg")} aria-hidden />
             <div className="flex flex-wrap items-center gap-2">
               <h3 className="font-semibold">{s.label}</h3>
               {state === "now" && <Badge tone="green">Şu an</Badge>}

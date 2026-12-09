@@ -21,7 +21,7 @@ export function Logo({ href = "/", inverted = false }: { href?: string; inverted
       <LogoMark inverted={inverted} className="h-8 w-8 transition-transform group-hover:-rotate-6" />
       <span className="leading-none">
         <span className={`block font-display text-[16px] font-semibold tracking-tight ${inverted ? "text-white" : ""}`}>BAÜN Game Jam</span>
-        <span className={`mt-1 block font-mono text-[9.5px] uppercase tracking-[0.16em] ${inverted ? "text-white/60" : "text-muted"}`}>Oyun Geliştirme Kampı</span>
+        <span className={`mt-1 block font-mono text-[9.5px] uppercase tracking-[0.12em] min-[400px]:tracking-[0.16em] ${inverted ? "text-white/60" : "text-muted"}`}>Oyun Geliştirme Kampı</span>
       </span>
     </Link>
   );
