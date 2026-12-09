@@ -3,6 +3,22 @@
 Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) esinlidir; sürümler [Anlamsal Sürümleme](https://semver.org/lang/tr/) ile numaralanır.
 Her sürüm git'te `vX.Y.Z` etiketiyle işaretlidir.
 
+## [1.2.0] — 2026-12-10
+
+### Eklenenler
+- **Render ile canlıya alma:** `render.yaml` Blueprint (web servisi + PostgreSQL, Frankfurt), `build:render` / `start:render` komutları.
+- **PostgreSQL desteği:** tek kaynak şemadan üretilen `prisma/postgres/schema.prisma` ve PostgreSQL migrasyonu (`prisma/postgres/migrations`).
+- `prisma/boot.ts`: boş veritabanında sentetik demo verisini yükler; kalıcı diski olmayan ortamda silinen sentetik transkript dosyalarını yeniden üretir.
+- Üretim provası: `TEST_DATABASE_URL` ile birim/entegrasyon testleri ve `E2E_BASE_URL` ile uçtan uca testler herhangi bir veritabanına/adrese karşı çalışır.
+
+### Değişenler
+- Uygulama adresi tek yerden (`src/lib/app-url.ts`): `APP_URL` → `RENDER_EXTERNAL_URL` → yerel.
+- Metin aramaları PostgreSQL'de büyük/küçük harf duyarsız (`src/lib/db-search.ts`).
+
+### Doğrulama
+- PostgreSQL 16 üzerinde: 33/33 birim+entegrasyon (eş zamanlı kabul ve oy testleri dahil), 21/21 uçtan uca test,
+  yönetici oturumuyla 649 adres taraması (192 CSV/PDF/dosya ucu dahil) hatasız, disk silinmesi sonrası 65/65 transkript yeniden üretimi.
+
 ## [1.1.0] — 2026-12-10
 
 ### Eklenenler
@@ -45,6 +61,7 @@ Her sürüm git'te `vX.Y.Z` etiketiyle işaretlidir.
   medya, sertifika, sponsor/bütçe, arşiv, raporlar.
 - Birim ve entegrasyon testleri; mimari, güvenlik ve test belgeleri; sentetik seed (5 örnek etkinlik).
 
+[1.2.0]: https://github.com/silaispir/baun-gamejam/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/silaispir/baun-gamejam/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/silaispir/baun-gamejam/compare/v0.1.0...v1.0.0
 [0.1.0]: https://github.com/silaispir/baun-gamejam/releases/tag/v0.1.0
