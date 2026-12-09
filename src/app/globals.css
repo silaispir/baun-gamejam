@@ -105,3 +105,9 @@
   .px-anim .px-blink { opacity: 0.3; }
   .px-anim .px-walk { transform: translateX(8%); }
 }
+
+/* Etkinlik teması: zemin/metin renkleri yalnızca açık modda; koyu modda site paleti */
+html:not(.dark) .ev-scope {
+  --bg: var(--ev-bg); --fg: var(--ev-fg); --surface: var(--ev-surface); --surface-2: var(--ev-surface-2);
+  --border: var(--ev-border); --muted: var(--ev-muted);
+}
