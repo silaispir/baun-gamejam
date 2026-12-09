@@ -1,17 +1,34 @@
 # Test Raporu
 
-Çalıştırma: `npm test` (Vitest; her çalıştırmada sıfırlanan ayrı `prisma/test.db`, makine okunur çıktı `tests/report.json`).
-Tarih: 2026-12-08 · Sonuç: **22 / 22 başarılı**
+Tarih: 2026-12-10 · Sonuç: **33 / 33 birim+entegrasyon**, **21 / 21 uçtan uca**, **performans eşiği karşılandı**
 
-## Otomatik testler
+| Katman | Komut | Araç | Sonuç | Makine okunur çıktı |
+|---|---|---|---|---|
+| Birim + entegrasyon | `npm test` | Vitest, her çalıştırmada sıfırlanan ayrı `prisma/test.db` | 33 / 33 | `tests/report.json` |
+| Uçtan uca (tarayıcı) | `npm run build && npm run test:e2e` | Playwright + kurulu Chrome, ayrı `prisma/e2e.db` (her çalıştırmada sıfırdan sentetik seed, port 3100) | 21 / 21 | `e2e/report.json` |
+| Performans | `npm start` açıkken `npm run test:perf` | `scripts/perf.mjs` (10 uç nokta × 200 istek, 20 eş zamanlı) | Hata 0, tümü p95 ≤ 1000 ms | `tests/perf-report.json`, ayrıntı: [PERFORMANCE.md](PERFORMANCE.md) |
+
+Testler gerçek öğrenci verisi kullanmaz: transkript testleri PDF'i test içinde sentetik olarak üretir, seed tamamen sentetiktir.
+
+## Birim ve entegrasyon testleri (`tests/`)
 
 | Dosya | Kapsam | Test |
 |---|---|---|
-| `tests/core.test.ts` | Birim | BAÜN e-posta alan adı doğrulama (alt alan adı hilesi dahil), telefon/öğrenci no/GitHub biçimi, CSV formül enjeksiyonu, dosya adı yol temizliği, e-posta şablonunda HTML escape, hata maskeleme, bozuk yapılandırmada varsayılanlar, geçersiz takım ayarı, etkinlik aşaması hesaplama |
-| `tests/db-rules.test.ts` | Entegrasyon (DB) | 01 mükerrer başvuru (kullanıcı + öğrenci no), 05 tek kullanımlık token **eş zamanlı iki istekte** bile bir kez, süresi dolmuş token, 09 mükerrer yoklama, 24 eş zamanlı 5 oyda tek kayıt, 20 yeni tema versiyonu eskisini değiştirmez |
-| `tests/business.test.ts` | İş kuralları | 10 takım üretimi (16+8 → 8×(2+1)), yetersiz tasarımcıda üretim reddi, deterministik seed; jüri ağırlıklı puan + eşitlikte halk oyu + taslak inceleme sayılmaz; ZIP path traversal (`../`, mutlak yol, `..\`); **02 son kontenjan için eş zamanlı iki kabulden yalnızca biri**; 04 kabulde e-posta outbox'a yazılır ve kabul kaydı korunur |
+| `tests/core.test.ts` | Birim | BAÜN e-posta alan adı doğrulama (alt alan adı hilesi dahil), telefon/öğrenci no/GitHub biçimi, CSV formül enjeksiyonu, dosya adı yol temizliği, e-posta şablonunda HTML escape, hata maskeleme, bozuk yapılandırmada varsayılanlar, geçersiz takım ayarı, etkinlik aşaması hesaplama (9) |
+| `tests/db-rules.test.ts` | Entegrasyon (DB) | 01 mükerrer başvuru (kullanıcı + öğrenci no), 05 tek kullanımlık token **eş zamanlı iki istekte** bile bir kez, süresi dolmuş token, 09 mükerrer yoklama, 24 eş zamanlı 5 oyda tek kayıt, 20 yeni tema versiyonu eskisini değiştirmez (6) |
+| `tests/business.test.ts` | İş kuralları | 10 takım üretimi (16+8 → 8×(2+1)), yetersiz tasarımcıda üretim reddi, deterministik seed; jüri ağırlıklı puan + eşitlikte halk oyu + taslak inceleme sayılmaz; ZIP path traversal (`../`, mutlak yol, `..\`); **02 son kontenjan için eş zamanlı iki kabulden yalnızca biri**; 04 kabulde e-posta outbox'a yazılır ve kabul kaydı korunur (7) |
+| `tests/transcript.test.ts` | Birim + dosya | Not dökümünden kimlik/akademik bilgi/GNO okuma (**TC kimlik no saklanmaz**), ders satırları ve tekrar edilen dersler, AKTS ağırlıklı programlama puanı, başka üniversite/sahte belge reddi, aktif olmayan/hazırlık öğrencisi reddi, sentetik PDF'ten uçtan uca okuma (7) |
+| `tests/auto-score.test.ts` | Birim | Aday değerlendirme otomatik kriterleri: GitHub puanı, GNO→100 ölçeği, programlama dersleri puanı, kategoriye özel kriterler (4) |
 
-## Uçtan uca (tarayıcı) doğrulama — üretim derlemesi (`npm run build && npm start`)
+## Otomatik uçtan uca testler (`e2e/`, Playwright)
+
+| Dosya | Senaryo |
+|---|---|
+| `genel-site.spec.ts` | Ana sayfa etkinlik ve oyunları listeler · Başvur düğmesi girişe yönlendirir ve `next` ile geri döner · oturumsuz `/panel` girişe yönlenir · tamamlanan etkinlik sonuçları ve arşiv sayfası · Türkçe 404 (HTTP 404) · **22** geçerli / iptal / olmayan belge doğrulama; iptal belgenin PDF'i oturumsuz **401**, yetkiliye **410** · güvenlik başlıkları (nosniff, X-Frame-Options, Referrer-Policy, HSTS) |
+| `kimlik-yetki.spec.ts` | Hatalı şifre genel mesajla reddedilir · giriş/çıkış, çıkıştan sonra panel kapanır · **06–07** katılımcı 5 organizatör sayfasında `yetkisiz=1` uyarısına düşer · katılımcı başvuru CSV API'si **403** · **11** yarışma teması açıklanmadan `theme: null` · **18** eğitmen yalnızca kendi hakedişini görür, ücret yönetimine giremez · yönetici kullanıcı/denetim sayfalarını görür, organizatör göremez |
+| `arayuz.spec.ts` | Koyu tema seçimi uygulanır ve yenilemede korunur · mobilde (375 px) üst menü açılır, bağlantı çalışır · mobil panel çekmecesi açılır, **Esc** ile kapanır · mobil devam durumu sayfasında yatay taşma yok · klavyeyle (Tab/Enter) giriş |
+
+## Ek elle yapılan tarayıcı doğrulamaları — üretim derlemesi (`npm run build && npm start`)
 
 | Senaryo | Sonuç |
 |---|---|
@@ -34,19 +51,19 @@ Tarih: 2026-12-08 · Sonuç: **22 / 22 başarılı**
 | 03 | Önceki ret tanınır | Başvuruda `previouslyRejected`; seed'de 2025 retleri 2027 başvurularında işaretli |
 | 04 | E-posta hatasında kabul korunur, tekrar gönderilir | business #04 + outbox yeniden deneme (`MAIL_SIMULATE_FAILURE=1` ile elle) |
 | 05 | Geçici kimlik yeniden kullanılamaz | db-rules #5 |
-| 06–07 | Başkasının transkriptine / yetkisiz etkinliğe erişim yok | E2E 403 |
+| 06–07 | Başkasının transkriptine / yetkisiz etkinliğe erişim yok | Playwright `kimlik-yetki.spec.ts` (yetkisiz sayfa + API 403) + elle 403 |
 | 08–09 | Süresi dolmuş QR ve mükerrer yoklama reddedilir | `joinByQr` süre kontrolü + db-rules #9 |
 | 10 | Yetersiz tasarımcıda tutarsız takım yok | business #10 |
-| 11 | Tema erken okunamaz | `/api/events/:id/jam-theme` → `theme:null` (`getJamTheme`) |
+| 11 | Tema erken okunamaz | Playwright: `/api/events/:id/jam-theme` → `theme:null` (`getJamTheme`) |
 | 12 | Ayrılan üyenin yetkileri güncellenir | `leftAt` + rol pasif → `requireTeamAccess` reddeder |
 | 13 | Süre sonrası teslim engellenir | `deadlineOf` sunucu kontrolü |
 | 14 | Başka jürinin puanı değiştirilemez | `juryId` oturumdan; SUBMITTED kilidi |
 | 15 | Hatalı ağırlıklar reddedilir | Kriter Zod şeması (ağırlık > 0, min < max) |
 | 16–17 | Onaylı hakediş korunur, düzeltme denetlenir | Payout snapshot + `PAYOUT_CORRECTION` audit |
-| 18 | Başkasının ücreti okunamaz | `hakedis` yalnızca `userId = me` |
+| 18 | Başkasının ücreti okunamaz | `hakedis` yalnızca `userId = me`; Playwright eğitmen senaryosu |
 | 19 | Zararlı/izinsiz dosya reddedilir | magic byte + imza taraması + ZIP beyaz listesi |
 | 20 | Yeni tema eskiyi etkilemez | db-rules #20 |
 | 21 | GitHub kesintisinde sistem çalışır | 5 sn timeout + önbellek + zarif hata |
-| 22 | İptal belge geçersiz | E2E 410 + doğrulama sayfası |
+| 22 | İptal belge geçersiz | Playwright: doğrulama sayfası + PDF 410 |
 | 23 | HTML5 oyun izole | ayrı origin + sandbox iframe + CSP sandbox |
 | 24 | Eş zamanlı oylar tutarlı | db-rules #24 |
