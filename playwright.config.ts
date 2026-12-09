@@ -6,6 +6,8 @@ import { defineConfig, devices } from "@playwright/test";
  * Tarayıcı indirmez; makinede kurulu Chrome kullanılır (PW_CHANNEL ile değiştirilebilir: msedge, chromium).
  */
 const PORT = 3100;
+// E2E_BASE_URL verilirse yerel sunucu başlatılmaz; testler o adrese karşı çalışır (ör. PostgreSQL/Render provası).
+const EXTERNAL = process.env.E2E_BASE_URL;
 const env = {
   DATABASE_URL: "file:./e2e.db",
   APP_URL: `http://localhost:${PORT}`,
@@ -22,7 +24,7 @@ export default defineConfig({
   timeout: 45_000,
   reporter: [["list"], ["json", { outputFile: "e2e/report.json" }]],
   use: {
-    baseURL: `http://localhost:${PORT}`,
+    baseURL: EXTERNAL ?? `http://localhost:${PORT}`,
     channel: process.env.PW_CHANNEL ?? "chrome",
     locale: "tr-TR",
     trace: "retain-on-failure",
@@ -30,7 +32,7 @@ export default defineConfig({
   projects: [
     { name: "masaustu", use: { ...devices["Desktop Chrome"], channel: process.env.PW_CHANNEL ?? "chrome" } },
   ],
-  webServer: {
+  webServer: EXTERNAL ? undefined : {
     command: `npx prisma migrate deploy && npm run db:seed && npx next start -p ${PORT}`,
     url: `http://localhost:${PORT}`,
     env,

@@ -56,7 +56,7 @@ const OTHER_TERMS: [string, string, boolean?][][] = [
   [["GRT3202", "Kullanıcı Arayüzü Tasarımı"], ["GRT3204", "Animasyon"]],
   [["GRT4101", "Oyun Sanatı ve Karakter Tasarımı"], ["GRT4103", "Portfolyo"]],
 ];
-function makeTranscript(st: { studentNo: string; name: string; year: number; dep: string; cat: string }, faculty: string, skill: number, gpaHint?: number): SynthTranscript {
+export function makeTranscript(st: { studentNo: string; name: string; year: number; dep: string; cat: string }, faculty: string, skill: number, gpaHint?: number): SynthTranscript {
   const cs = /Bilgisayar|Programcılığı/.test(st.dep);
   const pool = cs ? CS_TERMS : OTHER_TERMS;
   const nTerms = Math.min(pool.length, Math.max(1, st.year * 2 - 1));
@@ -350,4 +350,5 @@ async function main() {
   ]);
 }
 
-main().catch((e) => { console.error(e); process.exit(1); }).finally(() => db.$disconnect());
+// Yalnızca doğrudan çalıştırıldığında seed eder (prisma/boot.ts makeTranscript için içe aktarır)
+if (/seed\.ts$/.test(process.argv[1] ?? "")) main().catch((e) => { console.error(e); process.exit(1); }).finally(() => db.$disconnect());

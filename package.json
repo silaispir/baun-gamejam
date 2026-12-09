@@ -15,7 +15,10 @@
     "test": "vitest run",
     "backup": "tsx scripts/backup.ts",
     "test:e2e": "playwright test",
-    "test:perf": "node scripts/perf.mjs"
+    "test:perf": "node scripts/perf.mjs",
+    "db:pg-schema": "node scripts/pg-schema.mjs",
+    "build:render": "node scripts/pg-schema.mjs && prisma generate --schema prisma/postgres/schema.prisma && next build",
+    "start:render": "prisma migrate deploy --schema prisma/postgres/schema.prisma && tsx prisma/boot.ts && next start"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"
@@ -52,5 +55,8 @@
     "tsx": "^4.19.2",
     "typescript": "^5.7.3",
     "vitest": "^2.1.8"
+  },
+  "engines": {
+    "node": ">=20"
   }
 }

@@ -13,10 +13,11 @@ import { creativeConfigSchema, parseCfg } from "@/lib/settings";
 import { parseSchedule, slugSchema } from "@/components/events/schedule";
 import { DEFAULT_THEME } from "@/components/events/theme";
 import { EMAIL_TEMPLATE_KEYS } from "@/components/events/admin-constants";
+import { appUrl } from "@/lib/app-url";
 
 type R = Promise<ActionResult<unknown>>;
 type Prev = ActionResult<unknown> | null;
-const APP_URL = () => process.env.APP_URL ?? "http://localhost:3000";
+const APP_URL = appUrl;
 const opt = (v: string | undefined) => (v && v.trim() ? v.trim() : undefined);
 
 // ───────────── Etkinlik oluşturma / kopyalama ─────────────

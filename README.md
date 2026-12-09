@@ -73,13 +73,36 @@ Uygulama: http://localhost:3000 — HTML5 oyunlar izolasyon için `GAME_ORIGIN` 
 | `npm run db:seed` | Sentetik demo verisi |
 | `npm run backup` / `npm run backup -- --restore backups/<klasör>` | Yedekleme / geri yükleme |
 
-## Canlıya alma (üretim)
+## Canlıya alma (üretim) — Render
 
-1. `prisma/schema.prisma` içinde `provider = "postgresql"` yapın, `DATABASE_URL`'i PostgreSQL'e yönlendirin, `npx prisma migrate dev --name init-pg` ile PostgreSQL migrasyonu üretin.
-2. Ortam değişkenleri: `DATABASE_URL`, `APP_URL` (https), `GAME_ORIGIN` (**ana alan adından farklı** bir alt alan adı, ör. `https://play.example.com`), `SESSION_SECRET`, `SMTP_*`, `MAIL_FROM`, `GITHUB_TOKEN` (isteğe bağlı).
-3. `npm run build` → `npx prisma migrate deploy` → `npm run db:seed` (demo) → `npm start`.
-4. HTTPS reverse proxy (Caddy/Nginx) ya da Railway/Render/Fly.io; `storage/` kalıcı diske bağlanmalı.
-5. E-posta kuyruğu: istekler sırasında otomatik tetiklenir; ayrıca yönetim panelindeki "Kuyruğu işle" veya bir cron ile `processOutbox` çağrılabilir.
+Canlı adres: **(Render kurulumu tamamlanınca buraya eklenecek)**
+
+Depo kökündeki [`render.yaml`](render.yaml) bir Render Blueprint'idir: web servisi (Node 20) ve PostgreSQL veritabanı birlikte, Frankfurt bölgesinde oluşturulur.
+
+1. Render hesabında **New → Blueprint** → bu GitHub deposunu seçin → **Apply**.
+2. Render şunları otomatik yapar:
+   - Derleme: `npm ci && npm run build:render` (PostgreSQL şemasını üretir, Prisma istemcisini PostgreSQL için oluşturur, `next build`)
+   - Başlatma: `npm run start:render` → `prisma migrate deploy` (PostgreSQL migrasyonları, `prisma/postgres/migrations`) → `prisma/boot.ts` → `next start`
+   - `SESSION_SECRET` Render tarafından rastgele üretilir; `DATABASE_URL` veritabanından bağlanır. Depoda gizli bilgi yoktur.
+   - HTTPS ve TLS sertifikası Render tarafından sağlanır; `APP_URL` verilmezse Render'ın `RENDER_EXTERNAL_URL` değeri kullanılır.
+3. İlk açılışta veritabanı boş olduğu için `prisma/boot.ts` sentetik demo verisini yükler (5 örnek etkinlik, demo hesaplar).
+4. `master` dalına her push otomatik yeniden dağıtım başlatır.
+
+**Veritabanı sağlayıcısı:** Geliştirme SQLite (`prisma/schema.prisma`), üretim PostgreSQL. Tek kaynak şema korunur: `npm run db:pg-schema` PostgreSQL şemasını üretir.
+Şema değiştiğinde PostgreSQL migrasyonu: `npx prisma migrate diff --from-schema-datamodel <eski> --to-schema-datamodel prisma/postgres/schema.prisma --script`.
+Üretim provası yerelde yapılabilir (Docker): `TEST_DATABASE_URL=postgresql://… npm test` ve sunucu açıkken `E2E_BASE_URL=http://… npm run test:e2e`.
+
+**Ücretsiz plan sınırlılıkları** (bilinçli tercih, sunum/değerlendirme ortamı):
+- Servis 15 dakika istek almazsa uyur; ilk istek ~1 dakika sürebilir.
+- Kalıcı disk yoktur: kullanıcıların sonradan yüklediği dosyalar (transkript, oyun ZIP'i, medya) yeniden başlatmada silinir.
+  Veritabanı kayıtları kalıcıdır; sentetik demo transkriptleri her açılışta `prisma/boot.ts` tarafından kayıtlı verilerden yeniden üretilir.
+- Ücretsiz PostgreSQL 30 gün sonra sona erer; yeni veritabanı oluşturulup servis yeniden başlatılınca demo verisi kendiliğinden yüklenir.
+- Tek alan adı olduğundan `GAME_ORIGIN` ayrı değildir; HTML5 oyunlar yine `sandbox="allow-scripts"` (allow-same-origin yok) iframe ve
+  `CSP: sandbox` başlığıyla opak origin'de çalışır, oturum çerezine erişemez. Kalıcı üretimde ayrı alt alan adı önerilir.
+- Ücretli plana geçişte: web servisine disk ekleyip `storage/` klasörüne bağlayın, `GAME_ORIGIN` için ayrı bir alan adı tanımlayın.
+
+**Başka bir sunucuda:** `npm run build:render` ve `npm run start:render` herhangi bir Node 20 + PostgreSQL ortamında aynı şekilde çalışır;
+HTTPS için ters vekil (Caddy/Nginx) kullanın ve `storage/` klasörünü kalıcı diske bağlayın.
 
 ## Belgeler
 - [Mimari, veri modeli, ER diyagramı, yetki matrisi](docs/ARCHITECTURE.md)
@@ -93,4 +116,5 @@ Uygulama: http://localhost:3000 — HTML5 oyunlar izolasyon için `GAME_ORIGIN` 
 - OBS entegrasyonu yoktur (şartname gereği varsayılmaz): öğrencilik durumu üniversite e-postası doğrulaması + organizatörün transkript incelemesiyle ("öğrenci durumu doğrulandı") teyit edilir.
 - Başvuru için önce hesap gerekir; kabul edilen başvuru sahibinin mevcut hesabı katılım onayıyla **katılımcı** rolüne yükseltilir. Harici personel (eğitmen/jüri) hesapları süreli aktivasyon bağlantısıyla açılır.
 - Zararlı dosya kontrolü imza/sezgisel düzeydedir; üretimde ClamAV gibi bir tarayıcı eklenmesi önerilir.
+- Render ücretsiz planı: uyuma, kalıcı disk olmaması ve 30 günlük veritabanı (ayrıntı: Canlıya alma bölümü).
 - Geliştirmede SMTP yoksa e-postalar gönderilmiş sayılır (JSON transport) ve içerikleri yönetim panelindeki e-posta kuyruğundan görülebilir.
