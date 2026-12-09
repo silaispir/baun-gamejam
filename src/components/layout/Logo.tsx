@@ -17,7 +17,7 @@ export function LogoMark({ className = "h-8 w-8", inverted = false }: { classNam
 
 export function Logo({ href = "/", inverted = false }: { href?: string; inverted?: boolean }) {
   return (
-    <Link href={href} className="group flex items-center gap-2.5" aria-label="BAÜN Game Jam ana sayfa">
+    <Link href={href} className="group flex shrink-0 items-center gap-2.5 whitespace-nowrap" aria-label="BAÜN Game Jam ana sayfa">
       <LogoMark inverted={inverted} className="h-8 w-8 transition-transform group-hover:-rotate-6" />
       <span className="leading-none">
         <span className={`block font-display text-[16px] font-semibold tracking-tight ${inverted ? "text-white" : ""}`}>BAÜN Game Jam</span>

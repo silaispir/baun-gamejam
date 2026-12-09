@@ -23,15 +23,15 @@ export async function PublicHeader() {
         </div>
       </div>
       <div className="border-b border-border bg-bg/85 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-6 px-4 sm:px-6">
+        <div className="relative mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:gap-6 sm:px-6">
           <Logo />
           <nav className="hidden items-center gap-7 text-[14px] md:flex" aria-label="Ana menü">
             {NAV.map((n) => <Link key={n.href} href={n.href} className="text-muted transition-colors hover:text-fg">{n.label}</Link>)}
           </nav>
           <div className="flex items-center gap-1.5">
-            <details className="group relative md:hidden">
+            <details className="group md:hidden">
               <summary className="grid h-9 w-9 cursor-pointer list-none place-items-center rounded-md border border-border hover:bg-surface-2 [&::-webkit-details-marker]:hidden" aria-label="Menü"><Menu className="h-4 w-4" /></summary>
-              <nav aria-label="Mobil menü" className="absolute right-0 top-full mt-2 w-56 rounded-xl border border-border bg-surface p-1.5 shadow-pop">
+              <nav aria-label="Mobil menü" className="absolute inset-x-3 top-full mt-1 rounded-xl border border-border bg-surface p-1.5 shadow-pop">
                 {NAV.map((n) => <Link key={n.href} href={n.href} className="block rounded-md px-3 py-2 text-sm hover:bg-surface-2">{n.label}</Link>)}
                 {!user && <Link href="/giris" className="mt-1 block rounded-md border-t border-border px-3 py-2 text-sm font-medium hover:bg-surface-2 sm:hidden">Giriş yap</Link>}
               </nav>
@@ -42,7 +42,7 @@ export async function PublicHeader() {
             ) : (
               <>
                 <Link href="/giris" className="btn-ghost btn-sm hidden sm:inline-flex">Giriş yap</Link>
-                <Link href="/kayit" className="btn-ink btn-sm">Hesap oluştur</Link>
+                <Link href="/kayit" className="btn-ink btn-sm whitespace-nowrap"><span className="sm:hidden">Kayıt ol</span><span className="hidden sm:inline">Hesap oluştur</span></Link>
               </>
             )}
           </div>

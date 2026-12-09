@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Download, Github, Trophy, Video, Users, Vote, Eye } from "lucide-react";
+import { ArrowLeft, Download, Github, Trophy, Video, Users, Vote, Eye, Info, Gamepad2 } from "lucide-react";
 import type { Metadata } from "next";
 import { db } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { hasEventRole } from "@/lib/authz";
-import { Badge, Card, CardBody, CardHeader } from "@/components/ui";
+import { Avatar, Badge, Card, CardBody, CardHeader } from "@/components/ui";
+import { PixelCover } from "@/components/games/GameCard";
 import { ActionButton } from "@/components/ui/client";
 import { GamePlayer } from "@/components/games/GamePlayer";
 import { gamePlayUrl } from "@/lib/game-sandbox";
@@ -86,25 +87,24 @@ export default async function Page({ params, searchParams }: { params: Promise<{
       {preview && (
         <div className="mb-6 flex items-center gap-2 alert alert-warning text-sm text-warning"><Eye className="h-4 w-4" /> Önizleme: Bu oyun henüz herkese açık yayınlanmadı.</div>
       )}
-      <Link href="/oyunlar" className="link text-sm">← Tüm oyunlar</Link>
-      <div className="mt-3 flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-semibold sm:text-4xl">{game.title}</h1>
-          <p className="mt-1 text-muted">{game.team.name} • <Link className="link" href={`/etkinlik/${game.event.slug}`}>{game.event.name}</Link></p>
-          <div className="mt-3 flex flex-wrap gap-1.5"><Badge tone="brand">{game.genre}</Badge><Badge>{game.engine}</Badge>{techs.map((t) => <Badge key={t}>{t}</Badge>)}</div>
+      <Link href="/oyunlar" className="inline-flex items-center gap-1.5 text-sm text-muted hover:text-fg"><ArrowLeft className="h-3.5 w-3.5" /> Tüm oyunlar</Link>
+      <div className="mt-5 flex flex-wrap items-end justify-between gap-6 border-b border-border pb-6">
+        <div className="min-w-0">
+          <p className="eyebrow flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden /><Link href={`/etkinlik/${game.event.slug}`} className="hover:text-fg">{game.event.name}</Link></p>
+          <h1 className="mt-3 font-display text-4xl font-semibold tracking-tight sm:text-5xl">{game.title}</h1>
+          <p className="mt-2 text-muted">{game.team.name} takımı · {game.genre} · {game.engine}</p>
+          {awards.length > 0 && (
+            <div className="mt-4 flex flex-wrap gap-2">
+              {awards.map((a) => <span key={a.id} className="inline-flex items-center gap-1.5 rounded-md border border-accent/30 bg-accent/10 px-2.5 py-1 text-sm font-semibold text-accent"><Trophy className="h-3.5 w-3.5" /> {a.name}</span>)}
+            </div>
+          )}
         </div>
         <div className="flex flex-wrap gap-2">
           {game.repoUrl && <a href={game.repoUrl} target="_blank" rel="noopener noreferrer nofollow" className="btn-secondary"><Github className="h-4 w-4" /> Kaynak kod</a>}
           {game.downloadUrl && <a href={game.downloadUrl} target="_blank" rel="noopener noreferrer nofollow" className="btn-secondary"><Download className="h-4 w-4" /> İndir</a>}
-          {finalSub?.fileId && <a href={fileUrl(finalSub.fileId)} className="btn-secondary" download><Download className="h-4 w-4" /> ZIP (v{finalSub.version})</a>}
+          {finalSub?.fileId && <a href={fileUrl(finalSub.fileId)} className="btn-ink" download><Download className="h-4 w-4" /> ZIP (v{finalSub.version})</a>}
         </div>
       </div>
-
-      {awards.length > 0 && (
-        <div className="mt-5 flex flex-wrap gap-2">
-          {awards.map((a) => <span key={a.id} className="inline-flex items-center gap-1.5 rounded-full bg-accent px-3 py-1 text-sm font-semibold text-white"><Trophy className="h-3.5 w-3.5" /> {a.name}</span>)}
-        </div>
-      )}
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_320px]">
         <div className="space-y-6">
@@ -113,7 +113,12 @@ export default async function Page({ params, searchParams }: { params: Promise<{
           ) : game.coverUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={game.coverUrl} alt={`${game.title} kapak görseli`} className="aspect-video w-full rounded-xl border border-border object-cover" />
-          ) : null}
+          ) : (
+            <div className="relative aspect-video overflow-hidden rounded-xl border border-border">
+              <PixelCover seed={game.slug} title="" />
+              <span className="absolute bottom-4 left-4 inline-flex items-center gap-1.5 rounded-md bg-black/45 px-2.5 py-1 text-xs text-white backdrop-blur"><Gamepad2 className="h-3.5 w-3.5" /> Tarayıcıda oynanabilir sürüm yok — indirerek oynayın</span>
+            </div>
+          )}
 
           <Card><CardHeader title="Hakkında" /><CardBody><p className="whitespace-pre-line text-sm leading-relaxed">{game.description}</p></CardBody></Card>
           {game.instructions && <Card><CardHeader title="Nasıl oynanır?" /><CardBody><p className="whitespace-pre-line text-sm leading-relaxed">{game.instructions}</p></CardBody></Card>}
@@ -155,14 +160,24 @@ export default async function Page({ params, searchParams }: { params: Promise<{
 
         <aside className="space-y-6">
           <Card>
+            <CardHeader title="Bilgiler" icon={<Info className="h-4 w-4" />} />
+            <dl className="divide-y divide-border text-sm">
+              {[["Tür", game.genre], ["Motor", game.engine], ["Jüri sürümü", finalV ? `v${finalV}` : "—"], ["Yayın", game.publishedAt ? fmtDate(game.publishedAt) : "—"]].map(([k, v]) => (
+                <div key={k} className="flex justify-between gap-4 px-5 py-2.5"><dt className="text-muted">{k}</dt><dd className="text-right font-medium">{v}</dd></div>
+              ))}
+              {techs.length > 0 && <div className="px-5 py-3"><dt className="mb-2 text-muted">Teknolojiler</dt><dd className="flex flex-wrap gap-1.5">{techs.map((t) => <Badge key={t}>{t}</Badge>)}</dd></div>}
+            </dl>
+          </Card>
+          <Card>
             <CardHeader title="Takım" icon={<Users className="h-4 w-4" />} description={game.team.name} />
-            <CardBody>
-              <ul className="space-y-2.5 text-sm">
-                {members.map((m) => (
-                  <li key={m.id} className="flex flex-col"><span className="font-medium">{m.user.name}</span>{m.task && <span className="text-xs text-muted">{m.task}</span>}</li>
-                ))}
-              </ul>
-            </CardBody>
+            <ul className="divide-y divide-border">
+              {members.map((m) => (
+                <li key={m.id} className="flex items-center gap-3 px-5 py-2.5">
+                  <Avatar name={m.user.name} size={30} />
+                  <span className="min-w-0 leading-tight"><span className="block truncate text-sm font-medium">{m.user.name}</span><span className="block truncate text-xs text-muted">{m.task || (m.role === "DESIGNER" ? "Tasarımcı" : "Programcı")}</span></span>
+                </li>
+              ))}
+            </ul>
           </Card>
           {game.published && (
             <Card>
@@ -173,7 +188,6 @@ export default async function Page({ params, searchParams }: { params: Promise<{
               </CardBody>
             </Card>
           )}
-          {game.publishedAt && <p className="text-xs text-muted">Yayın tarihi: {fmtDate(game.publishedAt)}</p>}
         </aside>
       </div>
     </div>
