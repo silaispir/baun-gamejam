@@ -67,6 +67,8 @@ Uygulama: http://localhost:3000 — HTML5 oyunlar izolasyon için `GAME_ORIGIN` 
 | `npm run dev` | Geliştirme sunucusu |
 | `npm run build && npm start` | Üretim derlemesi |
 | `npm test` | Birim + entegrasyon testleri (ayrı `test.db`, JSON rapor: `tests/report.json`) |
+| `npm run build && npm run test:e2e` | Playwright uçtan uca testleri (kurulu Chrome, ayrı `e2e.db`, port 3100) |
+| `npm run test:perf` | Ölçümlü performans testi (`npm start` açıkken) → `docs/PERFORMANCE.md` |
 | `npm run typecheck` | TypeScript kontrolü |
 | `npm run db:seed` | Sentetik demo verisi |
 | `npm run backup` / `npm run backup -- --restore backups/<klasör>` | Yedekleme / geri yükleme |
@@ -83,6 +85,8 @@ Uygulama: http://localhost:3000 — HTML5 oyunlar izolasyon için `GAME_ORIGIN` 
 - [Mimari, veri modeli, ER diyagramı, yetki matrisi](docs/ARCHITECTURE.md)
 - [Güvenlik ve tehdit analizi](docs/SECURITY.md)
 - [Test raporu](docs/TEST_REPORT.md)
+- [Performans testi](docs/PERFORMANCE.md)
+- [Sürüm notları](CHANGELOG.md)
 - [Kod kuralları](docs/CONVENTIONS.md)
 
 ## Bilinen sınırlılıklar
