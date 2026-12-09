@@ -30,7 +30,7 @@ export function GameCard({ slug, title, cover, genre, engine, team, eventName, a
   slug: string; title: string; cover: string | null; genre: string; engine: string; team: string; eventName?: string; awards?: string[];
 }) {
   return (
-    <Link href={`/oyun/${slug}`} className="card group overflow-hidden transition hover:border-fg/25 hover:shadow-pop">
+    <Link href={`/oyun/${slug}`} className="lift card group overflow-hidden transition hover:border-fg/25 hover:shadow-pop">
       <div className="relative aspect-video overflow-hidden border-b border-border bg-surface-2">
         {cover ? (
           // eslint-disable-next-line @next/next/no-img-element

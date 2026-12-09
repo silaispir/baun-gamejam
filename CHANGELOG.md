@@ -3,6 +3,16 @@
 Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) esinlidir; sürümler [Anlamsal Sürümleme](https://semver.org/lang/tr/) ile numaralanır.
 Her sürüm git'te `vX.Y.Z` etiketiyle işaretlidir.
 
+## [1.3.0] — 2026-12-10
+
+### Eklenenler
+- **Ana sayfada oyun kimliği:** gerçek istatistikleri skor tablosu gibi gösteren sakin piksel "oyun ekranı" şeridi; öne çıkan etkinlik kartında piksel sahne.
+- **Süreç = 5 seviye:** öne çıkan etkinliğin aşamasına göre tamamlandı / şu an / kilitli kartlar ve dolan ilerleme çubuğu.
+- **Başarımlar:** katılımcı paneline gerçek verilerden hesaplanan 10 rozet ve ilerleme göstergeleri.
+- **Hareket sistemi:** sayfa geçişleri, kart yükselme, düğme basma, sıralı giriş, kaydırınca belirme, açılır menü ve çekmece animasyonları;
+  tek süre/eğri ölçeği; `prefers-reduced-motion` ile tamamen kapanır.
+- 3 yeni uçtan uca test (başarımlar, seviye çizelgesi, hareketi azalt) → toplam 24.
+
 ## [1.2.0] — 2026-12-10
 
 ### Eklenenler
@@ -61,6 +71,7 @@ Her sürüm git'te `vX.Y.Z` etiketiyle işaretlidir.
   medya, sertifika, sponsor/bütçe, arşiv, raporlar.
 - Birim ve entegrasyon testleri; mimari, güvenlik ve test belgeleri; sentetik seed (5 örnek etkinlik).
 
+[1.3.0]: https://github.com/silaispir/baun-gamejam/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/silaispir/baun-gamejam/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/silaispir/baun-gamejam/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/silaispir/baun-gamejam/compare/v0.1.0...v1.0.0

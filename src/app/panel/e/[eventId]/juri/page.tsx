@@ -50,7 +50,7 @@ export default async function Page({ params }: { params: Promise<{ eventId: stri
             const sc = myScore(i.game.id);
             const cover = safeAssetUrl(i.game.coverUrl);
             return (
-              <Link key={i.game.id} href={`/panel/e/${eventId}/juri/${i.game.id}`} className="card group flex flex-col overflow-hidden transition hover:border-fg/25 hover:shadow-pop">
+              <Link key={i.game.id} href={`/panel/e/${eventId}/juri/${i.game.id}`} className="lift card group flex flex-col overflow-hidden transition hover:border-fg/25 hover:shadow-pop">
                 <div className="relative aspect-[16/8] overflow-hidden border-b border-border bg-surface-2">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   {cover ? <img src={cover} alt="" className="h-full w-full object-cover" /> : <PixelCover seed={i.game.slug} title="" />}

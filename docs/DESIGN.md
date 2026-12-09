@@ -44,3 +44,21 @@ Etkinlik temasında seçilen yazı tipi yalnızca o etkinliğin başlıklarına 
 - **Konum çubuğu (breadcrumb)**: Panel › Etkinlik › Sayfa.
 - **Aşama çubuğu**: etkinlik sayfalarının üstünde 5 adımlı süreç göstergesi (Başvuru, Seçim, Eğitim kampı, Game Jam, Sonuçlar); mobilde "Aşama n/5" özetine dönüşür.
 - **Durum ekranları**: `panel/loading.tsx` iskelet, `panel/error.tsx` güvenli hata + tekrar dene, `not-found.tsx` 404.
+
+
+## Hareket ve oyun kimliği
+
+**İlke:** oyun hissi vurgu olarak, okunabilirlik pahasına değil. Metinler her zaman sistem fontuyla (Geist / Space Grotesk);
+piksel dil yalnızca koyu "oyun ekranı" yüzeylerinde (ana sayfa HUD şeridi, öne çıkan etkinlik kartı, etkinlik banner'ı) kullanılır.
+
+- **Ana sayfa:** gerçek istatistikleri skor tablosu (HUD) gibi gösteren sakin piksel sahne; süreç "5 seviye" olarak, öne çıkan
+  etkinliğin aşamasına göre tamamlandı / şu an / kilitli durumları ve dolan ilerleme çubuğuyla.
+- **Başarımlar:** katılımcı genel bakışında 10 rozet (takım, yaratıcı girdi, devam koşulu, tam devam, Devlog, ilk sürüm, jüriye hazır,
+  oy, ödül, belge). Tamamı veritabanındaki gerçek kayıtlardan hesaplanır; kazanılmayanlar nasıl kazanılacağını ve ilerlemeyi gösterir.
+- **Hareket sistemi** (`globals.css`): süreler `--dur-1` 150 ms (renk), `--dur-2` 220 ms (hover), `--dur-3` 420 ms (giriş);
+  eğri `--ease-out` (hızlı başlar, yumuşak durur). Yalnızca `transform` ve `opacity` canlandırılır.
+  - Sayfa geçişi: `template.tsx` ile içerik 6 px aşağıdan solarak gelir (menü ve başlık sabit kalır).
+  - `.lift` kartlar üstüne gelince 3 px yükselir; `.btn` basınca %97'ye küçülür; `.nudge` oklar sağa kayar.
+  - `.stagger` liste öğeleri 60 ms arayla, `.reveal` bölümler kaydırınca belirir (destekleyen tarayıcılarda).
+  - Açılır menü `.pop-in`, mobil çekmece `.drawer-in`, arka plan `.fade-in`.
+- **Erişilebilirlik:** `prefers-reduced-motion: reduce` tercihinde tüm animasyon ve geçişler kapanır (E2E testiyle doğrulanır).

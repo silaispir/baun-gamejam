@@ -61,7 +61,7 @@ export default async function ArchivePage({ searchParams }: { searchParams: Prom
             const href = e.status === "ARCHIVED" ? `/arsiv/${e.slug}` : `/etkinlik/${e.slug}`;
             return (
               <li key={e.id}>
-                <Link href={href} className="card group flex h-full flex-col overflow-hidden transition hover:border-fg/25 hover:shadow-pop">
+                <Link href={href} className="lift card group flex h-full flex-col overflow-hidden transition hover:border-fg/25 hover:shadow-pop">
                   <div className="relative h-32 overflow-hidden text-white" style={{ background: t.primaryColor }}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     {cover ? <img src={cover} alt="" className="absolute inset-0 h-full w-full object-cover" /> : <div className="absolute inset-0 opacity-25 [background-image:radial-gradient(#fff_1.2px,transparent_1.2px)] [background-size:16px_16px]" aria-hidden />}
