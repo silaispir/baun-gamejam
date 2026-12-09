@@ -111,3 +111,5 @@ html:not(.dark) .ev-scope {
   --bg: var(--ev-bg); --fg: var(--ev-fg); --surface: var(--ev-surface); --surface-2: var(--ev-surface-2);
   --border: var(--ev-border); --muted: var(--ev-muted);
 }
+.ev-scope { --brand: var(--ev-brand); --accent: var(--ev-accent); }
+html.dark .ev-scope { --brand: var(--ev-brand-dark); --accent: var(--ev-accent-dark); }
