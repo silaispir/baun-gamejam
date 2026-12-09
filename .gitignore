@@ -14,3 +14,9 @@ coverage
 tests/report.json
 storage/games
 public/demo
+
+# Playwright
+e2e/report.json
+test-results
+playwright-report
+prisma/e2e.db*

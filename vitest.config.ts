@@ -4,6 +4,7 @@ import path from "node:path";
 export default defineConfig({
   test: {
     environment: "node",
+    include: ["tests/**/*.test.ts"],
     globalSetup: ["./tests/global-setup.ts"],
     env: { DATABASE_URL: "file:./test.db", SESSION_SECRET: "test-secret", UNIVERSITY_EMAIL_DOMAINS: "ogr.balikesir.edu.tr,balikesir.edu.tr" },
     fileParallelism: false,
