@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, CalendarDays, MapPin } from "lucide-react";
+import { ArrowRight, ArrowUpRight, CalendarDays, FileText, Gamepad2, MapPin, Users } from "lucide-react";
 import { db } from "@/lib/db";
 import { eventPhase, PHASE_LABEL } from "@/lib/settings";
 import { fmtDate } from "@/lib/format";
@@ -9,7 +9,7 @@ import { loadTheme } from "@/components/events/data";
 import { GameCard } from "@/components/games/GameCard";
 import { resultsVisible } from "@/server/game-utils";
 import { JamStudio } from "@/components/home/JamStudio";
-import { JamCube, Mark, ScrubText, StageTrack, WordsIn, type Stage } from "@/components/home/sketch";
+import { JamCube, Tag, ScrubText, StageTrack, WordsIn, type Stage } from "@/components/home/sketch";
 import { RoleShowcase } from "@/components/home/RoleShowcase";
 import { FeatureBento, FinalCta } from "@/components/home/showcase";
 import { Faq, RollingCountdown } from "@/components/home/interactive";
@@ -71,7 +71,7 @@ export default async function HomePage() {
   const faqItems = [...faqs.map((f) => ({ q: f.question, a: f.answer })), ...PLATFORM_FAQ].slice(0, 6);
 
   return (
-    <div className="sketch">
+    <>
       {/* ── Kahraman: dev başlık + 3B jam küpü ── */}
       <section className="relative overflow-hidden">
         <div className="mx-auto grid max-w-7xl items-center gap-6 px-4 pt-10 sm:px-6 lg:min-h-[calc(100svh-150px)] lg:grid-cols-[1.25fr_0.75fr] lg:pt-6">
@@ -84,7 +84,7 @@ export default async function HomePage() {
                 <ArrowRight className="nudge h-3.5 w-3.5 text-muted" aria-hidden />
               </Link>
             )}
-            <WordsIn as="h1" now delay={0.1} text="Fikirden oynanabilir oyuna, [[48 saatte.]]" className="mt-7 max-w-[14ch] font-display text-[48px] font-semibold leading-[0.98] tracking-[-0.035em] sm:text-[76px] lg:text-[92px]" />
+            <WordsIn as="h1" now delay={0.1} text="Fikirden oynanabilir oyuna, [[48 saatte.]]" className="mt-7 max-w-[14ch] font-display text-[44px] font-semibold leading-[1] tracking-[-0.035em] sm:text-[66px] lg:text-[78px]" />
             <p className="hero-sub mt-7 max-w-xl text-[17px] leading-relaxed text-muted">
               Balıkesir Üniversitesi Oyun Geliştirme Kampı ve Game Jam&apos;in bütün süreci tek platformda: başvuru ve şeffaf seçim, eğitim kampı ve yoklama, takım kurma, oyun teslimi, jüri ve doğrulanabilir belgeler.
             </p>
@@ -98,9 +98,9 @@ export default async function HomePage() {
           </div>
           <div className="relative mx-auto -mt-2 lg:mt-0">
             <JamCube />
-            <span className="cube-tag left-[2%] top-[14%]" style={{ ["--r" as string]: "-6deg", rotate: "-6deg" }} aria-hidden><Mark>eskiz</Mark></span>
-            <span className="cube-tag right-[0%] top-[34%]" style={{ ["--r" as string]: "5deg", rotate: "5deg", animationDelay: "-1.6s" }} aria-hidden><Mark>prototip</Mark></span>
-            <span className="cube-tag bottom-[12%] left-[10%]" style={{ ["--r" as string]: "-3deg", rotate: "-3deg", animationDelay: "-3.2s" }} aria-hidden><Mark>oyun</Mark></span>
+            <span className="cube-tag hidden sm:block left-[0%] top-[16%]" aria-hidden><Tag>Eskiz</Tag></span>
+            <span className="cube-tag hidden sm:block right-[-2%] top-[38%]" style={{ animationDelay: "-1.6s" }} aria-hidden><Tag tone="amber">Prototip</Tag></span>
+            <span className="cube-tag hidden sm:block bottom-[12%] left-[6%]" style={{ animationDelay: "-3.2s" }} aria-hidden><Tag tone="hot">Oynanabilir oyun</Tag></span>
           </div>
         </div>
         <div className="mx-auto max-w-7xl px-4 pb-16 pt-6 sm:px-6">
@@ -110,13 +110,27 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* ── Manifesto: kaydırdıkça dolan metin ── */}
-      <section className="mx-auto max-w-6xl px-4 py-24 sm:px-6 lg:py-36" aria-label="Platform özeti">
-        <ScrubText className="font-display text-[30px] font-semibold leading-[1.18] tracking-[-0.025em] sm:text-[46px] lg:text-[58px]"
-          text="Kâğıt form, tablo ve e-posta zinciri yok. [[transkript]] kendiliğinden okunur, seçim şeffaf puanlanır, kampta yoklama [[QR]] ile alınır, takımlar dengeli kurulur, oyunlar tarayıcıda oynanır ve her belge [[doğrulanır.]]" />
-        <p className="mt-12 max-w-2xl text-[16px] leading-relaxed text-muted">
-          Bugüne kadar <Num v={appCount} /> başvuru, <Num v={teamCount} /> takım, <Num v={gameCount} /> yayınlanmış oyun ve <Num v={events.length + archived} /> etkinlik bu platformdan geçti.
-        </p>
+      {/* ── Manifesto + rakamlar ── */}
+      <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:py-28" aria-label="Platform özeti">
+        <ScrubText className="max-w-5xl font-display text-[24px] font-semibold leading-[1.28] tracking-[-0.02em] sm:text-[32px] lg:text-[40px]"
+          text="Kâğıt form, tablo ve e-posta zinciri yok. [[Transkript]] kendiliğinden okunur, seçim şeffaf puanlanır, kampta yoklama [[QR kodla]] alınır, takımlar dengeli kurulur, oyunlar tarayıcıda oynanır ve her belge [[doğrulanabilir.]]" />
+        <ul className="paper-card mt-14 grid overflow-hidden sm:grid-cols-2 lg:grid-cols-4" aria-label="Rakamlarla platform">
+          {[
+            { icon: FileText, v: appCount, l: "Başvuru", c: "e-Devlet transkriptiyle değerlendirildi" },
+            { icon: Users, v: teamCount, l: "Takım", c: "dengeli ve karma kuruldu" },
+            { icon: Gamepad2, v: gameCount, l: "Yayınlanan oyun", c: "tarayıcıda oynanabilir" },
+            { icon: CalendarDays, v: events.length + archived, l: "Etkinlik", c: "arşivdekilerle birlikte" },
+          ].map(({ icon: Icon, v, l, c }, i) => (
+            <Reveal as="li" key={l} delay={i * 80} className="stat-cell p-6 sm:p-7">
+              <div className="flex items-center justify-between gap-3">
+                <span className="text-[14px] font-semibold">{l}</span>
+                <span className="grid h-9 w-9 place-items-center rounded-full bg-[rgb(var(--coral)/0.12)] text-[rgb(var(--coral-deep))]" aria-hidden><Icon className="h-4 w-4" /></span>
+              </div>
+              <div className="mt-5 font-display text-[54px] font-semibold leading-none tracking-[-0.03em] tabular-nums sm:text-[64px]"><CountUp value={v} /></div>
+              <p className="mt-3 text-[13.5px] text-muted">{c}</p>
+            </Reveal>
+          ))}
+        </ul>
       </section>
 
       <StageTrack stages={steps} current={level} eventName={featured?.e.name} />
@@ -200,7 +214,7 @@ export default async function HomePage() {
       </section>
 
       <FinalCta applyHref={applyHref} applyOpen={applyOpen} />
-    </div>
+    </>
   );
 }
 
@@ -209,17 +223,12 @@ function Head({ text, sub, action }: { text: string; sub?: string; action?: Reac
   return (
     <div className="mb-12 flex flex-wrap items-end justify-between gap-6">
       <div className="max-w-3xl">
-        <WordsIn text={text} className="font-display text-[36px] font-semibold leading-[1.04] tracking-[-0.03em] sm:text-[54px]" />
+        <WordsIn text={text} className="font-display text-[32px] font-semibold leading-[1.08] tracking-[-0.03em] sm:text-[46px]" />
         {sub && <p className="mt-5 max-w-2xl text-[16px] leading-relaxed text-muted">{sub}</p>}
       </div>
       {action}
     </div>
   );
-}
-
-/** Cümle içinde büyük, sayarak gelen rakam. */
-function Num({ v }: { v: number }) {
-  return <span className="font-display text-[1.6em] font-semibold tabular-nums text-fg"><CountUp value={v} /></span>;
 }
 
 function FeaturedPanel({ f, now }: { f: { e: Ev & { name: string; slug: string; location: string }; phase: string }; now: Date }) {

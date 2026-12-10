@@ -46,22 +46,28 @@ Etkinlik temasında seçilen yazı tipi yalnızca o etkinliğin başlıklarına 
 - **Durum ekranları**: `panel/loading.tsx` iskelet, `panel/error.tsx` güvenli hata + tekrar dene, `not-found.tsx` 404.
 
 
-## Ana sayfa deneyimi — "eskiz defteri"
+## Genel site — "eskiz defteri"
 
-**Fikir:** jam'in kendisi bir eskiz defteri gibi anlatılır: noktalı kâğıt zemin, kalın mürekkep başlıklar, önemli kelimelerin üstüne
-yapıştırılmış mercan etiketler ve kaydırdıkça devrilen bir 3B "jam küpü". Ana sayfaya özeldir (`.sketch` sarmalayıcı); panel ve formlar
-kurumsal tasarım sisteminde kalır.
+**Fikir:** jam bir eskiz defteri gibi anlatılır: noktalı kâğıt zemin, mürekkep başlıklar, önemli kelimelerin altında mercan fosforlu kalem
+çizgisi ve kaydırdıkça devrilen bir 3B "jam küpü". Tüm genel sayfalar (ana sayfa, etkinlik, oyunlar, arşiv, belge doğrulama) ve giriş /
+kayıt sayfaları bu dünyadadır (`.sketch`); panel kurumsal tasarım sisteminde kalır. `.sketch` içinde ana renk mürekkep, vurgu mercandır;
+kartlar 16–20 px köşeli kâğıt kart, birincil düğmeler hap biçimlidir.
 
 | Belirteç | Açık | Koyu | Kullanım |
 |---|---|---|---|
-| `--paper` | #FCFCFA | #0C0D11 | Ana sayfa zemini (22 px nokta ızgara) |
-| `--coral` | #EC624A | #F27058 | Vurgu etiketi, küp yüzü, ilerleme çizgisi, kapanış paneli |
-| `--mark-ink` | #14110F | #14110F | Mercan üstündeki metin (kontrast ≥ 5:1) |
+| `--paper` | #FBFBF9 | #0C0D11 | Zemin (22 px nokta ızgara) |
+| `--coral` | #EC624A | #F27058 | Fosforlu kalem, küp yüzü, ilerleme çizgisi, kapanış paneli |
+| `--coral-deep` | #B23A22 | #FFA08C | Mercan zemin üstündeki etiket metni |
+| `--mark-ink` | #14110F | #14110F | Mercan üstündeki metin, üst şerit |
+
+- **Vurgu:** başlık içinde `[[...]]` ile işaretlenen kelimenin altına mercan şerit soldan sağa çizilir (ayrı yazı tipi yok).
+- **Durum etiketi (`Tag`):** noktalı hap; "şu an bu aşamada" mercan tonda.
+- **Giriş / kayıt:** solda kâğıt panel, küçük jam küpü, başlık ve dört rol; sağda form kâğıt kart içinde.
 
 | Bölüm | Ne yapar | Teknik |
 | --- | --- | --- |
-| **Kahraman** | Dev başlık kelime kelime aşağıdan yükselir, "48 saatte" mercan etiketi soldan sağa yapışır. Sağda 3B jam küpü: yüzleri 48 saat, Eskiz, Prototip, Oyun, Takım, Jüri; kendi ekseninde döner, kaydırdıkça devrilir, imlece doğru eğilir. Altında öne çıkan etkinlik şeridi (geri sayım, 5 aşama, başvur). | `WordsIn`, `JamCube` (`sketch.tsx`) — GSAP timeline + ScrollTrigger scrub + `quickTo`; küp gerçek CSS 3B (`preserve-3d`), WebGL yok |
-| **Manifesto** | Platformun özeti büyük puntoyla; kaydırdıkça kelimeler soluktan mürekkebe dolar. Altında gerçek sayılar cümle içinde sayarak gelir. | `ScrubText` (ScrollTrigger scrub), `CountUp` |
+| **Kahraman** | Başlık kelime kelime aşağıdan yükselir, "48 saatte" altına mercan çizgi çekilir. Sağda 3B jam küpü: yüzleri 48 saat, Eskiz, Prototip, Oyun, Takım, Jüri; kendi ekseninde döner, kaydırdıkça devrilir, imlece doğru eğilir. Altında öne çıkan etkinlik şeridi (geri sayım, 5 aşama, başvur). | `WordsIn`, `JamCube` (`sketch.tsx`) — GSAP timeline + ScrollTrigger scrub + `quickTo`; küp gerçek CSS 3B (`preserve-3d`), WebGL yok |
+| **Manifesto + rakamlar** | Platformun özeti; kaydırdıkça kelimeler soluktan mürekkebe dolar. Altında dört kutulu rakam şeridi (başvuru, takım, yayınlanan oyun, etkinlik) gerçek verilerle sayarak gelir. | `ScrubText` (ScrollTrigger scrub), `CountUp` |
 | **Süreç şeridi** | Geniş ekranda bölüm sabitlenir, beş durak yatay kayar, üstteki mercan çizgi dolar, durak numaraları belirir. Gerçek tarihler ve "şu an bu aşamada" etiketi etkinlik takviminden gelir. | `StageTrack` — `pin` + `containerAnimation`; dar ekranda ve hareketi azalt tercihinde dikey liste |
 | **Jam stüdyosu** | (değişmedi) Örnek takımın 48 saati: eskiz → prototip → oyun, sarılabilir zaman çizelgesi. | `JamStudio.tsx` |
 | **Roller, Özellikler, Etkinlikler, Oyunlar, SSS** | Başlıklar aynı kelime kelime dilinde; içerik ve etkileşimler korunur, kartlar kâğıt kart (`.paper-card`). | `Head` + mevcut bileşenler |
