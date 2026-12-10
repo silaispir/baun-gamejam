@@ -3,6 +3,8 @@
 Balıkesir Üniversitesi bünyesinde düzenlenen oyun geliştirme kampı ve Game Jam etkinliklerini **başvurudan arşive** kadar yöneten, yıllar boyunca yeniden kullanılabilir, yapılandırılabilir web uygulaması.
 *İleri İnternet Programlama — Dönem Projesi*
 
+**Canlı:** https://baun-gamejam.onrender.com — giriş sayfasındaki demo düğmeleriyle her rol tek tıkla denenebilir (ücretsiz plan: 15 dk boşta kalınca uyur, ilk açılış ~1 dk sürebilir).
+
 ## Özellikler (modüller)
 
 | # | Modül | Öne çıkanlar |
@@ -76,7 +78,7 @@ Uygulama: http://localhost:3000 — HTML5 oyunlar izolasyon için `GAME_ORIGIN` 
 
 ## Canlıya alma (üretim) — Render
 
-Canlı adres: **(Render kurulumu tamamlanınca buraya eklenecek)**
+Canlı adres: **https://baun-gamejam.onrender.com** (Render, Frankfurt · web servisi + PostgreSQL)
 
 Depo kökündeki [`render.yaml`](render.yaml) bir Render Blueprint'idir: web servisi (Node 20) ve PostgreSQL veritabanı birlikte, Frankfurt bölgesinde oluşturulur.
 
