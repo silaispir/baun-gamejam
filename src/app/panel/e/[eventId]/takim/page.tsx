@@ -1,4 +1,4 @@
-import { Users, Github, KanbanSquare, ScrollText, LifeBuoy, Palette, Sparkles, Plus, Trash2 } from "lucide-react";
+import { Users, Github, KanbanSquare, ScrollText, LifeBuoy, Palette, Sparkles, Plus, Trash2, MapPin } from "lucide-react";
 import { eventPage } from "@/lib/event-context";
 import { activeTeamOf } from "@/lib/authz";
 import { db } from "@/lib/db";
@@ -45,7 +45,7 @@ export default async function Page({ params }: { params: Promise<{ eventId: stri
   return (
     <>
       <PageHeader eyebrow="Game Jam" title={<span className="flex items-center gap-3">{team.logoUrl && /* eslint-disable-next-line @next/next/no-img-element */ <img src={team.logoUrl} alt="" className="h-10 w-10 rounded-xl object-cover" />}{team.name}</span>}
-        description={team.profile ?? "Takım profili henüz yazılmadı."}
+        description={<>{team.profile ?? "Takım profili henüz yazılmadı."}{team.workspace && <span className="mt-2 flex items-center gap-1.5 text-sm font-medium text-fg"><MapPin className="h-4 w-4 text-brand" aria-hidden /> Çalışma alanı: {team.workspace}</span>}</>}
         actions={team.repoUrl ? <a className="btn-secondary btn-sm" href={team.repoUrl} target="_blank" rel="noopener noreferrer"><Github className="h-3.5 w-3.5" /> Repo</a> : undefined} />
 
       <div className="space-y-6">

@@ -3,6 +3,22 @@
 Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) esinlidir; sürümler [Anlamsal Sürümleme](https://semver.org/lang/tr/) ile numaralanır.
 Her sürüm git'te `vX.Y.Z` etiketiyle işaretlidir.
 
+## [1.6.0] — 2026-12-10
+
+### Eklenenler
+- **Takım çalışma alanı tahsisi** (şartname 17): organizatör her takıma salon/laboratuvar/masa atar; aynı alan iki takıma verilemez,
+  takım üyelerine bildirim gider, katılımcının takım sayfasında görünür. Yeni migrasyon (SQLite + PostgreSQL).
+- **Görsel optimizasyonu** (şartname 15, 25): yüklenen fotoğraflar en fazla 1920 px'e küçültülür ve WebP'ye çevrilir;
+  EXIF/GPS konum meta verisi silinir, bozuk görseller reddedilir.
+- **Kişisel veri saklama** (şartname 24): Sistem yönetimi › Veri saklama ekranı; arşivlenmiş etkinliklerde süresi dolan
+  transkriptler önizlenir ve onayla silinir, işlem denetim kaydına yazılır. Saklama süresi panelden ayarlanır.
+- 4 yeni birim/entegrasyon testi (toplam 37).
+
+### Değişenler
+- Etkinlik banner'ındaki piksel sahne yerine tema renklerinde "48 saat" kadranı.
+- Kapaksız oyunlarda piksel desen yerine katmanlı vektör manzara kapağı.
+- Jam stüdyosundaki örnek oyun sahnesi zenginleştirildi (ışık hüzmeleri, yüzen adalar, saat kulesi, fenerli gezgin).
+
 ## [1.5.0] — 2026-12-10
 
 ### Değişenler
@@ -98,6 +114,7 @@ Her sürüm git'te `vX.Y.Z` etiketiyle işaretlidir.
   medya, sertifika, sponsor/bütçe, arşiv, raporlar.
 - Birim ve entegrasyon testleri; mimari, güvenlik ve test belgeleri; sentetik seed (5 örnek etkinlik).
 
+[1.6.0]: https://github.com/silaispir/baun-gamejam/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/silaispir/baun-gamejam/compare/v1.4.0...v1.5.0
 [1.4.0]: https://github.com/silaispir/baun-gamejam/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/silaispir/baun-gamejam/compare/v1.2.0...v1.3.0

@@ -163,7 +163,7 @@ export function JamStudio({ projectName = "Saat Kulesi" }: { projectName?: strin
 
           {/* Sahne görünümü */}
           <div className="relative aspect-[16/9] overflow-hidden bg-[#fbfaf5] md:aspect-auto md:min-h-[330px] lg:min-h-[360px]">
-            <Scene />
+            <Scene collected={Math.max(0, Math.min(12, Math.round((hour - 30) * 0.7)))} />
             <div className="absolute left-3 top-3 flex items-center gap-1.5 rounded-md bg-black/55 px-2 py-1 text-[11px] font-medium text-white backdrop-blur">
               <span className={`h-1.5 w-1.5 rounded-full ${stage === 2 ? "bg-emerald-400" : stage === 1 ? "bg-sky-400" : "bg-amber-400"}`} />
               {stage === 0 ? "Eskiz" : stage === 1 ? "Gri kutu prototip" : "Oyun görünümü"}
@@ -267,7 +267,7 @@ function Cursor({ stage, who, label, color }: { stage: number; who: string; labe
 }
 
 /** Üç katmanlı sahne: eskiz → gri kutu → bitmiş oyun. Geçişler soldan sağa "tarama" ile. */
-function Scene() {
+function Scene({ collected }: { collected: number }) {
   const ink = { fill: "none", stroke: "#3f4654", strokeWidth: 2.2, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, pathLength: 1, className: "sk" };
   return (
     <>
@@ -319,45 +319,102 @@ function Scene() {
         <span className="scan" style={{ left: "calc(var(--w2) * 100%)", opacity: "var(--scan2)" }} />
       </div>
 
-      {/* 3 · Bitmiş oyun (düz vektör) */}
+      {/* 3 · Bitmiş oyun (katmanlı vektör sahne) */}
       <div className="layer-final absolute inset-0">
-        <svg viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice" className="h-full w-full">
-          <defs>
-            <linearGradient id="fsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#0f1030" /><stop offset="0.55" stopColor="#3b2a6b" /><stop offset="1" stopColor="#f08a5d" /></linearGradient>
-            <radialGradient id="fsun"><stop offset="0" stopColor="#ffd49a" /><stop offset="1" stopColor="#ffd49a" stopOpacity="0" /></radialGradient>
-            <radialGradient id="fglow"><stop offset="0" stopColor="#fde68a" stopOpacity="0.9" /><stop offset="1" stopColor="#fde68a" stopOpacity="0" /></radialGradient>
-            <linearGradient id="fplat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#c4b5fd" /><stop offset="0.25" stopColor="#2a2150" /><stop offset="1" stopColor="#1b1638" /></linearGradient>
-          </defs>
-          <rect width="640" height="360" fill="url(#fsky)" />
-          <circle cx="440" cy="262" r="120" fill="url(#fsun)" opacity="0.7" /><circle cx="440" cy="262" r="38" fill="#ffc98a" />
-          {[[60, 40], [140, 90], [230, 30], [330, 70], [520, 50], [600, 110], [380, 24]].map(([x, y], i) => <circle key={i} cx={x} cy={y} r="1.6" fill="#fff" className="f-star" style={{ animationDelay: `${i * 0.4}s` }} />)}
-          <path d="M0 270 Q 90 200 180 246 T 360 232 T 520 224 T 640 236 V360 H0 Z" fill="#4a3478" opacity="0.85" />
-          <path d="M0 300 Q 120 256 240 288 T 470 280 T 640 292 V360 H0 Z" fill="#2c2152" />
-          <rect x="0" y="302" width="640" height="58" fill="#1b1638" /><rect x="0" y="300" width="640" height="4" fill="#c4b5fd" opacity="0.7" />
-          <g><rect x="548" y="112" width="48" height="190" rx="3" fill="#15112c" /><path d="M542 114 L572 84 L602 114 Z" fill="#15112c" />
-            <circle cx="572" cy="150" r="22" fill="url(#fglow)" /><circle cx="572" cy="150" r="14" fill="#fde68a" />
-            <line x1="572" y1="150" x2="572" y2="140" stroke="#15112c" strokeWidth="2.5" strokeLinecap="round" className="f-hand-m" />
-            <line x1="572" y1="150" x2="579" y2="152" stroke="#15112c" strokeWidth="2.5" strokeLinecap="round" className="f-hand-h" />
-            {[0, 1, 2].map((i) => <rect key={i} x="558" y={190 + i * 30} width="8" height="12" rx="1" fill="#fbbf24" opacity="0.8" />)}</g>
-          {[[92, 248, 94], [258, 206, 98], [420, 172, 86]].map(([x, y, w], i) => <rect key={i} x={x} y={y} width={w} height="18" rx="7" fill="url(#fplat)" className={i === 1 ? "f-float" : ""} />)}
-          {[[139, 226], [307, 184], [463, 150], [220, 276], [380, 270]].map(([x, y], i) => (
-            <g key={i} transform={`translate(${x} ${y})`}><g className="f-bob" style={{ animationDelay: `${i * 0.3}s` }}>
-              <circle r="12" fill="url(#fglow)" opacity="0.7" /><path d="M-5 -7 H5 L0 0 L5 7 H-5 L0 0 Z" fill="#fbbf24" stroke="#fff7d6" strokeWidth="1" strokeLinejoin="round" />
-            </g></g>
-          ))}
-          <g className="f-hero">
-            <g className="f-hero-body">
-              <circle cx="11" cy="-14" r="11" fill="url(#fglow)" opacity="0.8" /><line x1="6" y1="-20" x2="11" y2="-14" stroke="#e2e8f0" strokeWidth="1.5" /><circle cx="11" cy="-13" r="3.5" fill="#fde68a" />
-              <path d="M-9 0 Q -9 -20 0 -27 Q 9 -20 9 0 Z" fill="#e8e6f5" />
-              <path d="M-4 -24 Q 0 -29 4 -24 L3 -18 Q 0 -16 -3 -18 Z" fill="#1b1638" />
-              <path d="M-6 -16 Q -16 -14 -22 -18" stroke="rgb(var(--accent))" strokeWidth="3.5" strokeLinecap="round" fill="none" className="f-scarf" />
-            </g>
-          </g>
-          <g transform="translate(16 18)"><rect width="104" height="26" rx="8" fill="#0b0a1f" opacity="0.55" /><path d="M14 7 H22 L18 13 L22 19 H14 L18 13 Z" fill="#fbbf24" /><text x="30" y="17.5" fontSize="12" fill="#fff" fontFamily="monospace">KUM SAATİ</text></g>
-        </svg>
+        <FinalScene collected={collected} />
         <span className="scan" style={{ left: "calc(var(--w3) * 100%)", opacity: "var(--scan3)" }} />
       </div>
     </>
   );
 }
 
+/** Prototipteki yerleşimin bitmiş hâli: alacakaranlıkta saat kulesi, yüzen adalar, kum saatleri ve fenerli gezgin. */
+const ISLANDS: [number, number, number][] = [[92, 248, 94], [258, 206, 98], [420, 172, 86]];
+const GLASSES: [number, number][] = [[139, 224], [307, 182], [463, 148], [214, 270], [372, 270]];
+function island(x: number, y: number, w: number) {
+  return `M${x} ${y + 5} Q${x} ${y} ${x + 6} ${y} H${x + w - 6} Q${x + w} ${y} ${x + w} ${y + 5} L${x + w - 10} ${y + 16} Q${x + w * 0.62} ${y + 30} ${x + w * 0.5} ${y + 40} Q${x + w * 0.38} ${y + 30} ${x + 10} ${y + 16} Z`;
+}
+function FinalScene({ collected }: { collected: number }) {
+  return (
+    <svg viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice" className="h-full w-full">
+      <defs>
+        <linearGradient id="fsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#0d0f2e" /><stop offset="0.45" stopColor="#2a2265" /><stop offset="0.72" stopColor="#7a3f7e" /><stop offset="1" stopColor="#f4a06e" /></linearGradient>
+        <radialGradient id="fsun"><stop offset="0" stopColor="#ffd9a6" stopOpacity="0.95" /><stop offset="0.35" stopColor="#ffb07a" stopOpacity="0.45" /><stop offset="1" stopColor="#ffb07a" stopOpacity="0" /></radialGradient>
+        <radialGradient id="fglow"><stop offset="0" stopColor="#fde68a" stopOpacity="0.95" /><stop offset="1" stopColor="#fde68a" stopOpacity="0" /></radialGradient>
+        <linearGradient id="frock" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#3a2d6e" /><stop offset="1" stopColor="#140f2e" /></linearGradient>
+        <linearGradient id="fray" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#ffe2b8" stopOpacity="0" /><stop offset="1" stopColor="#ffe2b8" stopOpacity="0.16" /></linearGradient>
+        <radialGradient id="fvig" cx="0.5" cy="0.45" r="0.75"><stop offset="0.6" stopColor="#000" stopOpacity="0" /><stop offset="1" stopColor="#000" stopOpacity="0.45" /></radialGradient>
+      </defs>
+      <rect width="640" height="360" fill="url(#fsky)" />
+      {[[40, 34], [120, 80], [205, 26], [300, 58], [356, 18], [470, 40], [530, 90], [610, 22], [80, 120], [250, 104]].map(([x, y], i) => <circle key={i} cx={x} cy={y} r={i % 3 ? 1.1 : 1.7} fill="#fff" className="f-star" style={{ animationDelay: `${i * 0.37}s` }} />)}
+      {/* Güneş ve ışık hüzmeleri */}
+      <g className="f-rays" opacity="0.9">{[-38, -18, 0, 18, 38].map((r) => <path key={r} d="M392 262 L372 -20 L412 -20 Z" fill="url(#fray)" transform={`rotate(${r} 392 262)`} />)}</g>
+      <circle cx="392" cy="262" r="140" fill="url(#fsun)" />
+      <circle cx="392" cy="262" r="34" fill="#ffd6a0" />
+      {/* Bulutlar */}
+      <g className="f-cloud" fill="#fff" opacity="0.1"><ellipse cx="120" cy="70" rx="60" ry="9" /><ellipse cx="150" cy="62" rx="34" ry="8" /><ellipse cx="460" cy="110" rx="70" ry="8" /><ellipse cx="500" cy="103" rx="30" ry="7" /></g>
+      {/* Uzak dağlar, orta orman, yakın tepeler */}
+      <path d="M0 250 L60 200 L110 228 L170 170 L230 222 L290 190 L350 236 L420 196 L470 226 L540 178 L600 214 L640 196 V360 H0 Z" fill="#5c3f88" opacity="0.75" />
+      <path d="M0 276 Q 80 236 160 262 T 320 256 T 480 250 T 640 262 V360 H0 Z" fill="#3a2b69" />
+      <g fill="#2c215a">{[24, 52, 196, 228, 250, 520, 556, 590].map((x, i) => <path key={x} d={`M${x} ${262 - (i % 3) * 8 - 26} l11 ${30 + (i % 3) * 8} h-22 z`} />)}</g>
+      <path d="M0 300 Q 120 270 240 292 T 470 286 T 640 296 V360 H0 Z" fill="#221a48" />
+      <rect x="0" y="300" width="640" height="60" fill="#150f30" />
+      <path d="M0 300.5 H640" stroke="#ffb98a" strokeOpacity="0.55" />
+      {[30, 170, 330, 450, 600].map((x) => <path key={x} d={`M${x} 300 q2 -7 4 0 q2 -9 4 0 q2 -6 4 0`} fill="#2e245e" />)}
+      {/* Saat kulesi */}
+      <g>
+        <rect x="546" y="108" width="52" height="194" fill="#1a1438" />
+        {[130, 158, 186, 214, 242, 270].map((y) => <path key={y} d={`M546 ${y} H598`} stroke="#2a2256" />)}
+        <path d="M540 110 L572 72 L604 110 Z" fill="#1a1438" /><path d="M572 72 V52" stroke="#1a1438" strokeWidth="2" />
+        <path d="M573 53 h16 l-4 5 l4 5 h-16 z" fill="rgb(var(--accent))" className="f-flag" />
+        <circle cx="572" cy="150" r="26" fill="url(#fglow)" opacity="0.8" /><circle cx="572" cy="150" r="15" fill="#fde68a" stroke="#1a1438" strokeWidth="2" />
+        {Array.from({ length: 12 }, (_, i) => { const a = (i / 12) * Math.PI * 2; return <circle key={i} cx={572 + Math.cos(a) * 11} cy={150 + Math.sin(a) * 11} r="0.9" fill="#1a1438" />; })}
+        <line x1="572" y1="150" x2="572" y2="141" stroke="#1a1438" strokeWidth="2" strokeLinecap="round" className="f-hand-m" />
+        <line x1="572" y1="150" x2="578" y2="153" stroke="#1a1438" strokeWidth="2" strokeLinecap="round" className="f-hand-h" />
+        {[[556, 196], [580, 196], [556, 236], [580, 236]].map(([x, y], i) => <rect key={i} x={x} y={y} width="10" height="16" rx="5" fill="#fbbf24" opacity={i === 3 ? 0.35 : 0.85} className={i === 1 ? "f-win" : ""} />)}
+        <rect x="562" y="276" width="20" height="26" rx="10" fill="#0d0a22" />
+      </g>
+      {/* Yüzen adalar */}
+      {ISLANDS.map(([x, y, w], i) => (
+        <g key={i} className={i === 1 ? "f-float" : ""}>
+          <path d={island(x, y, w)} fill="url(#frock)" />
+          <path d={`M${x + 18} ${y + 14} v12 M${x + w - 24} ${y + 14} v9 M${x + w * 0.5} ${y + 38} v8`} stroke="#140f2e" strokeWidth="2" strokeLinecap="round" />
+          <rect x={x} y={y - 1} width={w} height="6" rx="3" fill="#4b3a8a" />
+          <path d={`M${x + 4} ${y - 0.5} H${x + w - 4}`} stroke="#ffc896" strokeOpacity="0.8" strokeLinecap="round" />
+        </g>
+      ))}
+      {/* Kum saatleri */}
+      {GLASSES.map(([x, y], i) => (
+        <g key={i} transform={`translate(${x} ${y})`}><g className="f-bob" style={{ animationDelay: `${i * 0.35}s` }}>
+          <circle r="15" fill="url(#fglow)" opacity="0.55" />
+          <path d="M-5 -8 H5 L0.9 0 L5 8 H-5 L-0.9 0 Z" fill="#ffffff" fillOpacity="0.16" stroke="#fde68a" strokeWidth="1" strokeLinejoin="round" />
+          <path d="M-3 -6 H3 L0 -1.5 Z M-4 7 H4 L0 3 Z" fill="#fbbf24" />
+          <path d="M-6.5 -8.5 H6.5 M-6.5 8.5 H6.5" stroke="#fff3d1" strokeWidth="2" strokeLinecap="round" />
+          <circle cx="7" cy="-9" r="1.2" fill="#fff" className="f-spark" style={{ animationDelay: `${i * 0.5}s` }} />
+        </g></g>
+      ))}
+      {/* Ateş böcekleri */}
+      {[[60, 230], [200, 160], [330, 240], [470, 210], [520, 270], [250, 280]].map(([x, y], i) => <circle key={i} cx={x} cy={y} r="1.6" fill="#fde68a" className="f-fly" style={{ animationDelay: `${i * 0.8}s` }} />)}
+      {/* Gezgin */}
+      <g className="f-hero">
+        <ellipse cx="0" cy="1" rx="10" ry="2.5" fill="#000" opacity="0.35" className="f-shadow" />
+        <g className="f-hero-body">
+          <path d="M-7 -6 Q -18 -10 -24 -4 Q -18 -2 -8 -1 Z" fill="rgb(var(--accent))" className="f-cape" />
+          <path d="M-8 0 Q -9 -19 0 -27 Q 9 -19 8 0 Q 4 -2 0 0 Q -4 -2 -8 0 Z" fill="#ebe7fb" />
+          <path d="M-4.5 -23 Q 0 -29 4.5 -23 L3.6 -16 Q 0 -14 -3.6 -16 Z" fill="#17122f" />
+          <circle cx="-1.6" cy="-19.5" r="1" fill="#7dd3fc" /><circle cx="1.8" cy="-19.5" r="1" fill="#7dd3fc" />
+          <path d="M5 -12 L13 -20" stroke="#cbd5e1" strokeWidth="1.4" strokeLinecap="round" />
+          <circle cx="13" cy="-17" r="9" fill="url(#fglow)" opacity="0.9" /><rect x="11" y="-19.5" width="4" height="5" rx="1.2" fill="#fde68a" />
+        </g>
+      </g>
+      <rect width="640" height="360" fill="url(#fvig)" />
+      {/* Oyun arayüzü */}
+      <g transform="translate(227 42)">
+        <rect width="118" height="28" rx="9" fill="#0b0a1f" opacity="0.55" />
+        <path d="M14 8 H22 L18.7 14 L22 20 H14 L17.3 14 Z" fill="#fbbf24" />
+        <text x="30" y="18.5" fontSize="12" fontWeight="600" fill="#fff" style={{ fontFamily: "var(--font-sans)" }}>Kum saati {collected}/12</text>
+      </g>
+      <g transform="translate(353 42)"><rect width="58" height="28" rx="9" fill="#0b0a1f" opacity="0.55" />{[0, 1, 2].map((i) => <path key={i} transform={`translate(${12 + i * 16} 14)`} d="M0 3.5 L-5 -1 A2.8 2.8 0 0 1 0 -3.6 A2.8 2.8 0 0 1 5 -1 Z" fill={i < 2 ? "#fb7185" : "#ffffff40"} />)}</g>
+    </svg>
+  );
+}

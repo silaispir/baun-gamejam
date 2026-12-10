@@ -6,7 +6,7 @@ import { db } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { hasEventRole } from "@/lib/authz";
 import { Avatar, Badge, Card, CardBody, CardHeader } from "@/components/ui";
-import { PixelCover } from "@/components/games/GameCard";
+import { CoverArt } from "@/components/games/GameCard";
 import { ActionButton } from "@/components/ui/client";
 import { GamePlayer } from "@/components/games/GamePlayer";
 import { gamePlayUrl } from "@/lib/game-sandbox";
@@ -115,7 +115,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
             <img src={game.coverUrl} alt={`${game.title} kapak görseli`} className="aspect-video w-full rounded-xl border border-border object-cover" />
           ) : (
             <div className="relative aspect-video overflow-hidden rounded-xl border border-border">
-              <PixelCover seed={game.slug} title="" />
+              <CoverArt seed={game.slug} title="" />
               <span className="absolute bottom-4 left-4 inline-flex items-center gap-1.5 rounded-md bg-black/45 px-2.5 py-1 text-xs text-white backdrop-blur"><Gamepad2 className="h-3.5 w-3.5" /> Tarayıcıda oynanabilir sürüm yok — indirerek oynayın</span>
             </div>
           )}

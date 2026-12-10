@@ -607,6 +607,7 @@ model Team {
   logoUrl   String?
   profile   String?
   repoUrl   String?
+  workspace String? // çalışma alanı tahsisi (ör. "B Blok · Lab 3 · Masa 4"); organizatör atar
   createdAt DateTime @default(now())
 
   members   TeamMember[]

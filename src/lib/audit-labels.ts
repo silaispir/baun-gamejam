@@ -21,7 +21,7 @@ export const AUDIT_LABEL: Record<string, string> = {
   PAYOUT_CORRECTION: "Hakediş düzeltildi", PAYOUT_EXPORT: "Hakediş raporu dışa aktarıldı",
   ATTENDANCE_QR_CREATE: "Yoklama QR'ı oluşturuldu", ATTENDANCE_CONFIG: "Devam koşulu güncellendi", ATTENDANCE_WARN: "Devamsızlık uyarısı",
   CREATIVE_CONFIG_SAVE: "Yaratıcı girdi ayarları", CREATIVE_SAVE: "Yaratıcı girdi kaydedildi",
-  TEAM_CONFIG_SAVE: "Takım kuralları kaydedildi", TEAM_PREVIEW: "Takım ön izlemesi", TEAM_APPLY: "Takımlar oluşturuldu", TEAM_MEMBER_MOVE: "Üye takım değiştirdi",
+  TEAM_CONFIG_SAVE: "Takım kuralları kaydedildi", TEAM_PREVIEW: "Takım ön izlemesi", TEAM_APPLY: "Takımlar oluşturuldu", TEAM_MEMBER_MOVE: "Üye takım değiştirdi", TEAM_WORKSPACE: "Takıma çalışma alanı tahsis edildi", RETENTION_PURGE: "Süresi dolan transkriptler silindi",
   TEAM_MEMBER_LEFT: "Üye takımdan ayrıldı", TEAM_PROFILE_UPDATE: "Takım profili güncellendi", TEAM_LOGO_UPDATE: "Takım logosu güncellendi", TEAM_TASKS_UPDATE: "Takım görevleri güncellendi",
   JAM_SETTINGS_SAVE: "Jam ayarları kaydedildi", JAM_DEADLINE_EXTEND: "Teslim süresi uzatıldı",
   TICKET_CREATE: "Destek talebi açıldı", TICKET_CLAIM: "Destek talebi üstlenildi", TICKET_RESPOND: "Destek talebi yanıtlandı",

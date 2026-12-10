@@ -66,6 +66,15 @@ anlatılır. Tüm metinler okunaklı yazı tiplerinde (Geist / Bricolage Grotesq
 
 **Örnek ekranlardaki veriler** (örnek proje "Saat Kulesi", örnek tema "Zaman döngüsü", takım baş harfleri, GNO 3,21 vb.) tamamen sentetiktir; gerçek kişi bilgisi içermez.
 
+## Etkinlik ve oyun görselleri
+
+- **Etkinlik banner'ı** (`EventStage`): kapak görseli yoksa etkinlik temasının renkleriyle "48 saat" kadranı — 48 saat çentikli halka,
+  dönen geri sayım yayı ve yörüngede dolaşan dört takım rolü noktası. Saf SVG + CSS, istemci JS yok.
+- **Oyun kapağı** (`CoverArt`): kapak yüklenmemiş oyunlara slug'dan türetilen katmanlı vektör manzara (gökyüzü gradyanı, güneş/ay,
+  üç tepe katmanı, çam silüetleri). Aynı oyun her zaman aynı kapağı alır.
+- **Jam stüdyosu örnek oyunu:** alacakaranlıkta saat kulesi, ışık hüzmeleri, yüzen adalar, kum saatleri, ateş böcekleri ve
+  fenerli gezgin; oyun arayüzündeki sayaç zaman çizelgesine göre dolar.
+
 ## Hareket sistemi
 
 - Süreler `--dur-1` 150 ms (renk), `--dur-2` 220 ms (hover), `--dur-3` 420 ms (giriş); eğri `--ease-out` (hızlı başlar, yumuşak durur).

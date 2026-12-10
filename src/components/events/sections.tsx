@@ -1,5 +1,5 @@
 import { CalendarDays, MapPin, Mail, ChevronDown } from "lucide-react";
-import { PixelStage } from "./PixelStage";
+import { EventStage } from "./EventStage";
 import { Avatar, Badge, cn } from "@/components/ui";
 import { Countdown } from "@/components/ui/client";
 import { fmtDate, fmtDateTime } from "@/lib/format";
@@ -58,7 +58,7 @@ export function EventHero({ event, theme, phase, cta, nextLabel, nextAt, showCou
           </div>
           <div className="relative aspect-[4/3] overflow-hidden rounded-xl border border-border bg-brand">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            {cover ? <img src={cover} alt="" className="h-full w-full object-cover" /> : <div className="absolute inset-0 bg-[#0b1120]"><PixelStage seed={event.name} primary={theme.primaryColor} accent={theme.accentColor} /></div>}
+            {cover ? <img src={cover} alt="" className="h-full w-full object-cover" /> : <div className="absolute inset-0 bg-[#0b1120]"><EventStage seed={event.name} primary={theme.primaryColor} accent={theme.accentColor} /></div>}
           </div>
         </div>
       </header>
@@ -79,7 +79,7 @@ export function EventHero({ event, theme, phase, cta, nextLabel, nextAt, showCou
         <div className="overflow-hidden rounded-xl border border-border bg-surface">
           <div className="relative aspect-[16/10] bg-brand">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            {cover ? <img src={cover} alt="" className="h-full w-full object-cover" /> : <div className="absolute inset-0 bg-[#0b1120]"><PixelStage seed={event.name} primary={theme.primaryColor} accent={theme.accentColor} /></div>}
+            {cover ? <img src={cover} alt="" className="h-full w-full object-cover" /> : <div className="absolute inset-0 bg-[#0b1120]"><EventStage seed={event.name} primary={theme.primaryColor} accent={theme.accentColor} /></div>}
             {!cover && <div className="absolute left-5 top-4 font-display text-3xl font-semibold text-white drop-shadow">{fmtDate(event.jamStart)}</div>}
           </div>
           {cd && <div className="border-t border-border px-5 pb-5">{cd}</div>}

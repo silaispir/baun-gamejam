@@ -21,11 +21,12 @@ Balıkesir Üniversitesi bünyesinde düzenlenen oyun geliştirme kampı ve Game
 | 12 | Oyun teslimi | Sürümlü teslim, son tarih kontrolü, kesin sürüm, organizatör onayıyla yayın, **izole HTML5 oynatma** |
 | 13 | Jüri | Dinamik kriterler/ağırlıklar, taslak/gönderim, korunan değerlendirmeler, eşitlik kuralları, ödüller, planlı sonuç açıklama, halkın favorisi |
 | 14 | Duyuru ve bildirim | Rol bazlı, planlı yayın, uygulama içi + e-posta, okunma durumu, şablonlar, hatırlatmalar |
-| 15 | Medya | Fotoğraf/video, beğeni, yorum, etiket, bildir/moderasyon, albüm, canlı duvar |
+| 15 | Medya | Fotoğraf/video, beğeni, yorum, etiket, bildir/moderasyon, albüm, canlı duvar, **görsel optimizasyonu** (WebP, en fazla 1920 px, EXIF/konum silme) |
 | 16 | Sertifika | Koşula bağlı otomatik tanımlama, PDF (Türkçe font), QR doğrulama, iptal |
-| 17 | Sponsor ve bütçe | Nakdi/ayni destek, gelir/gider, otomatik eğitmen maliyeti, envanter, ikram, görev dağılımı |
+| 17 | Sponsor ve bütçe | Nakdi/ayni destek, gelir/gider, otomatik eğitmen maliyeti, envanter, **takım çalışma alanı tahsisi**, ikram, görev dağılımı |
 | 18 | Arşiv | Kendi temasını koruyan kalıcı sayfalar, kişisel veri içermez, yıla göre arama |
 | 19 | Raporlar | Grafikler, filtreler, yıllar arası karşılaştırma, CSV ve PDF |
+| 24 | Kişisel veri | Yetki kontrollü transkript erişimi, **yapılandırılabilir saklama süresi ve onaylı transkript temizliği** (Veri saklama ekranı) |
 
 ## Hızlı başlangıç
 

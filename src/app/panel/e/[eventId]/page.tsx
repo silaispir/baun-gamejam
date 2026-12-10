@@ -9,7 +9,7 @@ import { Card, CardBody, CardHeader, EmptyState, Stat } from "@/components/ui";
 import { Countdown } from "@/components/ui/client";
 import { Timeline } from "@/components/events/sections";
 import { loadTheme, nextMilestone } from "@/components/events/data";
-import { PixelStage } from "@/components/events/PixelStage";
+import { EventStage } from "@/components/events/EventStage";
 import { resultsVisible } from "@/server/game-utils";
 import { Achievements, type Achievement } from "@/components/panel/Achievements";
 import { CalendarDays, MapPin } from "lucide-react";
@@ -111,7 +111,7 @@ export default async function EventOverview({ params, searchParams }: { params: 
   return (
     <>
       <section className="relative mb-8 overflow-hidden rounded-2xl border border-white/10 bg-[#0b1120] text-white shadow-pop" aria-label="Etkinlik özeti">
-        <PixelStage seed={event.id} primary={theme.primaryColor} accent={theme.accentColor} />
+        <EventStage seed={event.id} primary={theme.primaryColor} accent={theme.accentColor} />
         <div className="pointer-events-none absolute inset-y-0 left-0 w-full bg-gradient-to-r from-[#0b1120] via-[#0b1120]/80 to-transparent sm:w-3/4" aria-hidden />
         <div className="relative grid items-end gap-6 px-6 pb-14 pt-7 sm:px-8 lg:grid-cols-[minmax(0,1fr)_auto]">
           <div className="min-w-0">
