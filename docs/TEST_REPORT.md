@@ -1,10 +1,10 @@
 # Test Raporu
 
-Tarih: 2026-12-10 · Sonuç: **33 / 33 birim+entegrasyon**, **26 / 26 uçtan uca**, **performans eşiği karşılandı**
+Tarih: 2026-12-10 · Sonuç: **37 / 37 birim+entegrasyon**, **26 / 26 uçtan uca**, **performans eşiği karşılandı**
 
 | Katman | Komut | Araç | Sonuç | Makine okunur çıktı |
 |---|---|---|---|---|
-| Birim + entegrasyon | `npm test` | Vitest, her çalıştırmada sıfırlanan ayrı `prisma/test.db` | 33 / 33 | `tests/report.json` |
+| Birim + entegrasyon | `npm test` | Vitest, her çalıştırmada sıfırlanan ayrı `prisma/test.db` | 37 / 37 | `tests/report.json` |
 | Uçtan uca (tarayıcı) | `npm run build && npm run test:e2e` | Playwright + kurulu Chrome, ayrı `prisma/e2e.db` (her çalıştırmada sıfırdan sentetik seed, port 3100) | 26 / 26 | `e2e/report.json` |
 | Performans | `npm start` açıkken `npm run test:perf` | `scripts/perf.mjs` (10 uç nokta × 200 istek, 20 eş zamanlı) | Hata 0, tümü p95 ≤ 1000 ms | `tests/perf-report.json`, ayrıntı: [PERFORMANCE.md](PERFORMANCE.md) |
 
@@ -17,6 +17,7 @@ Testler gerçek öğrenci verisi kullanmaz: transkript testleri PDF'i test için
 | `tests/core.test.ts` | Birim | BAÜN e-posta alan adı doğrulama (alt alan adı hilesi dahil), telefon/öğrenci no/GitHub biçimi, CSV formül enjeksiyonu, dosya adı yol temizliği, e-posta şablonunda HTML escape, hata maskeleme, bozuk yapılandırmada varsayılanlar, geçersiz takım ayarı, etkinlik aşaması hesaplama (9) |
 | `tests/db-rules.test.ts` | Entegrasyon (DB) | 01 mükerrer başvuru (kullanıcı + öğrenci no), 05 tek kullanımlık token **eş zamanlı iki istekte** bile bir kez, süresi dolmuş token, 09 mükerrer yoklama, 24 eş zamanlı 5 oyda tek kayıt, 20 yeni tema versiyonu eskisini değiştirmez (6) |
 | `tests/business.test.ts` | İş kuralları | 10 takım üretimi (16+8 → 8×(2+1)), yetersiz tasarımcıda üretim reddi, deterministik seed; jüri ağırlıklı puan + eşitlikte halk oyu + taslak inceleme sayılmaz; ZIP path traversal (`../`, mutlak yol, `..\`); **02 son kontenjan için eş zamanlı iki kabulden yalnızca biri**; 04 kabulde e-posta outbox'a yazılır ve kabul kaydı korunur (7) |
+| `tests/privacy.test.ts` | Kişisel veri + dosya | Büyük fotoğraf 1920 px'e küçültülür, WebP'ye çevrilir ve **EXIF/konum meta verisi silinir** · küçük görsel büyütülmez · imzası doğru ama bozuk görsel reddedilir · **saklama politikası**: süresi dolan arşiv etkinliğinin transkriptleri silinir, ayrıştırılmış veri temizlenir, başvuru kaydı korunur; süresi dolmamış etkinlik ve hâlâ kullanılan paylaşılan dosya silinmez |
 | `tests/transcript.test.ts` | Birim + dosya | Not dökümünden kimlik/akademik bilgi/GNO okuma (**TC kimlik no saklanmaz**), ders satırları ve tekrar edilen dersler, AKTS ağırlıklı programlama puanı, başka üniversite/sahte belge reddi, aktif olmayan/hazırlık öğrencisi reddi, sentetik PDF'ten uçtan uca okuma (7) |
 | `tests/auto-score.test.ts` | Birim | Aday değerlendirme otomatik kriterleri: GitHub puanı, GNO→100 ölçeği, programlama dersleri puanı, kategoriye özel kriterler (4) |
 

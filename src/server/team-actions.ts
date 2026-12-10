@@ -106,6 +106,32 @@ async function recordManual(eventId: string, userId: string, reason: string, tag
   await db.teamGeneration.create({ data: { eventId, createdById: userId, seed: 0, config: JSON.stringify({ manual: tag }), snapshot: JSON.stringify(snapshot), applied: true, reason: `MANUAL: ${reason}` } });
 }
 
+/** Takıma çalışma alanı (salon / laboratuvar / masa) tahsis eder. Aynı alan iki takıma verilemez. */
+export async function saveWorkspace(_: ActionResult<unknown> | null, fd: FormData): R {
+  return safeAction(async () => {
+    const d = z.object({ eventId: z.string(), teamId: z.string(), workspace: z.string().trim().max(80, "Çalışma alanı en fazla 80 karakter olabilir.") }).parse(formObj(fd));
+    const ctx = await eventAction(d.eventId, ["ORGANIZER"]);
+    assertNotArchived(ctx.event);
+    const team = await db.team.findFirst({ where: { id: d.teamId, eventId: d.eventId } });
+    if (!team) throw new AppError("Takım bulunamadı.");
+    const ws = d.workspace || null;
+    if (ws) {
+      const key = ws.toLocaleLowerCase("tr");
+      const others = await db.team.findMany({ where: { eventId: d.eventId, id: { not: team.id }, workspace: { not: null } }, select: { name: true, workspace: true } });
+      const clash = others.find((o) => o.workspace!.toLocaleLowerCase("tr") === key);
+      if (clash) throw new AppError(`Bu çalışma alanı zaten ${clash.name} takımına tahsis edilmiş.`);
+    }
+    await db.team.update({ where: { id: team.id }, data: { workspace: ws } });
+    await audit({ actorId: ctx.user.id, eventId: d.eventId, action: "TEAM_WORKSPACE", entity: "Team", entityId: team.id, data: { from: team.workspace, to: ws } });
+    if (ws) {
+      const members = await db.teamMember.findMany({ where: { teamId: team.id, leftAt: null }, select: { userId: true } });
+      await db.notification.createMany({ data: members.map((m) => ({ userId: m.userId, title: "Çalışma alanınız belirlendi", body: `${team.name} takımının çalışma alanı: ${ws}`, link: `/panel/e/${d.eventId}/takim` })) });
+    }
+    revalidatePath(path(d.eventId));
+    return { ok: true, message: ws ? `${team.name} → ${ws}` : "Çalışma alanı kaldırıldı." };
+  });
+}
+
 /** Üyeyi başka takıma taşı (veya takımsız yedeği yerleştir). Gerekçe zorunlu. */
 export async function placeMember(_: ActionResult<unknown> | null, fd: FormData): R {
   return safeAction(async () => {

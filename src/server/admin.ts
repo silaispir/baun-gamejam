@@ -14,6 +14,7 @@ import { parseSchedule, slugSchema } from "@/components/events/schedule";
 import { DEFAULT_THEME } from "@/components/events/theme";
 import { EMAIL_TEMPLATE_KEYS } from "@/components/events/admin-constants";
 import { appUrl } from "@/lib/app-url";
+import { purgeExpiredTranscripts } from "@/server/retention";
 
 type R = Promise<ActionResult<unknown>>;
 type Prev = ActionResult<unknown> | null;
@@ -268,5 +269,17 @@ export async function deleteTemplateAction(_: Prev, fd: FormData): R {
     await audit({ actorId: admin.id, eventId: t.eventId, action: "EMAIL_TEMPLATE_DELETED", entity: "EmailTemplate", entityId: t.id, data: { key: t.key } });
     revalidatePath("/panel/admin/eposta");
     return { ok: true, message: "Şablon silindi; varsayılan metin kullanılacak." };
+  });
+}
+
+// ───────────── Kişisel veri saklama ─────────────
+export async function purgeTranscriptsAction(_: Prev, fd: FormData): R {
+  return safeAction(async () => {
+    const admin = await requireAdmin();
+    const days = z.coerce.number().int("Gün sayısı tam sayı olmalı.").min(30, "Saklama süresi en az 30 gün olmalı.").max(3650).parse(fd.get("days"));
+    const r = await purgeExpiredTranscripts(days);
+    await audit({ actorId: admin.id, action: "RETENTION_PURGE", entity: "StoredFile", entityId: null, data: { days, files: r.files, bytes: r.bytes, events: r.events } });
+    revalidatePath("/panel/admin/saklama");
+    return { ok: true, message: r.files || r.events ? `${r.files} transkript dosyası silindi, ${r.events} etkinliğin ayrıştırılmış transkript verisi temizlendi.` : "Saklama süresi dolan transkript yok." };
   });
 }

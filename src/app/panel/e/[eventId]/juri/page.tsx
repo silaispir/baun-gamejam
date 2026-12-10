@@ -3,7 +3,7 @@ import { ArrowRight, CheckCircle2, Clock, Gavel, PencilLine } from "lucide-react
 import { eventPage } from "@/lib/event-context";
 import { db } from "@/lib/db";
 import { Badge, Card, CardBody, EmptyState, PageHeader, ProgressBar, Stat } from "@/components/ui";
-import { PixelCover } from "@/components/games/GameCard";
+import { CoverArt } from "@/components/games/GameCard";
 import { safeAssetUrl } from "@/components/events/theme";
 import { fmtDateTime } from "@/lib/format";
 import { eligibleGames } from "@/server/results";
@@ -53,7 +53,7 @@ export default async function Page({ params }: { params: Promise<{ eventId: stri
               <Link key={i.game.id} href={`/panel/e/${eventId}/juri/${i.game.id}`} className="lift card group flex flex-col overflow-hidden transition hover:border-fg/25 hover:shadow-pop">
                 <div className="relative aspect-[16/8] overflow-hidden border-b border-border bg-surface-2">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  {cover ? <img src={cover} alt="" className="h-full w-full object-cover" /> : <PixelCover seed={i.game.slug} title="" />}
+                  {cover ? <img src={cover} alt="" className="h-full w-full object-cover" /> : <CoverArt seed={i.game.slug} title="" />}
                   <span className="absolute left-3 top-3"><Badge dot tone={st === "SUBMITTED" ? "green" : st === "DRAFT" ? "yellow" : "gray"} className="bg-surface">{st === "SUBMITTED" ? "Gönderildi" : st === "DRAFT" ? "Taslak" : "Bekliyor"}</Badge></span>
                 </div>
                 <div className="flex flex-1 items-end justify-between gap-3 p-4">

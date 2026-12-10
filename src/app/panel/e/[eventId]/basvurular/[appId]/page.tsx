@@ -208,7 +208,7 @@ export default async function ApplicationDetail({ params }: { params: Promise<{ 
             <CardBody className="space-y-3 text-sm">
               {transcript ? (
                 <a href={fileUrl(transcript.id)} target="_blank" rel="noopener noreferrer" className="btn-secondary w-full"><FileText className="h-4 w-4" /> Transkripti aç ({(transcript.size / 1024 / 1024).toFixed(2)} MB)</a>
-              ) : <p className="text-muted">Transkript dosyası bulunamadı.</p>}
+              ) : <p className="text-muted">Transkript dosyası yok (saklama süresi dolduğu için silinmiş olabilir).</p>}
               {tr && (
                 <dl className="grid grid-cols-2 gap-x-3 gap-y-2 rounded-xl border border-border p-3 text-xs">
                   <div><dt className="text-muted">Öğrenim durumu</dt><dd className="font-medium">{tr.statusText}</dd></div>

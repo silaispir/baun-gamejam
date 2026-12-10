@@ -39,7 +39,8 @@ Referanslar: OWASP ASVS 4.0, OWASP Cheat Sheet Series. Yöntem: STRIDE varlık b
 
 ## 4. Kişisel veri politikası
 - Transkriptler `storage/private` altında, yalnızca sahibine ve ilgili etkinliğin organizatörlerine açık.
-- Saklama: etkinlik arşivlendikten sonra transkriptler 1 yıl içinde silinmelidir (admin, `StoredFile kind=TRANSCRIPT` temizliği). Kullanıcı hesabı silindiğinde başvuru ve dosyalar cascade/SetNull ile kaldırılır.
+- Saklama: arşivlenmiş etkinliğin sonuç tarihinden itibaren saklama süresi (varsayılan 365 gün, yönetim panelinden 30–3650 gün ayarlanır) dolunca transkript dosyaları ve transkriptten ayrıştırılan veriler **Sistem yönetimi › Veri saklama** ekranından onayla silinir (`src/server/retention.ts`, denetim kaydı `RETENTION_PURGE`). Başvuru kaydı ve puanlar korunur; hâlâ başka bir başvuruda kullanılan dosya silinmez. Kullanıcı hesabı silindiğinde başvuru ve dosyalar cascade/SetNull ile kaldırılır.
+- Görseller (medya, kapak, logo) yüklenirken yeniden kodlanır: EXIF/GPS konum meta verisi ve görüntüye eklenmiş gizli baytlar atılır; çözümlenemeyen görsel reddedilir.
 - Medya görünürlüğü: `PUBLIC` (arşiv ve canlı duvar) / `EVENT` (yalnızca etkinlik üyeleri); moderasyon ile gizlenebilir.
 - Geliştirme ve testlerde yalnızca **sentetik veri** (`prisma/seed.ts`) kullanılır.
 

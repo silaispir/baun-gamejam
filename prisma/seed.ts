@@ -282,7 +282,7 @@ async function main() {
   for (let t = 0; t < 6; t++) {
     const members = [{ userId: progs[t * 2]!.id, role: "PROGRAMMER" }, { userId: progs[t * 2 + 1]!.id, role: "PROGRAMMER" }, { userId: desg[t]!.id, role: "DESIGNER" }];
     snapshot.push({ name: teamNames[t]!, members });
-    const team = await db.team.create({ data: { eventId: ev2.id, name: teamNames[t]!, profile: "Yankı temasıyla deneysel bir oyun geliştiriyoruz.", repoUrl: "https://github.com/octocat/Hello-World", members: { create: members.map((m, k) => ({ ...m, task: m.role === "DESIGNER" ? "Görsel tasarım, UI" : k === 0 ? "Oynanış programlama" : "Seviye ve ses sistemi" })) } } });
+    const team = await db.team.create({ data: { eventId: ev2.id, name: teamNames[t]!, profile: "Yankı temasıyla deneysel bir oyun geliştiriyoruz.", repoUrl: "https://github.com/octocat/Hello-World", workspace: `B Blok · Lab ${1 + Math.floor(t / 4)} · Masa ${(t % 4) + 1}`, members: { create: members.map((m, k) => ({ ...m, task: m.role === "DESIGNER" ? "Görsel tasarım, UI" : k === 0 ? "Oynanış programlama" : "Seviye ve ses sistemi" })) } } });
     ev2Teams.push(team);
     await db.teamTask.createMany({ data: [{ teamId: team.id, title: "Oyun döngüsü prototipi", status: "DONE" }, { teamId: team.id, title: "Karakter sprite'ları", status: "DOING" }, { teamId: team.id, title: "Menü ve ses", status: "TODO" }] });
     await db.devlog.create({ data: { teamId: team.id, authorId: members[0]!.userId, title: "Gün 1: Fikir netleşti", body: "Temayı yankı mekaniğiyle yorumlamaya karar verdik. İlk prototip çalışıyor." } });

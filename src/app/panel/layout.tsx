@@ -39,6 +39,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
     { href: "/panel/admin/fakulteler", label: "Fakülte / bölüm", icon: "Building2" },
     { href: "/panel/admin/eposta", label: "E-posta kuyruğu", icon: "Mail" },
     { href: "/panel/admin/denetim", label: "Denetim kayıtları", icon: "ScrollText" },
+    { href: "/panel/admin/saklama", label: "Veri saklama", icon: "ShieldCheck" },
   ] });
 
   const pick = ({ key, label, icon, group }: (typeof EVENT_SECTIONS)[number]) => ({ key, label, icon, group });

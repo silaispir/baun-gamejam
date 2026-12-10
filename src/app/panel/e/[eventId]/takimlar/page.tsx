@@ -1,4 +1,4 @@
-import { Shuffle, Users, AlertTriangle, RefreshCw, Check, UserMinus, History, ClipboardList } from "lucide-react";
+import { Shuffle, Users, AlertTriangle, RefreshCw, Check, UserMinus, History, ClipboardList, MapPin } from "lucide-react";
 import { eventPage } from "@/lib/event-context";
 import { db } from "@/lib/db";
 import { parseCfg, teamConfigSchema } from "@/lib/settings";
@@ -9,7 +9,7 @@ import { ActionForm, SubmitButton } from "@/components/ui/client";
 import { AppError } from "@/lib/errors";
 import { generateTeams, suggestFill, creativeFieldsOf, type SnapshotTeam } from "@/server/teams";
 import { loadPool, natural } from "@/server/team-data";
-import { saveTeamConfig, saveCreativeConfig, createPreview, applyGeneration, placeMember, memberLeft } from "@/server/team-actions";
+import { saveTeamConfig, saveCreativeConfig, createPreview, applyGeneration, placeMember, memberLeft, saveWorkspace } from "@/server/team-actions";
 
 const TABS = ["olustur", "takimlar", "girdiler", "gecmis"] as const;
 type Tab = (typeof TABS)[number];
@@ -223,6 +223,12 @@ async function TeamsTab({ eventId, cfg }: { eventId: string; cfg: Cfg }) {
             <Card key={t.id}>
               <CardHeader title={t.name} action={<Badge>{act.length} üye</Badge>} />
               <CardBody className="space-y-3">
+                <ActionForm action={saveWorkspace} className="flex items-center gap-2">
+                  <input type="hidden" name="eventId" value={eventId} /><input type="hidden" name="teamId" value={t.id} />
+                  <MapPin className="h-4 w-4 shrink-0 text-muted" aria-hidden />
+                  <input name="workspace" maxLength={80} defaultValue={t.workspace ?? ""} className="input h-9 text-sm" placeholder="Çalışma alanı (ör. B Blok · Lab 3 · Masa 4)" aria-label={`${t.name} çalışma alanı`} />
+                  <SubmitButton className="btn-secondary btn-sm shrink-0">Kaydet</SubmitButton>
+                </ActionForm>
                 {act.map((m) => (
                   <details key={m.id} className="group rounded-xl border border-border bg-surface-2/40 px-3 py-2">
                     <summary className="flex cursor-pointer list-none flex-wrap items-center gap-2 text-sm">

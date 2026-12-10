@@ -1,5 +1,5 @@
 import "server-only";
-import { mkdir, writeFile, readFile, stat } from "node:fs/promises";
+import { mkdir, writeFile, readFile, stat, unlink } from "node:fs/promises";
 import path from "node:path";
 import { db } from "./db";
 import { randomToken, sha256 } from "./crypto";
@@ -41,14 +41,33 @@ export function safeDisplayName(name: string) {
   return name.replace(/[^\p{L}\p{N}._ -]/gu, "_").replace(/\.{2,}/g, ".").slice(0, 120) || "dosya";
 }
 
+/** Görsel optimizasyonu: fotoğraflar en fazla bu genişliğe küçültülür ve WebP'ye dönüştürülür. */
+const IMAGE_MAX_WIDTH: Partial<Record<Kind, number>> = { MEDIA: 1920, IMAGE: 1600 };
+
+/**
+ * PNG/JPEG/WebP görselleri yeniden kodlar: EXIF yönüne göre döndürür, büyükse küçültür, WebP'ye çevirir.
+ * Yeniden kodlama gömülü meta verileri (EXIF/GPS konumu dahil) ve görüntüye eklenmiş gizli baytları da atar.
+ * GIF (animasyon) dokunulmadan saklanır. Çözümlenemeyen görüntü reddedilir.
+ */
+export async function optimizeImage(buf: Buffer, maxWidth: number): Promise<Buffer> {
+  const sharp = (await import("sharp")).default;
+  try {
+    return await sharp(buf, { limitInputPixels: 40_000_000 }).rotate().resize({ width: maxWidth, withoutEnlargement: true }).webp({ quality: 82 }).toBuffer();
+  } catch {
+    throw new AppError("Görsel okunamadı; dosya bozuk olabilir.");
+  }
+}
+
 export async function saveUpload(file: File, kind: Kind, ownerId: string | null, opts: { visibility?: "PRIVATE" | "PUBLIC" } = {}) {
   const policy = POLICY[kind];
   if (!file || typeof file.arrayBuffer !== "function" || file.size === 0) throw new AppError("Dosya seçilmedi.");
   if (file.size > policy.maxBytes) throw new AppError(`Dosya en fazla ${Math.round(policy.maxBytes / 1024 / 1024)} MB olabilir.`);
-  const buf = Buffer.from(await file.arrayBuffer());
-  const ext = policy.types.find((t) => SIGNATURES[t].test(buf));
+  let buf = Buffer.from(await file.arrayBuffer());
+  let ext = policy.types.find((t) => SIGNATURES[t].test(buf));
   if (!ext) throw new AppError(`İzin verilmeyen dosya türü. İzinli: ${policy.types.join(", ").toUpperCase()}`);
   if (looksMalicious(ext, buf)) throw new AppError("Dosya güvenlik kontrolünden geçemedi (zararlı içerik şüphesi).");
+  const maxW = IMAGE_MAX_WIDTH[kind];
+  if (maxW && ["png", "jpg", "webp"].includes(ext)) { buf = await optimizeImage(buf, maxW); ext = "webp"; }
 
   if (ownerId) {
     const used = await db.storedFile.aggregate({ where: { ownerId, kind }, _sum: { size: true } });
@@ -69,6 +88,12 @@ export async function readStored(f: { storageKey: string; visibility: string }) 
   const p = path.join(STORAGE_ROOT, f.visibility === "PRIVATE" ? "private" : "public", f.storageKey);
   await stat(p);
   return readFile(p);
+}
+
+/** Diskteki dosyayı siler (saklama politikası). Dosya zaten yoksa sessizce geçer. */
+export async function deleteStored(f: { storageKey: string; visibility: string }) {
+  if (!/^[A-Za-z0-9_-]+\.[a-z0-9]+$/.test(f.storageKey)) throw new AppError("Geçersiz dosya.");
+  await unlink(path.join(STORAGE_ROOT, f.visibility === "PRIVATE" ? "private" : "public", f.storageKey)).catch(() => undefined);
 }
 
 export const fileUrl = (id: string) => `/api/files/${id}`;
