@@ -2,39 +2,6 @@ import Link from "next/link";
 import { ArrowRight, Check, Code2, FileText, Gamepad2, Music2, Palette, PenTool, Play, QrCode, ScrollText, ShieldCheck, Users, Gavel } from "lucide-react";
 import { Reveal, Spotlight } from "./motion";
 
-/** Bölüm başlığı: göz atma etiketi + başlık + açıklama, kaydırınca belirir. */
-export function SectionHead({ eyebrow, title, text, action, center }: { eyebrow: string; title: React.ReactNode; text?: string; action?: React.ReactNode; center?: boolean }) {
-  return (
-    <div className={`mb-12 flex flex-wrap items-end gap-4 ${center ? "flex-col items-center text-center" : "justify-between"}`}>
-      <Reveal className={center ? "max-w-2xl" : "max-w-2xl"}>
-        <div className={`eyebrow flex items-center gap-2 ${center ? "justify-center" : ""}`}><span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden />{eyebrow}</div>
-        <h2 className="mt-3 text-3xl font-semibold sm:text-[44px] sm:leading-[1.06]">{title}</h2>
-        {text && <p className="mt-4 text-[16px] leading-relaxed text-muted">{text}</p>}
-      </Reveal>
-      {action && <Reveal delay={120}>{action}</Reveal>}
-    </div>
-  );
-}
-
-/** Sonsuz kayan anahtar kelime şeridi. Üstüne gelince durur; hareketi azalt tercihinde sabit. */
-export function Marquee({ words }: { words: string[] }) {
-  const row = (hidden: boolean) => (
-    <div className="marquee-row flex shrink-0 items-center gap-10 pr-10" aria-hidden={hidden || undefined}>
-      {words.map((w, i) => (
-        <span key={`${w}${i}`} className="flex items-center gap-10">
-          <span className={`whitespace-nowrap font-display text-[44px] font-semibold tracking-tight sm:text-[64px] ${i % 2 ? "marquee-outline" : ""}`}>{w}</span>
-          <span className="marquee-sep" aria-hidden />
-        </span>
-      ))}
-    </div>
-  );
-  return (
-    <div className="marquee relative flex overflow-hidden border-y border-border py-7 [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)]">
-      {row(false)}{row(true)}
-    </div>
-  );
-}
-
 /** Özellik vitrini: her kutu kendi küçük canlandırmasıyla, imleci izleyen ışıkla. */
 export function FeatureBento() {
   const tile = "spot card relative overflow-hidden p-6";
@@ -143,29 +110,27 @@ function FeatTitle({ icon: Icon, title, text }: { icon: React.ElementType; title
 /** Kapanış çağrısı: koyu panel, ızgara ve süzülen takım rolleri. */
 export function FinalCta({ applyHref, applyOpen }: { applyHref: string; applyOpen: boolean }) {
   const roles = [
-    { icon: Code2, label: "Programcı", pos: "left-[7%] top-[18%]", r: "-4deg", d: "0s", c: "#38bdf8" },
-    { icon: PenTool, label: "Tasarımcı", pos: "right-[8%] top-[22%]", r: "5deg", d: "-1.5s", c: "#f59e0b" },
-    { icon: Palette, label: "Sanatçı", pos: "left-[11%] bottom-[16%]", r: "4deg", d: "-3s", c: "#c084fc" },
-    { icon: Music2, label: "Ses", pos: "right-[12%] bottom-[18%]", r: "-5deg", d: "-4.5s", c: "#34d399" },
+    { icon: Code2, label: "Programcı", pos: "left-[6%] top-[16%]", r: "-5deg", d: "0s" },
+    { icon: PenTool, label: "Tasarımcı", pos: "right-[7%] top-[20%]", r: "6deg", d: "-1.5s" },
+    { icon: Palette, label: "Sanatçı", pos: "left-[10%] bottom-[14%]", r: "4deg", d: "-3s" },
+    { icon: Music2, label: "Ses", pos: "right-[11%] bottom-[16%]", r: "-4deg", d: "-4.5s" },
   ];
   return (
-    <section className="mx-auto max-w-7xl px-4 pt-28 sm:px-6">
-      <Reveal variant="scale" className="cta-panel relative overflow-hidden rounded-[28px] bg-[#0b1022] px-6 py-16 text-center text-white sm:px-12 sm:py-24">
-        <div className="absolute inset-0 opacity-60 [background-image:linear-gradient(rgb(255_255_255/0.06)_1px,transparent_1px),linear-gradient(90deg,rgb(255_255_255/0.06)_1px,transparent_1px)] [background-size:44px_44px] [mask-image:radial-gradient(ellipse_at_center,#000_20%,transparent_70%)]" aria-hidden />
-        <div className="absolute -left-24 -top-24 h-72 w-72 rounded-full bg-[rgb(var(--brand))] opacity-40 blur-[90px]" aria-hidden />
-        <div className="absolute -bottom-24 -right-16 h-72 w-72 rounded-full bg-[rgb(var(--accent))] opacity-30 blur-[90px]" aria-hidden />
-        {roles.map(({ icon: Icon, label, pos, r, d, c }) => (
-          <span key={label} className={`cta-role absolute hidden items-center gap-2 rounded-xl border border-white/10 bg-white/[0.06] px-3 py-2 text-[13px] font-medium text-white/85 shadow-xl backdrop-blur lg:inline-flex ${pos}`} style={{ ["--r" as string]: r, animationDelay: d, transform: `rotate(${r})` }} aria-hidden>
-            <span className="grid h-6 w-6 place-items-center rounded-md" style={{ background: c }}><Icon className="h-3.5 w-3.5 text-[#0b1022]" /></span>{label}
+    <section className="mx-auto max-w-7xl px-4 pb-8 pt-32 sm:px-6">
+      <Reveal variant="scale" className="cta-panel relative overflow-hidden rounded-[32px] border-[2.5px] border-[rgb(var(--mark-ink))] bg-[rgb(var(--coral))] px-6 py-16 text-center text-[rgb(var(--mark-ink))] sm:px-12 sm:py-24">
+        <div className="absolute inset-0 opacity-50 [background-image:radial-gradient(rgb(20_17_15/0.22)_1px,transparent_1.3px)] [background-size:22px_22px]" aria-hidden />
+        {roles.map(({ icon: Icon, label, pos, r, d }) => (
+          <span key={label} className={`cta-role absolute hidden items-center gap-2 rounded-full border-2 border-[rgb(var(--mark-ink))] bg-[#fffdf9] py-1.5 pl-1.5 pr-3.5 text-[13px] font-semibold lg:inline-flex ${pos}`} style={{ ["--r" as string]: r, animationDelay: d, transform: `rotate(${r})` }} aria-hidden>
+            <span className="grid h-6 w-6 place-items-center rounded-full bg-[rgb(var(--mark-ink))] text-[rgb(var(--coral))]"><Icon className="h-3.5 w-3.5" /></span>{label}
           </span>
         ))}
         <div className="relative">
-          <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-[13px] text-white/80"><span className="live-dot" aria-hidden />Sıradaki jam seni bekliyor</span>
-          <h2 className="mx-auto mt-6 max-w-3xl font-display text-[40px] font-semibold leading-[1.02] tracking-tight sm:text-[64px]">Bir sonraki oyun<br />senin takımından çıksın.</h2>
-          <p className="mx-auto mt-5 max-w-xl text-[16px] leading-relaxed text-white/70">Eğitim kampında öğren, 48 saatte üret, jüriye sun. Belgen QR koduyla her yerde doğrulanır.</p>
-          <div className="mt-9 flex flex-wrap justify-center gap-3">
-            <Link href={applyHref} className="btn bg-white px-6 py-3 text-[15px] text-[#0b1022] hover:bg-white/90">{applyOpen ? "Hemen başvur" : "Etkinlikleri gör"} <ArrowRight className="h-4 w-4" aria-hidden /></Link>
-            <Link href="/dogrula" className="btn border border-white/20 px-6 py-3 text-[15px] text-white hover:bg-white/10"><ShieldCheck className="h-4 w-4" aria-hidden /> Belge doğrula</Link>
+          <span className="inline-flex items-center gap-2 rounded-full bg-[rgb(var(--mark-ink))] px-3.5 py-1 font-mono text-[12px] text-[#fffdf9]"><span className="h-1.5 w-1.5 rounded-full bg-[rgb(var(--coral))]" aria-hidden />sıradaki jam seni bekliyor</span>
+          <h2 className="mx-auto mt-7 max-w-3xl font-display text-[42px] font-semibold leading-[1] tracking-[-0.035em] sm:text-[72px]">Bir sonraki oyun<br />senin takımından çıksın.</h2>
+          <p className="mx-auto mt-6 max-w-xl text-[16px] font-medium leading-relaxed text-[rgb(var(--mark-ink)/0.78)]">Eğitim kampında öğren, 48 saatte üret, jüriye sun. Belgen QR koduyla her yerde doğrulanır.</p>
+          <div className="mt-10 flex flex-wrap justify-center gap-3">
+            <Link href={applyHref} className="btn rounded-full bg-[rgb(var(--mark-ink))] px-7 py-3.5 text-[15px] text-[#fffdf9] hover:bg-[rgb(var(--mark-ink)/0.88)]">{applyOpen ? "Hemen başvur" : "Etkinlikleri gör"} <ArrowRight className="h-4 w-4" aria-hidden /></Link>
+            <Link href="/dogrula" className="btn rounded-full border-2 border-[rgb(var(--mark-ink))] bg-[#fffdf9]/40 px-7 py-3.5 text-[15px] text-[rgb(var(--mark-ink))] hover:bg-[#fffdf9]/70"><ShieldCheck className="h-4 w-4" aria-hidden /> Belge doğrula</Link>
           </div>
         </div>
       </Reveal>

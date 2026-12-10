@@ -46,25 +46,30 @@ Etkinlik temasında seçilen yazı tipi yalnızca o etkinliğin başlıklarına 
 - **Durum ekranları**: `panel/loading.tsx` iskelet, `panel/error.tsx` güvenli hata + tekrar dene, `not-found.tsx` 404.
 
 
-## Ana sayfa deneyimi
+## Ana sayfa deneyimi — "eskiz defteri"
 
-**İlke:** Game Jam ruhu, ürün tanıtımı ciddiyetinde. Oyun karakteri / piksel oyun yok; jam'in kendisi (48 saat, takım, eskizden oyuna)
-anlatılır. Tüm metinler okunaklı yazı tiplerinde (Geist / Bricolage Grotesque); animasyonlar sakin ve yalnızca `transform` / `opacity`.
+**Fikir:** jam'in kendisi bir eskiz defteri gibi anlatılır: noktalı kâğıt zemin, kalın mürekkep başlıklar, önemli kelimelerin üstüne
+yapıştırılmış mercan etiketler ve kaydırdıkça devrilen bir 3B "jam küpü". Ana sayfaya özeldir (`.sketch` sarmalayıcı); panel ve formlar
+kurumsal tasarım sisteminde kalır.
+
+| Belirteç | Açık | Koyu | Kullanım |
+|---|---|---|---|
+| `--paper` | #FCFCFA | #0C0D11 | Ana sayfa zemini (22 px nokta ızgara) |
+| `--coral` | #EC624A | #F27058 | Vurgu etiketi, küp yüzü, ilerleme çizgisi, kapanış paneli |
+| `--mark-ink` | #14110F | #14110F | Mercan üstündeki metin (kontrast ≥ 5:1) |
 
 | Bölüm | Ne yapar | Teknik |
 | --- | --- | --- |
-| **Kahraman** | Başlık, öne çıkan etkinlik kartı (geri sayım, 5 aşama çubuğu), hafif ızgara ve süzülen renk ışıkları. | Saf CSS |
-| **Jam stüdyosu** | Örnek bir takımın 48 saati: sahne **eskiz → gri kutu prototip → bitmiş oyun** olarak soldan sağa taranarak dönüşür. Hiyerarşi ve özellik paneli saate göre dolar, takım imleçleri gezinir, "ilk oynanabilir sürüm" gibi bildirimler çıkar, sonunda "v3 jüriye teslim edildi". Alttaki 48 saatlik zaman çizelgesi (Tasarım / Kod / Sanat / Ses izleri) sürüklenerek ya da ok tuşlarıyla sarılır; duraklat / oynat düğmesi vardır. Kaydırınca pencere eğik görünümden düze gelir. | `JamStudio.tsx` — tek rAF döngüsü yalnızca CSS değişkenleri yazar (`--p`, `--h`, `--sk`…); SVG eskiz çizgileri `stroke-dashoffset`, katman geçişleri `clip-path`. Görünmezken ve sekme arkadayken durur. Erişilebilir ad, `role="slider"` (input range) ve `aria-valuetext`. |
-| **Kayan şerit** | Anahtar kelimeler sonsuz kayar, üstüne gelince durur. | Saf CSS |
-| **Rakamlar** | Gerçek sayılar görünür olunca sayarak gelir. | `CountUp` (IntersectionObserver) — SSR çıktısı gerçek sayıdır |
-| **Süreç haritası** | Geniş ekranda bölüm sabitlenir; kaydırdıkça parlayan işaretçi yol boyunca aşamadan aşamaya ilerler, yol çizilir, ilerleme çubuğu dolar, soldaki açıklama ve sağ alttaki örnek ekran değişir. Öne çıkan etkinliğin gerçek aşaması "Şu an" etiketiyle işaretlenir; noktalarla aşamaya atlanır. | `LevelJourney.tsx` — `position: sticky` + kaydırma ilerlemesi, SVG `getPointAtLength`, `stroke-dashoffset`. Küçük ekranda ve hareketi azalt tercihinde dikey zaman çizelgesi. |
-| **Roller** | Katılımcı / organizatör / eğitmen / jüri ekranlarının canlı önizlemesi; sekmeler kendiliğinden ilerler, üstüne gelince durur. | ARIA sekme deseni (ok tuşları), örnek veriler |
-| **Özellikler** | Transkript okuma, süreli QR, tarayıcıda oyun, ağırlıklı jüri, doğrulanabilir belge, dengeli takım, etkinlik teması — her kutu kendi küçük canlandırmasıyla; imleci izleyen ışık. | Saf CSS + `Spotlight` |
-| **Etkinlikler / Oyunlar** | Satır yükselir, renk şeridi çizilir; oyun kartları imlece göre 3B eğilir ve parlar. | `Tilt`, `Reveal` |
-| **SSS** | Öne çıkan etkinliğin SSS'si + platform soruları; akıcı aç/kapa. | `grid-template-rows` geçişi |
-| **Kapanış** | Koyu panel, ızgara, çevresinde süzülen takım rolleri (Programcı, Tasarımcı, Sanatçı, Ses). | Saf CSS |
+| **Kahraman** | Dev başlık kelime kelime aşağıdan yükselir, "48 saatte" mercan etiketi soldan sağa yapışır. Sağda 3B jam küpü: yüzleri 48 saat, Eskiz, Prototip, Oyun, Takım, Jüri; kendi ekseninde döner, kaydırdıkça devrilir, imlece doğru eğilir. Altında öne çıkan etkinlik şeridi (geri sayım, 5 aşama, başvur). | `WordsIn`, `JamCube` (`sketch.tsx`) — GSAP timeline + ScrollTrigger scrub + `quickTo`; küp gerçek CSS 3B (`preserve-3d`), WebGL yok |
+| **Manifesto** | Platformun özeti büyük puntoyla; kaydırdıkça kelimeler soluktan mürekkebe dolar. Altında gerçek sayılar cümle içinde sayarak gelir. | `ScrubText` (ScrollTrigger scrub), `CountUp` |
+| **Süreç şeridi** | Geniş ekranda bölüm sabitlenir, beş durak yatay kayar, üstteki mercan çizgi dolar, durak numaraları belirir. Gerçek tarihler ve "şu an bu aşamada" etiketi etkinlik takviminden gelir. | `StageTrack` — `pin` + `containerAnimation`; dar ekranda ve hareketi azalt tercihinde dikey liste |
+| **Jam stüdyosu** | (değişmedi) Örnek takımın 48 saati: eskiz → prototip → oyun, sarılabilir zaman çizelgesi. | `JamStudio.tsx` |
+| **Roller, Özellikler, Etkinlikler, Oyunlar, SSS** | Başlıklar aynı kelime kelime dilinde; içerik ve etkileşimler korunur, kartlar kâğıt kart (`.paper-card`). | `Head` + mevcut bileşenler |
+| **Kapanış** | Mürekkep çerçeveli mercan panel, çevresinde rol etiketleri. | Saf CSS |
 
-**Örnek ekranlardaki veriler** (örnek proje "Saat Kulesi", örnek tema "Zaman döngüsü", takım baş harfleri, GNO 3,21 vb.) tamamen sentetiktir; gerçek kişi bilgisi içermez.
+**Kurallar:** Başlık kelimelerini gizleme yalnızca `html.js` ve `prefers-reduced-motion: no-preference` varken CSS ile yapılır; JS kapalıysa
+ya da hareket azaltılmışsa her şey baştan görünür, şerit sabitlenmez (E2E testiyle doğrulanır). Tüm GSAP kurulumları `gsap.matchMedia`
+içinde ve `useGSAP` ile temizlenir.
 
 ## Etkinlik ve oyun görselleri
 

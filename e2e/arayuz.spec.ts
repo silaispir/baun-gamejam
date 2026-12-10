@@ -61,17 +61,18 @@ test.describe("Arayüz (madde 25)", () => {
     await expect(section.getByText("Takım oyuncusu")).toBeVisible();
   });
 
-  test("ana sayfa süreç haritası kaydırdıkça ilerler ve şu anki aşamayı işaretler", async ({ page }) => {
+  test("ana sayfa süreç şeridi sabitlenip yatay kayar ve şu anki aşamayı işaretler", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/");
-    const map = page.locator("section.journey");
-    await expect(map.getByRole("heading", { name: /Başvurudan belgeye/ })).toBeVisible();
-    const to = (k: number) => map.evaluate((el, k) => { const r = el.getBoundingClientRect(); window.scrollTo(0, r.top + window.scrollY - 96 + (r.height - window.innerHeight + 96) * k); }, k);
-    await to(0.02);
-    await expect(map.getByRole("heading", { level: 3 })).toHaveText("Başvuru");
-    await expect(map.getByText(/şu an bu aşamada/i)).toBeVisible();
-    // haritanın %60'ına kaydır: 3. aşamaya (Eğitim kampı) geçilmiş olmalı
-    await to(0.6);
-    await expect(map.getByRole("heading", { level: 3 })).toHaveText("Eğitim kampı");
+    const track = page.locator("section#surec");
+    await expect(track.getByRole("heading", { name: /Başvurudan belgeye/ })).toBeVisible();
+    await expect(track.getByRole("listitem").filter({ hasText: "şu an bu aşamada" })).toContainText("Başvuru");
+    const lastX = () => track.locator(".stage-card").last().evaluate((el) => el.getBoundingClientRect().left);
+    await track.evaluate((el) => window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY + 5));
+    await expect(track).toHaveClass(/is-pinned/);
+    const before = await lastX();
+    await page.mouse.wheel(0, 1600);
+    await expect.poll(lastX).toBeLessThan(before - 300);
   });
 
   test("jam stüdyosu tanıtımı duraklatılır ve zaman çizelgesi klavyeyle sarılır", async ({ page }) => {
@@ -110,6 +111,9 @@ test.describe("Arayüz (madde 25)", () => {
     await page.goto("/");
     const dur = await page.locator(".page-enter").evaluate((el) => parseFloat(getComputedStyle(el).animationDuration));
     expect(dur).toBeLessThan(0.01);
+    // başlık kelimeleri gizlenmez, süreç şeridi sabitlenmez (dikey liste)
+    expect(await page.locator("h1 .wi-in").first().evaluate((el) => getComputedStyle(el).transform)).toBe("none");
+    await expect(page.locator("section#surec")).not.toHaveClass(/is-pinned/);
     // tanıtım kendiliğinden oynamaz, bitmiş oyunu gösterir
     await expect(page.getByRole("button", { name: "Tanıtımı oynat" })).toBeVisible();
     await expect(page.getByText("v3 jüriye teslim edildi")).toBeVisible();
