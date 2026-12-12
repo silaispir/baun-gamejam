@@ -367,8 +367,8 @@ html[data-scrolled] .header-bar { box-shadow: 0 10px 30px -18px rgb(15 23 42 / 0
 }
 
 /* ══ Eskiz defteri: genel site dünyası (noktalı kâğıt, mürekkep, mercan fosforlu kalem, 3B küp) ══ */
-:root { --coral: 236 98 74; --coral-deep: 178 58 34; --paper: 251 251 249; --mark-ink: 20 17 15; }
-.dark { --coral: 242 112 88; --coral-deep: 255 160 140; --paper: 12 13 17; }
+:root { --coral: 236 98 74; --coral-text: 224 82 52; --coral-deep: 178 58 34; --paper: 251 251 249; --mark-ink: 20 17 15; }
+.dark { --coral: 242 112 88; --coral-text: 246 122 96; --coral-deep: 255 160 140; --paper: 12 13 17; }
 /* Genel sayfalarda ana renk mürekkep, vurgu mercan: tek bir dünya */
 .sketch { --bg: var(--paper); --brand: 20 17 15; --brand-fg: 251 251 249; --accent: var(--coral); background-color: rgb(var(--paper)); background-image: radial-gradient(rgb(var(--fg) / 0.1) 1px, transparent 1.3px); background-size: 22px 22px; background-position: 11px 11px; }
 .dark .sketch { --brand: 236 236 240; --brand-fg: 12 13 17; }
@@ -379,10 +379,8 @@ html[data-scrolled] .header-bar { box-shadow: 0 10px 30px -18px rgb(15 23 42 / 0
 .sketch .link { text-decoration-color: rgb(var(--coral) / 0.7); }
 .sketch .link:hover { text-decoration-color: rgb(var(--coral)); }
 
-/* fosforlu kalem vurgusu (başlık içi) */
-.mark { position: relative; isolation: isolate; white-space: nowrap; }
-.mark-bg { position: absolute; z-index: -1; left: -0.06em; right: -0.06em; bottom: 0.08em; height: 0.34em; border-radius: 0.06em; background: rgb(var(--coral) / 0.62); transform-origin: left center; }
-.dark .mark-bg { background: rgb(var(--coral) / 0.5); }
+/* başlık içi vurgu: mercan metin */
+.mark { color: rgb(var(--coral-text)); white-space: nowrap; }
 
 /* durum etiketi */
 .tag { display: inline-flex; align-items: center; gap: 0.45rem; border-radius: 999px; border: 1px solid rgb(var(--fg) / 0.12); background: rgb(var(--surface)); padding: 0.28rem 0.75rem 0.3rem 0.6rem; font-size: 12.5px; font-weight: 500; line-height: 1.2; white-space: nowrap; box-shadow: 0 6px 16px -10px rgb(18 18 28 / 0.35); }
@@ -396,7 +394,6 @@ html[data-scrolled] .header-bar { box-shadow: 0 10px 30px -18px rgb(15 23 42 / 0
 .wi-in { display: inline-block; will-change: transform; }
 @media (prefers-reduced-motion: no-preference) {
   .js .words-in .wi-in { transform: translateY(115%); }
-  .js .words-in .mark-bg { transform: scaleX(0); }
 }
 
 /* kâğıt kart */
@@ -447,4 +444,36 @@ html[data-scrolled] .header-bar { box-shadow: 0 10px 30px -18px rgb(15 23 42 / 0
 
 @media (prefers-reduced-motion: reduce) {
   .cube-tag { animation: none !important; }
+}
+
+/* ── Canlı oyun kapağı (CoverArt) ── */
+.cover-art .cv-drift { animation: cv-drift linear infinite; will-change: transform; }
+.cover-art .cv-far { animation-duration: 70s; }
+.cover-art .cv-mid { animation-duration: 42s; }
+.cover-art .cv-near { animation-duration: 22s; }
+.cover-art .cv-clouds { animation-duration: 90s; }
+@keyframes cv-drift { to { transform: translateX(-320px); } }
+.cover-art .cv-sun { animation: cv-pulse 4.5s ease-in-out infinite; }
+@keyframes cv-pulse { 50% { transform: scale(1.12) translateY(-3px); } }
+.cover-art .cv-star { animation: cv-twinkle 3.2s ease-in-out infinite; }
+@keyframes cv-twinkle { 50% { opacity: 0.15; } }
+.cover-art .cv-shoot { opacity: 0; animation: cv-shoot 7s ease-in infinite; }
+@keyframes cv-shoot { 0%, 78% { opacity: 0; transform: translate(260px, 6px); } 80% { opacity: 1; } 92% { opacity: 0; transform: translate(150px, 46px); } 100% { opacity: 0; transform: translate(150px, 46px); } }
+.cover-art .cv-birds { animation: cv-birds 16s linear infinite; }
+@keyframes cv-birds { from { transform: translate(-30px, 40px); } 50% { transform: translate(160px, 26px); } to { transform: translate(350px, 38px); } }
+.cover-art .cv-hero { animation: cv-walk 9s ease-in-out infinite alternate; }
+@keyframes cv-walk { from { transform: translate(40px, 157px); } to { transform: translate(250px, 157px); } }
+.cover-art .cv-hop { animation: cv-hop 0.9s cubic-bezier(0.3, 0, 0.3, 1) infinite; }
+@keyframes cv-hop { 50% { transform: translateY(-9px); } }
+.cover-art .cv-scene { transition: transform 700ms var(--ease-out), filter 500ms ease; }
+.cover-art .cv-title { transition: transform 500ms var(--ease-out); }
+.cover-art .cv-shine { position: absolute; inset: 0; background: linear-gradient(115deg, transparent 35%, rgb(255 255 255 / 0.28) 50%, transparent 65%); transform: translateX(-120%); pointer-events: none; }
+.group:hover .cover-art .cv-scene { transform: scale(1.07); filter: saturate(1.25) brightness(1.05); }
+.group:hover .cover-art .cv-title { transform: translateY(-4px); }
+.group:hover .cover-art .cv-shine { transform: translateX(120%); transition: transform 900ms var(--ease-out); }
+@media (prefers-reduced-motion: reduce) {
+  .cover-art *, .cover-art .cv-shine { animation: none !important; transition: none !important; }
+  .cover-art .cv-shoot { opacity: 0; }
+  .cover-art .cv-hero { transform: translate(140px, 157px); }
+  .cover-art .cv-birds { transform: translate(200px, 30px); }
 }

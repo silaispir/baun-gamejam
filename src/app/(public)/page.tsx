@@ -84,7 +84,7 @@ export default async function HomePage() {
                 <ArrowRight className="nudge h-3.5 w-3.5 text-muted" aria-hidden />
               </Link>
             )}
-            <WordsIn as="h1" now delay={0.1} text="Fikirden oynanabilir oyuna, [[48 saatte.]]" className="mt-7 max-w-[14ch] font-display text-[44px] font-semibold leading-[1] tracking-[-0.035em] sm:text-[66px] lg:text-[78px]" />
+            <WordsIn as="h1" now delay={0.1} text="Fikirden oynanabilir oyuna, [[48 saatte.]]" className="mt-7 max-w-[14ch] font-display text-[40px] font-semibold leading-[1.02] tracking-[-0.035em] sm:text-[56px] lg:text-[66px]" />
             <p className="hero-sub mt-7 max-w-xl text-[17px] leading-relaxed text-muted">
               Balıkesir Üniversitesi Oyun Geliştirme Kampı ve Game Jam&apos;in bütün süreci tek platformda: başvuru ve şeffaf seçim, eğitim kampı ve yoklama, takım kurma, oyun teslimi, jüri ve doğrulanabilir belgeler.
             </p>
@@ -112,7 +112,7 @@ export default async function HomePage() {
 
       {/* ── Manifesto + rakamlar ── */}
       <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:py-28" aria-label="Platform özeti">
-        <ScrubText className="max-w-5xl font-display text-[24px] font-semibold leading-[1.28] tracking-[-0.02em] sm:text-[32px] lg:text-[40px]"
+        <ScrubText className="max-w-5xl font-display text-[21px] font-semibold leading-[1.32] tracking-[-0.02em] sm:text-[27px] lg:text-[33px]"
           text="Kâğıt form, tablo ve e-posta zinciri yok. [[Transkript]] kendiliğinden okunur, seçim şeffaf puanlanır, kampta yoklama [[QR kodla]] alınır, takımlar dengeli kurulur, oyunlar tarayıcıda oynanır ve her belge [[doğrulanabilir.]]" />
         <ul className="paper-card mt-14 grid overflow-hidden sm:grid-cols-2 lg:grid-cols-4" aria-label="Rakamlarla platform">
           {[
@@ -223,7 +223,7 @@ function Head({ text, sub, action }: { text: string; sub?: string; action?: Reac
   return (
     <div className="mb-12 flex flex-wrap items-end justify-between gap-6">
       <div className="max-w-3xl">
-        <WordsIn text={text} className="font-display text-[32px] font-semibold leading-[1.08] tracking-[-0.03em] sm:text-[46px]" />
+        <WordsIn text={text} className="font-display text-[28px] font-semibold leading-[1.1] tracking-[-0.03em] sm:text-[40px]" />
         {sub && <p className="mt-5 max-w-2xl text-[16px] leading-relaxed text-muted">{sub}</p>}
       </div>
       {action}

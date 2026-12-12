@@ -28,7 +28,7 @@ export function Tag({ children, tone = "paper", className = "" }: { children: Re
 }
 
 /**
- * Kelime kelime aşağıdan yükselen başlık. `[[...]]` mercan fosforlu kalemle vurgulanır.
+ * Kelime kelime aşağıdan yükselen başlık. `[[...]]` mercan renkle vurgulanır.
  * `now` verilirse sayfa açılır açılmaz oynar (kahraman), yoksa görünür alana girince.
  */
 export function WordsIn({ text, as = "h2", className = "", now = false, delay = 0, id }: { text: string; as?: "h1" | "h2" | "p"; className?: string; now?: boolean; delay?: number; id?: string }) {
@@ -40,8 +40,6 @@ export function WordsIn({ text, as = "h2", className = "", now = false, delay = 
       const el = ref.current!;
       const tl = gsap.timeline({ delay, scrollTrigger: now ? undefined : { trigger: el, start: "top 88%", once: true } });
       tl.fromTo(el.querySelectorAll(".wi-in"), { y: 0, yPercent: 115, rotate: 5 }, { y: 0, yPercent: 0, rotate: 0, duration: 1, ease: "expo.out", stagger: 0.055 });
-      const bgs = el.querySelectorAll(".mark-bg");
-      if (bgs.length) tl.fromTo(bgs, { scaleX: 0 }, { scaleX: 1, duration: 0.8, ease: "expo.out" }, "-=0.55");
     });
     return () => mm.revert();
   }, { scope: ref });
@@ -50,7 +48,7 @@ export function WordsIn({ text, as = "h2", className = "", now = false, delay = 
     <Tag ref={ref} id={id} className={`words-in ${className}`}>
       {list.map((w, i) => (
         <Fragment key={i}>
-          <span className="wi"><span className={w.mark ? "wi-in mark" : "wi-in"}>{w.mark ? <><span className="mark-bg" aria-hidden />{w.t}</> : w.t}</span></span>
+          <span className="wi"><span className={w.mark ? "wi-in mark" : "wi-in"}>{w.t}</span></span>
           {i < list.length - 1 && !/^[.,;:!?]/.test(list[i + 1].t) ? " " : null}
         </Fragment>
       ))}
@@ -76,7 +74,7 @@ export function ScrubText({ text, className = "" }: { text: string; className?: 
     <p ref={ref} className={className}>
       {list.map((w, i) => (
         <Fragment key={i}>
-          {w.mark ? <span className="sw mark"><span className="mark-bg" aria-hidden />{w.t}</span> : <span className="sw">{w.t}</span>}
+          {w.mark ? <span className="sw mark">{w.t}</span> : <span className="sw">{w.t}</span>}
           {i < list.length - 1 && !/^[.,;:!?]/.test(list[i + 1].t) ? " " : null}
         </Fragment>
       ))}
@@ -103,18 +101,18 @@ export function JamCube({ className = "", scroll = true }: { className?: string;
     const mm = gsap.matchMedia();
     mm.add(MOTION_OK, () => {
       const root = ref.current!;
-      gsap.to(root.querySelector(".cube-spin"), { rotationY: "+=360", duration: 26, ease: "none", repeat: -1 });
+      gsap.to(root.querySelector(".cube-spin"), { rotationY: "+=360", duration: 16, ease: "none", repeat: -1 });
       if (scroll) gsap.fromTo(root.querySelector(".cube-scroll"), { rotationX: -18, rotationZ: 0 }, {
         rotationX: 200, rotationZ: 24, ease: "none",
         scrollTrigger: { trigger: root, start: "top 35%", end: "bottom -60%", scrub: 1 },
       });
       gsap.fromTo(root.querySelector(".cube-pop"), { scale: 0.4, autoAlpha: 0, y: 40 }, { scale: 1, autoAlpha: 1, y: 0, duration: 1.4, ease: "elastic.out(1, 0.6)", delay: 0.45 });
       const tilt = root.querySelector(".cube-tilt");
-      const rx = gsap.quickTo(tilt, "rotationX", { duration: 0.8, ease: "power3.out" });
-      const ry = gsap.quickTo(tilt, "rotationY", { duration: 0.8, ease: "power3.out" });
+      const rx = gsap.quickTo(tilt, "rotationX", { duration: 0.4, ease: "power3.out" });
+      const ry = gsap.quickTo(tilt, "rotationY", { duration: 0.4, ease: "power3.out" });
       const move = (e: PointerEvent) => {
-        rx(((e.clientY / window.innerHeight) - 0.5) * -22);
-        ry(((e.clientX / window.innerWidth) - 0.5) * 30);
+        rx(((e.clientY / window.innerHeight) - 0.5) * -50);
+        ry(((e.clientX / window.innerWidth) - 0.5) * 90);
       };
       window.addEventListener("pointermove", move, { passive: true });
       return () => window.removeEventListener("pointermove", move);
@@ -176,7 +174,7 @@ export function StageTrack({ stages, current, eventName }: { stages: Stage[]; cu
   return (
     <section ref={ref} id="surec" className="stage-track relative scroll-mt-20 overflow-hidden" aria-labelledby="surec-baslik">
       <div className="track-head mx-auto flex max-w-7xl flex-wrap items-end justify-between gap-6 px-4 pt-24 sm:px-6">
-        <WordsIn id="surec-baslik" text="Başvurudan belgeye, [[beş durak]]." className="max-w-3xl font-display text-[34px] font-semibold leading-[1.05] tracking-[-0.03em] sm:text-[48px]" />
+        <WordsIn id="surec-baslik" text="Başvurudan belgeye, [[beş durak]]." className="max-w-3xl font-display text-[28px] font-semibold leading-[1.08] tracking-[-0.03em] sm:text-[40px]" />
         <p className="max-w-sm text-[15px] leading-relaxed text-muted">
           {eventName ? <>Tarihler <span className="font-medium text-fg">{eventName}</span> takviminden geliyor.</> : "Her etkinlik aynı beş aşamadan geçer."} Kaydırdıkça ilerle.
         </p>

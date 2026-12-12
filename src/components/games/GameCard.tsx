@@ -14,39 +14,66 @@ const PALETTES = [
 
 function hash(s: string) { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; }
 
-/** Kapak görseli olmayan oyunlar için slug'dan türetilen deterministik vektör kapak (katmanlı manzara). */
+/**
+ * Kapak görseli olmayan oyunlar için slug'dan türetilen deterministik, canlı vektör kapak:
+ * tepe katmanları farklı hızlarda kayar (paralaks), güneş/ay nabız gibi parlar, gece yıldızlar
+ * kırpışır ve kayan yıldız geçer, gündüz bulutlar ve kuşlar süzülür, küçük bir gezgin tepede zıplar.
+ * Saf SVG + CSS; hareketi azalt tercihinde durağan.
+ */
 export function CoverArt({ seed, title }: { seed: string; title: string }) {
   const h = hash(seed);
   const [top, bottom, sun, far, mid, near] = PALETTES[h % PALETTES.length]!;
   let r = h;
   const rnd = () => { r = Math.imul(r ^ (r >>> 13), 1274126177) >>> 0; return (r % 1000) / 1000; };
+  // 0–320 arası, iki ucu aynı yükseklikte biter: yan yana iki kopya kesintisiz kayar
   const hill = (base: number, amp: number) => {
-    let d = `M0 ${(base - rnd() * amp * 0.4).toFixed(1)}`;
-    for (let x = 40; x <= 320; x += 40) d += ` Q ${x - 20} ${(base - rnd() * amp).toFixed(1)} ${x} ${(base - rnd() * amp * 0.4).toFixed(1)}`;
+    const y0 = (base - rnd() * amp * 0.4).toFixed(1);
+    let d = `M0 ${y0}`;
+    for (let x = 40; x <= 320; x += 40) d += ` Q ${x - 20} ${(base - rnd() * amp).toFixed(1)} ${x} ${x === 320 ? y0 : (base - rnd() * amp * 0.4).toFixed(1)}`;
     return `${d} V180 H0 Z`;
   };
-  const sx = 70 + rnd() * 180, sy = 54 + rnd() * 30;
+  const sx = 70 + rnd() * 180, sy = 50 + rnd() * 26;
   const night = h % 3 === 0;
-  const pines = Array.from({ length: 6 }, () => ({ x: rnd() * 320, s: 0.7 + rnd() * 0.6 }));
+  const pines = Array.from({ length: 6 }, () => ({ x: 10 + rnd() * 300, s: 0.7 + rnd() * 0.6 }));
+  const stars = Array.from({ length: 18 }, () => ({ x: rnd() * 320, y: rnd() * 80, r: 0.6 + rnd() * 0.9, d: rnd() * 4 }));
+  const clouds = Array.from({ length: 3 }, () => ({ x: rnd() * 320, y: 18 + rnd() * 40, s: 0.7 + rnd() * 0.7 }));
+  const farD = hill(118, 34), midD = hill(138, 26), nearD = hill(158, 14);
   const id = `c${h}`;
+  const pair = (node: React.ReactNode) => <>{node}<g transform="translate(320 0)">{node}</g></>;
   return (
-    <div className="relative h-full w-full overflow-hidden" style={{ background: top }}>
-      <svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full" aria-hidden>
+    <div className="cover-art relative h-full w-full overflow-hidden" style={{ background: top }}>
+      <svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" className="cv-scene absolute inset-0 h-full w-full" aria-hidden>
         <defs>
           <linearGradient id={`${id}s`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={top} /><stop offset="1" stopColor={bottom} /></linearGradient>
-          <radialGradient id={`${id}g`}><stop offset="0" stopColor={sun} stopOpacity="0.8" /><stop offset="1" stopColor={sun} stopOpacity="0" /></radialGradient>
+          <radialGradient id={`${id}g`}><stop offset="0" stopColor={sun} stopOpacity="0.85" /><stop offset="1" stopColor={sun} stopOpacity="0" /></radialGradient>
         </defs>
         <rect width="320" height="180" fill={`url(#${id}s)`} />
-        {night && Array.from({ length: 14 }, (_, i) => <circle key={i} cx={rnd() * 320} cy={rnd() * 70} r={0.6 + rnd() * 0.8} fill="#fff" opacity={0.4 + rnd() * 0.5} />)}
-        <circle cx={sx} cy={sy} r="46" fill={`url(#${id}g)`} />
-        <circle cx={sx} cy={sy} r="16" fill={sun} />
-        <path d={hill(118, 34)} fill={far} opacity="0.9" />
-        <path d={hill(138, 26)} fill={mid} />
-        {pines.map((p, i) => <path key={i} d={`M${p.x.toFixed(1)} ${(150 - 26 * p.s).toFixed(1)} l ${(7 * p.s).toFixed(1)} ${(26 * p.s).toFixed(1)} h ${(-14 * p.s).toFixed(1)} z`} fill={near} />)}
-        <path d={hill(158, 14)} fill={near} />
+        {night ? (
+          <>
+            {stars.map((st, i) => <circle key={i} className="cv-star" cx={st.x} cy={st.y} r={st.r} fill="#fff" style={{ animationDelay: `-${st.d.toFixed(2)}s` }} />)}
+            <g className="cv-shoot" style={{ animationDelay: `-${(h % 7).toString()}s` }}><path d="M0 0 L-34 -12" stroke="#fff" strokeWidth="1.4" strokeLinecap="round" opacity="0.9" /></g>
+          </>
+        ) : (
+          <>
+            <g className="cv-drift cv-clouds">{pair(clouds.map((c, i) => <g key={i} transform={`translate(${c.x.toFixed(1)} ${c.y.toFixed(1)}) scale(${c.s.toFixed(2)})`} fill="#fff" opacity="0.55"><ellipse cx="0" cy="0" rx="18" ry="6" /><ellipse cx="9" cy="-4" rx="10" ry="6" /></g>))}</g>
+            <g className="cv-birds" fill="none" stroke={near} strokeWidth="1.2" strokeLinecap="round"><path d="M0 0 q3 -3 6 0 q3 -3 6 0" /><path d="M14 8 q2.5 -2.5 5 0 q2.5 -2.5 5 0" /></g>
+          </>
+        )}
+        <g className="cv-sun" style={{ transformOrigin: `${sx.toFixed(1)}px ${sy.toFixed(1)}px` }}>
+          <circle cx={sx} cy={sy} r="48" fill={`url(#${id}g)`} />
+          <circle cx={sx} cy={sy} r="16" fill={sun} />
+        </g>
+        <g className="cv-drift cv-far">{pair(<path d={farD} fill={far} opacity="0.9" />)}</g>
+        <g className="cv-drift cv-mid">{pair(<path d={midD} fill={mid} />)}</g>
+        <g className="cv-drift cv-near">{pair(<>
+          {pines.map((p, i) => <path key={i} d={`M${p.x.toFixed(1)} ${(150 - 26 * p.s).toFixed(1)} l ${(7 * p.s).toFixed(1)} ${(26 * p.s).toFixed(1)} h ${(-14 * p.s).toFixed(1)} z`} fill={near} />)}
+          <path d={nearD} fill={near} />
+        </>)}</g>
+        <g className="cv-hero"><g className="cv-hop"><rect x="-4" y="-11" width="8" height="9" rx="2" fill={sun} /><rect x="-2" y="-8" width="1.6" height="1.6" fill={near} /><rect x="1" y="-8" width="1.6" height="1.6" fill={near} /></g></g>
       </svg>
-      <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/45 to-transparent" aria-hidden />
-      <div className="absolute bottom-3 left-4 max-w-[70%] font-display text-xl font-semibold leading-tight text-white drop-shadow">{title}</div>
+      <span className="cv-shine" aria-hidden />
+      <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/50 to-transparent" aria-hidden />
+      <div className="cv-title absolute bottom-3 left-4 max-w-[70%] font-display text-xl font-semibold leading-tight text-white drop-shadow">{title}</div>
     </div>
   );
 }

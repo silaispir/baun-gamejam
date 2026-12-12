@@ -60,7 +60,8 @@ kartlar 16–20 px köşeli kâğıt kart, birincil düğmeler hap biçimlidir.
 | `--coral-deep` | #B23A22 | #FFA08C | Mercan zemin üstündeki etiket metni |
 | `--mark-ink` | #14110F | #14110F | Mercan üstündeki metin, üst şerit |
 
-- **Vurgu:** başlık içinde `[[...]]` ile işaretlenen kelimenin altına mercan şerit soldan sağa çizilir (ayrı yazı tipi yok).
+- **Vurgu:** başlık içinde `[[...]]` ile işaretlenen kelime mercan renkte yazılır.
+- **Oyun kapakları (`CoverArt`):** tepe katmanları farklı hızlarda kayar, güneş/ay parlar, gece yıldızlar ve kayan yıldız, gündüz bulut ve kuşlar, tepede zıplayan küçük gezgin; üstüne gelince sahne yakınlaşır ve ışık süzülür. Saf SVG + CSS.
 - **Durum etiketi (`Tag`):** noktalı hap; "şu an bu aşamada" mercan tonda.
 - **Giriş / kayıt:** solda kâğıt panel, küçük jam küpü, başlık ve dört rol; sağda form kâğıt kart içinde.
 

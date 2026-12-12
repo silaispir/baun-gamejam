@@ -18,8 +18,8 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         <div className="relative flex h-full flex-col justify-between gap-10 p-12">
           <Logo />
           <div>
-            <h2 className="max-w-[12ch] font-display text-[46px] font-semibold leading-[1.04] tracking-[-0.03em]">
-              Fikirden oynanabilir oyuna, <span className="mark"><span className="mark-bg" aria-hidden />48 saatte.</span>
+            <h2 className="max-w-[12ch] font-display text-[40px] font-semibold leading-[1.04] tracking-[-0.03em]">
+              Fikirden oynanabilir oyuna, <span className="mark">48 saatte.</span>
             </h2>
             <p className="mt-5 max-w-md text-[15px] leading-relaxed text-muted">Tek hesap, rolüne göre açılan çalışma alanı. Yetkin olmadığın ekranları göremez, işlemleri yapamazsın.</p>
           </div>
