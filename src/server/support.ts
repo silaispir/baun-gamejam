@@ -7,6 +7,7 @@ import { requireTeamAccess } from "@/lib/authz";
 import { formObj } from "@/lib/validators";
 import { db } from "@/lib/db";
 import { audit } from "@/lib/audit";
+import { rateLimit } from "@/lib/ratelimit";
 
 type R = Promise<ActionResult<unknown>>;
 const STAFF = ["ORGANIZER", "INSTRUCTOR", "ASSISTANT"] as const;
@@ -24,6 +25,7 @@ export async function createTicket(_: ActionResult<unknown> | null, fd: FormData
     assertNotArchived(ctx.event);
     const { team, isMember } = await requireTeamAccess(d.teamId);
     if (!isMember || team.eventId !== d.eventId) throw new AppError("Bu takım için talep açamazsınız.", 403);
+    await rateLimit(`ticket:${ctx.user.id}`, 10, 3600);
     const open = await db.supportTicket.count({ where: { teamId: team.id, status: { not: "RESOLVED" } } });
     if (open >= 10) throw new AppError("En fazla 10 açık talebiniz olabilir. Önce mevcut talepler çözülmeli.");
     const t = await db.supportTicket.create({ data: { eventId: d.eventId, teamId: team.id, authorId: ctx.user.id, title: d.title, body: d.body } });

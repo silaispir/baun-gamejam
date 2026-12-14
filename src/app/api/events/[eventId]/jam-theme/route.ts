@@ -2,6 +2,8 @@ import { db } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { hasEventRole } from "@/lib/authz";
 import { getJamTheme } from "@/server/jam";
+import { limitOr429 } from "@/lib/ratelimit";
+import { clientIp } from "@/lib/request";
 
 export const dynamic = "force-dynamic";
 
@@ -9,6 +11,8 @@ export const dynamic = "force-dynamic";
 export async function GET(_req: Request, { params }: { params: Promise<{ eventId: string }> }) {
   const { eventId } = await params;
   const headers = { "Cache-Control": "no-store" };
+  const limited = await limitOr429(`jam-theme:${await clientIp()}`, 240, 60);
+  if (limited) return limited;
   const event = await db.event.findUnique({ where: { id: eventId }, select: { id: true, status: true, jamTheme: true, themeRevealAt: true, jamStart: true } });
   if (!event) return Response.json({ error: "Etkinlik bulunamadı." }, { status: 404, headers });
   const user = await getCurrentUser();

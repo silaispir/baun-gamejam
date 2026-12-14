@@ -28,6 +28,10 @@ services:
           property: connectionString
       - key: SESSION_SECRET
         generateValue: true  # Render rastgele üretir; depoda gizli anahtar yok
+      - key: CRON_SECRET
+        generateValue: true  # /api/cron tetikleyicisinin Bearer token'ı (Render panelinden okunur)
+      - key: TRUSTED_PROXY_HOPS
+        value: "1"           # hız sınırlama: X-Forwarded-For'un sağdan 1. değeri (Render vekilinin eklediği) istemci IP'sidir
       - key: UNIVERSITY_EMAIL_DOMAINS
         value: ogr.balikesir.edu.tr,balikesir.edu.tr
       - key: MAIL_FROM
@@ -37,3 +41,25 @@ services:
       # APP_URL verilmezse Render'ın RENDER_EXTERNAL_URL değeri kullanılır (src/lib/app-url.ts).
       # GAME_ORIGIN verilmezse HTML5 oyunlar aynı alan adından, sandbox iframe + CSP sandbox ile izole sunulur.
       # İsteğe bağlı: SMTP_HOST/SMTP_USER/SMTP_PASS (yoksa e-postalar outbox'ta simüle edilir), GITHUB_TOKEN.
+      # CRON_INTERVAL_MIN (varsayılan 5): süreç içi zamanlayıcı aralığı. Servis uyurken çalışmaz → aşağıdaki cron ile birlikte kullanın.
+
+  # ── Zamanlanmış işler (planlı duyuru, e-posta kuyruğu, davet süresi/yedek çağrısı) ──
+  # Render Cron Job ÜCRETLİ bir servis türüdür; ücretsiz Blueprint'i bozmamak için yorum satırı olarak bırakıldı.
+  # Ücretli plana geçince yorumu kaldırın. Ücretsiz planda aynı isteği GitHub Actions "schedule" veya cron-job.org ile atabilirsiniz:
+  #   curl -fsS -X POST -H "Authorization: Bearer $CRON_SECRET" https://<alan-adı>/api/cron
+  # - type: cron
+  #   name: baun-gamejam-cron
+  #   runtime: node
+  #   plan: starter
+  #   region: frankfurt
+  #   schedule: "*/5 * * * *"
+  #   buildCommand: "true"
+  #   startCommand: curl -fsS -X POST -H "Authorization: Bearer $CRON_SECRET" "$APP_URL/api/cron"
+  #   envVars:
+  #     - key: APP_URL
+  #       value: https://baun-gamejam.onrender.com
+  #     - key: CRON_SECRET
+  #       fromService:
+  #         type: web
+  #         name: baun-gamejam
+  #         envVarKey: CRON_SECRET

@@ -73,11 +73,11 @@ export default async function PanelLayout({ children }: { children: React.ReactN
         <Avatar name={user.name} src={user.avatarUrl} size={32} />
         <span className="min-w-0 leading-tight">
           <span className="block truncate text-[13px] font-medium text-white">{user.name}</span>
-          <span className="block truncate text-[11px] text-slate-500">{roleText}</span>
+          <span className="block truncate text-[11px] text-stone-500">{roleText}</span>
         </span>
       </Link>
       <form action={logoutAction}>
-        <button className="grid h-8 w-8 place-items-center rounded-md text-slate-500 hover:bg-white/[0.06] hover:text-white" aria-label="Çıkış yap" title="Çıkış yap"><LogOut className="h-4 w-4" /></button>
+        <button className="grid h-8 w-8 place-items-center rounded-md text-stone-500 hover:bg-white/[0.06] hover:text-white" aria-label="Çıkış yap" title="Çıkış yap"><LogOut className="h-4 w-4" /></button>
       </form>
     </div>
   );

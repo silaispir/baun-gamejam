@@ -9,7 +9,7 @@ export function LogoMark({ className = "h-8 w-8", inverted = false }: { classNam
       {Array.from({ length: 9 }, (_, i) => {
         const x = 6 + (i % 3) * 6.5, y = 6 + Math.floor(i / 3) * 6.5;
         if (i === 8) return <rect key={i} x={x} y={y} width="5" height="5" rx="1" fill="rgb(var(--accent))" />;
-        return on.includes(i) ? <rect key={i} x={x} y={y} width="5" height="5" rx="1" className={inverted ? "fill-[#0b1120]" : "fill-bg"} /> : null;
+        return on.includes(i) ? <rect key={i} x={x} y={y} width="5" height="5" rx="1" className={inverted ? "fill-[#14110f]" : "fill-bg"} /> : null;
       })}
     </svg>
   );

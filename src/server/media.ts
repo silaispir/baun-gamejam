@@ -6,7 +6,8 @@ import { eventAction, assertNotArchived } from "@/lib/event-context";
 import { formObj } from "@/lib/validators";
 import { audit } from "@/lib/audit";
 import { db } from "@/lib/db";
-import { saveUpload, fileUrl } from "@/lib/files";
+import { saveUpload, fileUrl, deleteStored } from "@/lib/files";
+import { rateLimit } from "@/lib/ratelimit";
 
 const ALL_ROLES = ["ORGANIZER", "INSTRUCTOR", "ASSISTANT", "JURY", "PARTICIPANT"] as const;
 type R = Promise<ActionResult<unknown>>;
@@ -31,6 +32,7 @@ export async function uploadMedia(_: ActionResult<unknown> | null, fd: FormData)
     assertNotArchived(ctx.event);
     const file = fd.get("file");
     if (!(file instanceof File) || file.size === 0) throw new AppError("Bir fotoğraf veya video seçin.");
+    await rateLimit(`media-upload:${ctx.user.id}`, 30, 3600);
     if (d.albumId) {
       const al = await db.album.findFirst({ where: { id: d.albumId, eventId: d.eventId }, select: { id: true } });
       if (!al) throw new AppError("Albüm bulunamadı.");
@@ -80,6 +82,7 @@ export async function addComment(_: ActionResult<unknown> | null, fd: FormData):
     const ctx = await eventAction(d.eventId, ALL_ROLES);
     assertNotArchived(ctx.event);
     await loadPost(d.eventId, d.postId, ctx.is("ORGANIZER"));
+    await rateLimit(`media-comment:${ctx.user.id}`, 30, 600);
     await db.mediaComment.create({ data: { postId: d.postId, userId: ctx.user.id, body: d.body } });
     revalidatePath(path(d.eventId));
     return { ok: true, message: "Yorum eklendi." };
@@ -104,6 +107,7 @@ export async function reportPost(_: ActionResult<unknown> | null, fd: FormData):
     const d = z.object({ eventId: z.string().min(1), postId: z.string().min(1), reason: z.string().trim().min(3, "Lütfen kısa bir gerekçe yazın.").max(300) }).parse(formObj(fd));
     const ctx = await eventAction(d.eventId, ALL_ROLES);
     await loadPost(d.eventId, d.postId, ctx.is("ORGANIZER"));
+    await rateLimit(`media-report:${ctx.user.id}`, 20, 3600);
     const ex = await db.mediaReport.findUnique({ where: { postId_userId: { postId: d.postId, userId: ctx.user.id } } });
     if (ex) throw new AppError("Bu gönderiyi zaten bildirdiniz.");
     await db.mediaReport.create({ data: { postId: d.postId, userId: ctx.user.id, reason: d.reason } });
@@ -145,6 +149,14 @@ export async function deletePost(_: ActionResult<unknown> | null, fd: FormData):
     if (!p) throw new AppError("Gönderi bulunamadı.");
     if (p.authorId !== ctx.user.id && !ctx.is("ORGANIZER")) throw new AppError("Bu gönderiyi silemezsiniz.", 403);
     await db.mediaPost.delete({ where: { id: p.id } });
+    // Gönderiyle birlikte dosya kaydı ve diskteki dosya da kaldırılır (URL'si bilinen silinmiş içerik erişilebilir kalmaz).
+    if (p.fileId && (await db.mediaPost.count({ where: { fileId: p.fileId } })) === 0) {
+      const f = await db.storedFile.findFirst({ where: { id: p.fileId, kind: "MEDIA" } });
+      if (f) {
+        await db.storedFile.delete({ where: { id: f.id } });
+        await deleteStored(f);
+      }
+    }
     await audit({ actorId: ctx.user.id, eventId: d.eventId, action: "MEDIA_DELETE", entity: "MediaPost", entityId: p.id });
     revalidatePath(path(d.eventId));
     return { ok: true, message: "Gönderi silindi." };

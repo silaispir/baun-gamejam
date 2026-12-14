@@ -24,9 +24,9 @@ export function MiniTable({ head, rows, empty = "Veri yok." }: { head: string[];
 
 export function KeyVal({ items }: { items: { label: string; value: ReactNode }[] }) {
   return (
-    <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+    <dl className="stagger grid grid-cols-[repeat(auto-fit,minmax(130px,1fr))] gap-3">
       {items.map((i) => (
-        <div key={i.label} className="rounded-xl bg-surface-2 p-3"><dt className="text-xs text-muted">{i.label}</dt><dd className="mt-0.5 text-lg font-semibold tabular-nums">{i.value}</dd></div>
+        <div key={i.label} className="rounded-2xl border border-fg/10 bg-surface-2/50 p-3.5"><dt className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted">{i.label}</dt><dd className="big-num mt-2 break-words text-[22px]">{i.value}</dd></div>
       ))}
     </dl>
   );

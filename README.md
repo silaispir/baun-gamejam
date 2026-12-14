@@ -74,7 +74,48 @@ Uygulama: http://localhost:3000 — HTML5 oyunlar izolasyon için `GAME_ORIGIN` 
 | `npm run test:perf` | Ölçümlü performans testi (`npm start` açıkken) → `docs/PERFORMANCE.md` |
 | `npm run typecheck` | TypeScript kontrolü |
 | `npm run db:seed` | Sentetik demo verisi |
-| `npm run backup` / `npm run backup -- --restore backups/<klasör>` | Yedekleme / geri yükleme |
+| `npm run backup` / `npm run backup -- --restore backups/<klasör>` | Yedekleme / geri yükleme (SQLite; ayrıntı aşağıda) |
+
+## Zamanlanmış işler
+
+Planlı duyuruların yayını, e-posta kuyruğunun yeniden denemeleri ve süresi dolan davetlerin işlenip sıradaki yedeğin çağrılması kullanıcı sayfa açmasa da çalışır (`src/server/cron.ts`):
+
+- **Süreç içi zamanlayıcı** — sunucu açıldığında kendiliğinden başlar (`src/instrumentation.ts`) ve `CRON_INTERVAL_MIN` dakikada bir (varsayılan 5; `0` = kapalı) çalışır. Ek kurulum gerekmez.
+- **Harici tetikleyici** — `GET`/`POST /api/cron`, `Authorization: Bearer <CRON_SECRET>` başlığıyla. Uyuyan (Render ücretsiz plan) veya birden çok kopya çalışan barındırmada önerilir; işler idempotent olduğundan ikisi birlikte kullanılabilir.
+
+```bash
+curl -fsS -X POST -H "Authorization: Bearer $CRON_SECRET" https://<alan-adı>/api/cron
+```
+
+`CRON_SECRET` boşsa uç nokta kapalıdır (401). Yanıt, işlenen kayıt sayılarını JSON olarak döndürür. Tüm uç noktalar: [docs/ARCHITECTURE.md § 6](docs/ARCHITECTURE.md).
+
+## Yedekleme ve geri yükleme
+
+Yedeklenecek iki şey vardır: **veritabanı** ve **`storage/`** klasörü (transkriptler, materyaller, oyun paketleri, medya). İkisi birlikte, aynı anda alınmalıdır.
+
+**Geliştirme / tek sunucu (SQLite)** — `scripts/backup.ts`:
+
+```powershell
+npm run backup                                   # backups/<zaman damgası>/ → db.sqlite + storage/ + manifest.json
+npm run backup -- --restore backups/<klasör>     # geri yükleme (önce uygulamayı durdurun)
+```
+
+**Üretim (PostgreSQL)** — `pg_dump` / `pg_restore` (istemci sürümü sunucu sürümünden eski olmamalı):
+
+```bash
+# Yedek: özel (sıkıştırılmış) biçim + dosyalar
+pg_dump -Fc --no-owner --no-acl "$DATABASE_URL" > gamejam-$(date +%F).dump
+tar -czf storage-$(date +%F).tar.gz storage/
+
+# Geri yükleme (uygulama durdurulmuş olmalı): mevcut nesneleri silip yedekten kurar
+pg_restore --clean --if-exists --no-owner --no-acl -d "$DATABASE_URL" gamejam-2026-12-14.dump
+tar -xzf storage-2026-12-14.tar.gz
+npx prisma migrate deploy --schema prisma/postgres/schema.prisma   # yedekten sonra eklenen migrasyonlar varsa uygular
+```
+
+- Render: `DATABASE_URL` olarak veritabanının **External Database URL** değerini kullanın (panel › veritabanı › Connections). Ücretli planlarda Render ayrıca günlük otomatik yedek ve zamana dönüş (PITR) sunar.
+- Düzenli yedek için aynı komutları sistem cron'una / zamanlanmış göreve bağlayın ve dökümü sunucu dışında saklayın; geri yüklemeyi ayrı bir veritabanında periyodik olarak deneyin.
+- Yedekler kişisel veri (transkript, iletişim bilgisi) içerir: şifreli saklayın, saklama süresi politikasını (Sistem yönetimi › Veri saklama) yedeklere de uygulayın.
 
 ## Canlıya alma (üretim) — Render
 
@@ -86,7 +127,7 @@ Depo kökündeki [`render.yaml`](render.yaml) bir Render Blueprint'idir: web ser
 2. Render şunları otomatik yapar:
    - Derleme: `npm ci && npm run build:render` (PostgreSQL şemasını üretir, Prisma istemcisini PostgreSQL için oluşturur, `next build`)
    - Başlatma: `npm run start:render` → `prisma migrate deploy` (PostgreSQL migrasyonları, `prisma/postgres/migrations`) → `prisma/boot.ts` → `next start`
-   - `SESSION_SECRET` Render tarafından rastgele üretilir; `DATABASE_URL` veritabanından bağlanır. Depoda gizli bilgi yoktur.
+   - `SESSION_SECRET` ve `CRON_SECRET` Render tarafından rastgele üretilir; `DATABASE_URL` veritabanından bağlanır. Depoda gizli bilgi yoktur.
    - HTTPS ve TLS sertifikası Render tarafından sağlanır; `APP_URL` verilmezse Render'ın `RENDER_EXTERNAL_URL` değeri kullanılır.
 3. İlk açılışta veritabanı boş olduğu için `prisma/boot.ts` sentetik demo verisini yükler (5 örnek etkinlik, demo hesaplar).
 4. `master` dalına her push otomatik yeniden dağıtım başlatır.
@@ -96,7 +137,7 @@ Depo kökündeki [`render.yaml`](render.yaml) bir Render Blueprint'idir: web ser
 Üretim provası yerelde yapılabilir (Docker): `TEST_DATABASE_URL=postgresql://… npm test` ve sunucu açıkken `E2E_BASE_URL=http://… npm run test:e2e`.
 
 **Ücretsiz plan sınırlılıkları** (bilinçli tercih, sunum/değerlendirme ortamı):
-- Servis 15 dakika istek almazsa uyur; ilk istek ~1 dakika sürebilir.
+- Servis 15 dakika istek almazsa uyur; ilk istek ~1 dakika sürebilir. Uyurken süreç içi zamanlayıcı da durur: planlı duyuruların tam zamanında çıkması için `/api/cron`'u harici bir zamanlayıcıyla (GitHub Actions, cron-job.org; ücretli planda `render.yaml`'daki Cron Job) tetikleyin.
 - Kalıcı disk yoktur: kullanıcıların sonradan yüklediği dosyalar (transkript, oyun ZIP'i, medya) yeniden başlatmada silinir.
   Veritabanı kayıtları kalıcıdır; sentetik demo transkriptleri her açılışta `prisma/boot.ts` tarafından kayıtlı verilerden yeniden üretilir.
 - Ücretsiz PostgreSQL 30 gün sonra sona erer; yeni veritabanı oluşturulup servis yeniden başlatılınca demo verisi kendiliğinden yüklenir.

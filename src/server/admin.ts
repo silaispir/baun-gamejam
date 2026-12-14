@@ -79,7 +79,7 @@ export async function createEventAction(_: Prev, fd: FormData): R {
           ...(theme ? { primaryColor: theme.primaryColor, accentColor: theme.accentColor, bgColor: theme.bgColor, textColor: theme.textColor, font: theme.font, layout: theme.layout, logoUrl: theme.logoUrl, coverUrl: theme.coverUrl, backgroundUrl: theme.backgroundUrl } : DEFAULT_THEME) } });
         if (faqs.length) await tx.faq.createMany({ data: faqs.map((f) => ({ eventId: ev.id, question: f.question, answer: f.answer, order: f.order })) });
         if (fields.length) await tx.formField.createMany({ data: fields.map((f) => ({ eventId: ev.id, key: f.key, label: f.label, type: f.type, options: f.options, required: f.required, enabled: f.enabled, order: f.order })) });
-        if (criteria.length) await tx.criterion.createMany({ data: criteria.map((c) => ({ eventId: ev.id, scope: c.scope, name: c.name, weight: c.weight, minScore: c.minScore, maxScore: c.maxScore, order: c.order })) });
+        if (criteria.length) await tx.criterion.createMany({ data: criteria.map((c) => ({ eventId: ev.id, scope: c.scope, source: c.source, category: c.category, name: c.name, weight: c.weight, minScore: c.minScore, maxScore: c.maxScore, order: c.order })) });
         if (rates.length) await tx.rateCard.createMany({ data: rates.map((r) => ({ eventId: ev.id, role: r.role, hourlyRate: r.hourlyRate })) });
       } else {
         await tx.eventTheme.create({ data: { eventId: ev.id, version: 1, isActive: true, ...DEFAULT_THEME } });

@@ -1,10 +1,10 @@
 # Test Raporu
 
-Tarih: 2026-12-10 · Sonuç: **37 / 37 birim+entegrasyon**, **26 / 26 uçtan uca**, **performans eşiği karşılandı**
+Tarih: 2026-12-10 · Sonuç: **57 / 57 birim+entegrasyon**, **27 / 27 uçtan uca**, **performans eşiği karşılandı**
 
 | Katman | Komut | Araç | Sonuç | Makine okunur çıktı |
 |---|---|---|---|---|
-| Birim + entegrasyon | `npm test` | Vitest, her çalıştırmada sıfırlanan ayrı `prisma/test.db` | 37 / 37 | `tests/report.json` |
+| Birim + entegrasyon | `npm test` | Vitest, her çalıştırmada sıfırlanan ayrı `prisma/test.db` | 57 / 57 | `tests/report.json` |
 | Uçtan uca (tarayıcı) | `npm run build && npm run test:e2e` | Playwright + kurulu Chrome, ayrı `prisma/e2e.db` (her çalıştırmada sıfırdan sentetik seed, port 3100) | 26 / 26 | `e2e/report.json` |
 | Performans | `npm start` açıkken `npm run test:perf` | `scripts/perf.mjs` (10 uç nokta × 200 istek, 20 eş zamanlı) | Hata 0, tümü p95 ≤ 1000 ms | `tests/perf-report.json`, ayrıntı: [PERFORMANCE.md](PERFORMANCE.md) |
 
@@ -45,26 +45,28 @@ Testler gerçek öğrenci verisi kullanmaz: transkript testleri PDF'i test için
 
 ## Kritik kabul testleri eşlemesi
 
+"kabul" = `tests/kabul.test.ts` (gerçek sunucu fonksiyonları ve rota işleyicileri test veritabanında çağrılır).
+
 | No | Beklenen | Doğrulama |
 |---|---|---|
-| 01 | Mükerrer başvuru engellenir | db-rules #1 (DB unique) + başvuru action kontrolü |
+| 01 | Mükerrer başvuru engellenir | db-rules #1 (DB unique) + kabul #01 (`submitApplication`) |
 | 02 | Son kontenjanda iki eş zamanlı kabul kotayı aşmaz | business "son kontenjan" |
-| 03 | Önceki ret tanınır | Başvuruda `previouslyRejected`; seed'de 2025 retleri 2027 başvurularında işaretli |
-| 04 | E-posta hatasında kabul korunur, tekrar gönderilir | business #04 + outbox yeniden deneme (`MAIL_SIMULATE_FAILURE=1` ile elle) |
+| 03 | Önceki ret tanınır | kabul #03 (hesap ve öğrenci no üzerinden `previouslyRejected`) |
+| 04 | E-posta hatasında kabul korunur, tekrar gönderilir | business #04 + kabul #04 (`processOutbox` yeniden deneme) |
 | 05 | Geçici kimlik yeniden kullanılamaz | db-rules #5 |
-| 06–07 | Başkasının transkriptine / yetkisiz etkinliğe erişim yok | Playwright `kimlik-yetki.spec.ts` (yetkisiz sayfa + API 403) + elle 403 |
-| 08–09 | Süresi dolmuş QR ve mükerrer yoklama reddedilir | `joinByQr` süre kontrolü + db-rules #9 |
+| 06–07 | Başkasının transkriptine / yetkisiz etkinliğe erişim yok | kabul #06 (`/api/files/[id]` GET) + Playwright `kimlik-yetki.spec.ts` |
+| 08–09 | Süresi dolmuş QR ve mükerrer yoklama reddedilir | kabul #08, #09 (`joinByQr`, eş zamanlı dahil) + db-rules #9 |
 | 10 | Yetersiz tasarımcıda tutarsız takım yok | business #10 |
 | 11 | Tema erken okunamaz | Playwright: `/api/events/:id/jam-theme` → `theme:null` (`getJamTheme`) |
-| 12 | Ayrılan üyenin yetkileri güncellenir | `leftAt` + rol pasif → `requireTeamAccess` reddeder |
-| 13 | Süre sonrası teslim engellenir | `deadlineOf` sunucu kontrolü |
-| 14 | Başka jürinin puanı değiştirilemez | `juryId` oturumdan; SUBMITTED kilidi |
-| 15 | Hatalı ağırlıklar reddedilir | Kriter Zod şeması (ağırlık > 0, min < max) |
-| 16–17 | Onaylı hakediş korunur, düzeltme denetlenir | Payout snapshot + `PAYOUT_CORRECTION` audit |
+| 12 | Ayrılan üyenin yetkileri güncellenir | kabul #12 (`memberLeft` → `requireTeamAccess` reddeder) |
+| 13 | Süre sonrası teslim engellenir | kabul #13 (yükleme, düzenleme, kesin sürüm; 2 test) |
+| 14 | Başka jürinin puanı değiştirilemez | kabul #14 (`saveReview`; SUBMITTED kilidi) |
+| 15 | Hatalı ağırlıklar reddedilir | kabul #15 (jüri ve seçim kriterleri) |
+| 16–17 | Onaylı hakediş korunur, düzeltme denetlenir | kabul #16, #17 (tarife değişimi + `AuditLog`) |
 | 18 | Başkasının ücreti okunamaz | `hakedis` yalnızca `userId = me`; Playwright eğitmen senaryosu |
-| 19 | Zararlı/izinsiz dosya reddedilir | magic byte + imza taraması + ZIP beyaz listesi |
+| 19 | Zararlı/izinsiz dosya reddedilir | kabul #19 (`saveUpload`, oyun paketi, `extractHtml5`; 3 test) |
 | 20 | Yeni tema eskiyi etkilemez | db-rules #20 |
-| 21 | GitHub kesintisinde sistem çalışır | 5 sn timeout + önbellek + zarif hata |
+| 21 | GitHub kesintisinde sistem çalışır | kabul #21 (ağ hatası / 500, önbellek korunur) |
 | 22 | İptal belge geçersiz | Playwright: doğrulama sayfası + PDF 410 |
-| 23 | HTML5 oyun izole | ayrı origin + sandbox iframe + CSP sandbox |
-| 24 | Eş zamanlı oylar tutarlı | db-rules #24 |
+| 23 | HTML5 oyun izole | kabul #23 (`/play` yanıtında sandbox CSP) + ayrı origin, sandbox iframe |
+| 24 | Eş zamanlı oylar tutarlı | db-rules #24 + kabul #24 (`castVote` eş zamanlı; 2 test) |

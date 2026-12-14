@@ -11,6 +11,8 @@ export const attendanceConfigSchema = z.object({
   lateCountsAs: z.number().min(0).max(1).default(0.5),
   excusedCountsAs: z.number().min(0).max(1).default(1),
   warnBelow: z.number().min(0).max(100).default(80),
+  /** Oturum başlangıcından kaç dakika sonra QR ile gelen "geç katıldı" sayılır. */
+  lateAfterMin: z.number().int().min(0).max(240).default(15),
 });
 export const teamConfigSchema = z.object({
   teamCount: z.number().int().min(1).max(200),

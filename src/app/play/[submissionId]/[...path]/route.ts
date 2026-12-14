@@ -2,6 +2,8 @@ import { readFile } from "node:fs/promises";
 import { db } from "@/lib/db";
 import { GAME_CSP, MIME_BY_EXT, resolveGameFile, isValidSubmissionId } from "@/lib/game-sandbox";
 import { effectiveFinalVersion } from "@/server/game-utils";
+import { limitOr429 } from "@/lib/ratelimit";
+import { clientIp } from "@/lib/request";
 
 /**
  * Çıkarılmış HTML5 oyun dosyalarını servis eder. ANONİMDİR: çerez okumaz/yazmaz.
@@ -20,6 +22,9 @@ const baseHeaders = {
 const fail = (status: number, msg: string) => new Response(msg, { status, headers: { ...baseHeaders, "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
 
 export async function GET(_req: Request, { params }: { params: Promise<{ submissionId: string; path: string[] }> }) {
+  // Bir oyun paketi en çok 500 dosya içerir; sınır normal oynanışı etkilemez, toplu taramayı keser.
+  const limited = await limitOr429(`play:${await clientIp()}`, 3000, 300, baseHeaders);
+  if (limited) return limited;
   const { submissionId, path: segs } = await params;
   if (!isValidSubmissionId(submissionId)) return fail(404, "Bulunamadı");
   const target = resolveGameFile(submissionId, segs ?? []);

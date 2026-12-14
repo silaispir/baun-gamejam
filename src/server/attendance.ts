@@ -17,8 +17,6 @@ import { appUrl } from "@/lib/app-url";
 
 type R = ActionResult<unknown>;
 
-export const LATE_AFTER_MIN = 15;
-
 // ───────── Paylaşılan istatistik (sertifika/rapor modülleri de kullanır) ─────────
 
 export type AttendanceStat = { userId: string; name: string; rate: number; present: number; late: number; excused: number; absent: number; total: number; meets: boolean };
@@ -99,7 +97,8 @@ export async function joinByQr(_: R | null, fd: FormData): Promise<R> {
     const role = await db.eventRole.findFirst({ where: { eventId: s.eventId, userId: user.id, role: "PARTICIPANT", active: true } });
     if (!role) throw new ForbiddenError("Bu etkinlikte aktif katılımcı değilsiniz.");
     const now = new Date();
-    const status = now.getTime() > s.startsAt.getTime() + LATE_AFTER_MIN * 60e3 ? "LATE" : "PRESENT";
+    const { lateAfterMin } = await getAttendanceConfig(s.eventId); // etkinlik ayarı (varsayılan 15 dk)
+    const status = now.getTime() > s.startsAt.getTime() + lateAfterMin * 60e3 ? "LATE" : "PRESENT";
     try {
       await db.$transaction(async (tx) => {
         const a = await tx.attendance.create({ data: { sessionId: s.id, userId: user.id, status, method: "QR", markedAt: now } });
@@ -161,11 +160,13 @@ export async function saveAttendanceConfig(_: R | null, fd: FormData): Promise<R
       warnBelow: z.coerce.number().min(0).max(100),
       latePct: z.coerce.number().min(0).max(100),
       excusedPct: z.coerce.number().min(0).max(100),
+      lateAfterMin: z.coerce.number().int("Geç sayılma süresi tam sayı olmalı.").min(0).max(240, "Geç sayılma süresi 0-240 dk olmalı.").optional(),
     }).parse(formObj(fd));
     const ctx = await eventAction(d.eventId, ["ORGANIZER"]);
     assertNotArchived(ctx.event);
     if (d.warnBelow < d.threshold) throw new AppError("Uyarı eşiği, devam koşulundan küçük olamaz.");
-    const cfg = attendanceConfigSchema.parse({ threshold: d.threshold, warnBelow: d.warnBelow, lateCountsAs: d.latePct / 100, excusedCountsAs: d.excusedPct / 100 });
+    const prev = parseCfg(attendanceConfigSchema, ctx.event.attendanceConfig);
+    const cfg = attendanceConfigSchema.parse({ threshold: d.threshold, warnBelow: d.warnBelow, lateCountsAs: d.latePct / 100, excusedCountsAs: d.excusedPct / 100, lateAfterMin: d.lateAfterMin ?? prev.lateAfterMin });
     const old = ctx.event.attendanceConfig;
     await db.event.update({ where: { id: d.eventId }, data: { attendanceConfig: JSON.stringify(cfg) } });
     await audit({ actorId: ctx.user.id, eventId: d.eventId, action: "ATTENDANCE_CONFIG", entity: "Event", entityId: d.eventId, data: { old, new: cfg } });

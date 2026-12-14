@@ -38,7 +38,10 @@ Etkinlik temasında seçilen yazı tipi yalnızca o etkinliğin başlıklarına 
 
 ## Panel navigasyonu
 
-- **İskelet (`PanelShell`)**: solda koyu lacivert (`#0b1120`) yan menü, sağda üst çubuk + içerik. Yan menü `md` (768px) ve üstünde sabit; altında üst çubuktaki ☰ düğmesiyle açılan çekmece (Esc / arka plan tıklamasıyla kapanır).
+- **Kimlik:** panel de genel siteyle aynı dünyadadır (`.panel-world`): kâğıt zemin, mürekkep ana renk, mercan vurgu, hap düğmeler. Izgaradaki kartlar sırayla yükselir, ilerleme çubukları dolarak gelir, yan menü bağlantıları sırayla belirir.
+- **Panel ana sayfası:** mürekkep karşılama alanı (kelime kelime yükselen selamlama, rol etiketleri, sayarak gelen rakamlar, 3B jam küpü), mercan "sıradaki adım" kartı (en acil iş: davet onayı, e-posta doğrulama, bildirim, çalışma alanı ya da başvuru), etkinlik temasının rengini taşıyan çalışma alanı kartları (beş aşama sırayla dolar) ve geri sayımlı açık başvurular.
+- **Panel sayfa düzeni:** her sayfa tek bir mürekkep panelle (`.ink-panel`: sayfanın en önemli durumu, büyük rakamlar, geri sayım) açılır; altında numaralı bölüm başlıkları (`.sec-head`), asimetrik ızgaralar, zaman çizgileri (`.tl`), karolar (`.tile`), kanban sütunları (`.kan-col`) ve en fazla bir mercan eylem kartı (`.next-card`) yer alır. Sayfa başlığı yükselerek gelir, altındaki mercan çizgi çizilir; gösterge rakamları sayarak gelir; sekmeler hap biçimindedir.
+- **İskelet (`PanelShell`)**: solda mürekkep (`#14110f`, noktalı) yan menü, sağda üst çubuk + içerik. Yan menü `md` (768px) ve üstünde sabit; altında üst çubuktaki ☰ düğmesiyle açılan çekmece (Esc / arka plan tıklamasıyla kapanır).
 - **Çalışma alanı seçici**: yan menünün başında; "Genel çalışma alanı" ile kullanıcının etkinlikleri arasında geçiş, her etkinliğin güncel aşaması gösterilir.
 - **Süreç grupları**: etkinlik menüsü PDF'teki süreç sırasını izler — Etkinlik → Başvuru ve seçim → Eğitim kampı → Game Jam → Kapanış → Yapılandırma. Gruplar daraltılabilir; yalnızca rolün erişebildiği maddeler listelenir (yetki ayrıca sunucuda denetlenir).
 - **Konum çubuğu (breadcrumb)**: Panel › Etkinlik › Sayfa.
@@ -63,11 +66,12 @@ kartlar 16–20 px köşeli kâğıt kart, birincil düğmeler hap biçimlidir.
 - **Vurgu:** başlık içinde `[[...]]` ile işaretlenen kelime mercan renkte yazılır.
 - **Oyun kapakları (`CoverArt`):** tepe katmanları farklı hızlarda kayar, güneş/ay parlar, gece yıldızlar ve kayan yıldız, gündüz bulut ve kuşlar, tepede zıplayan küçük gezgin; üstüne gelince sahne yakınlaşır ve ışık süzülür. Saf SVG + CSS.
 - **Durum etiketi (`Tag`):** noktalı hap; "şu an bu aşamada" mercan tonda.
-- **Giriş / kayıt:** solda kâğıt panel, küçük jam küpü, başlık ve dört rol; sağda form kâğıt kart içinde.
+- **Giriş / kayıt:** solda mürekkep sahnede jam dünyası (sürüklenebilir), süzülen özellik etiketleri ve başlık; sağda form kâğıt kartta, alanlar sırayla yükselir. Demo hesapları rol simgeli kartlardır: üstüne gelince yükselir, mercan ışık süzülür.
 
 | Bölüm | Ne yapar | Teknik |
 | --- | --- | --- |
-| **Kahraman** | Başlık kelime kelime aşağıdan yükselir, "48 saatte" altına mercan çizgi çekilir. Sağda 3B jam küpü: yüzleri 48 saat, Eskiz, Prototip, Oyun, Takım, Jüri; kendi ekseninde döner, kaydırdıkça devrilir, imlece doğru eğilir. Altında öne çıkan etkinlik şeridi (geri sayım, 5 aşama, başvur). | `WordsIn`, `JamCube` (`sketch.tsx`) — GSAP timeline + ScrollTrigger scrub + `quickTo`; küp gerçek CSS 3B (`preserve-3d`), WebGL yok |
+| **Kahraman** | Başlık kelime kelime aşağıdan yükselir. Sağda **jam dünyası**: kâğıttaki noktalardan kurulan voksel ada (tepe, dere ve şelale, evler, oyun makinesi, zıplayan gezgin, havada süzülen "48"). Üç aşama dalga hâlinde boyanır: Eskiz (kâğıt + mürekkep çizgi + tarama), Prototip (gri kutular), Oyun (renk ve hareket). Aşama düğmeleriyle değiştirilir, baştan kurulabilir; sürükleyince döner, imlece eğilir, kaydırınca dağılır; açık/koyu temaya uyar. Altında öne çıkan etkinlik şeridi. | `WordsIn`, `JamWorld` + `jam-world-data.ts` — three.js dinamik yüklenir, ~900 voksel tek `InstancedBufferGeometry` çizim çağrısı, tüm hareket köşe gölgelendiricisinde; görünmezken döngü durur. WebGL yoksa CSS `JamCube`; hareketi azalt tercihinde bitmiş dünya tek kare |
+| **Kayan şerit** | Mercan bant üstünde jam'in adımları kayar; üstüne gelince durur. | Saf CSS (`.marquee`) |
 | **Manifesto + rakamlar** | Platformun özeti; kaydırdıkça kelimeler soluktan mürekkebe dolar. Altında dört kutulu rakam şeridi (başvuru, takım, yayınlanan oyun, etkinlik) gerçek verilerle sayarak gelir. | `ScrubText` (ScrollTrigger scrub), `CountUp` |
 | **Süreç şeridi** | Geniş ekranda bölüm sabitlenir, beş durak yatay kayar, üstteki mercan çizgi dolar, durak numaraları belirir. Gerçek tarihler ve "şu an bu aşamada" etiketi etkinlik takviminden gelir. | `StageTrack` — `pin` + `containerAnimation`; dar ekranda ve hareketi azalt tercihinde dikey liste |
 | **Jam stüdyosu** | (değişmedi) Örnek takımın 48 saati: eskiz → prototip → oyun, sarılabilir zaman çizelgesi. | `JamStudio.tsx` |

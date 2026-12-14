@@ -27,7 +27,7 @@ export function countOccupied(client: DbLike, eventId: string, category: string)
  * Eşzamanlılık: transaction başında etkinlik satırı yazma kilidiyle serileştirilir; ayrıca güncellemeden sonra
  * tekrar sayım yapılır ve kota aşıldıysa rollback edilir. SMTP hatası kaydı geri almaz (outbox deseni).
  */
-export async function acceptApplication(appId: string, actorId: string, reason?: string | null, expectEventId?: string) {
+export async function acceptApplication(appId: string, actorId: string | null, reason?: string | null, expectEventId?: string) {
   const result = await db.$transaction(async (tx) => {
     const pre = await tx.application.findUnique({ where: { id: appId }, select: { eventId: true } });
     if (!pre || (expectEventId && pre.eventId !== expectEventId)) throw new NotFoundError("Başvuru bulunamadı.");
@@ -119,8 +119,8 @@ export async function expireInvitations(eventId: string) {
   return n;
 }
 
-/** Boş kontenjan varsa en yüksek puanlı yedeği davet eder. Davet edilen başvuru kimliğini ya da null döner. */
-export async function inviteNextFromWaitlist(eventId: string, category: Category, actorId: string) {
+/** Boş kontenjan varsa en yüksek puanlı yedeği davet eder. Davet edilen başvuru kimliğini döner. actorId null: zamanlanmış iş (sistem). */
+export async function inviteNextFromWaitlist(eventId: string, category: Category, actorId: string | null) {
   const event = await db.event.findUnique({ where: { id: eventId } });
   if (!event) throw new NotFoundError("Etkinlik bulunamadı.");
   if ((await countOccupied(db, eventId, category)) >= quotaOf(event, category)) throw new AppError("Bu kategoride boş kontenjan yok.");

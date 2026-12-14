@@ -110,9 +110,9 @@ export default async function EventOverview({ params, searchParams }: { params: 
 
   return (
     <>
-      <section className="relative mb-8 overflow-hidden rounded-2xl border border-white/10 bg-[#0b1120] text-white shadow-pop" aria-label="Etkinlik özeti">
+      <section className="relative mb-8 overflow-hidden rounded-2xl border border-white/10 bg-[#14110f] text-white shadow-pop" aria-label="Etkinlik özeti">
         <EventStage seed={event.id} primary={theme.primaryColor} accent={theme.accentColor} />
-        <div className="pointer-events-none absolute inset-y-0 left-0 w-full bg-gradient-to-r from-[#0b1120] via-[#0b1120]/80 to-transparent sm:w-3/4" aria-hidden />
+        <div className="pointer-events-none absolute inset-y-0 left-0 w-full bg-gradient-to-r from-[#14110f] via-[#14110f]/80 to-transparent sm:w-3/4" aria-hidden />
         <div className="relative grid items-end gap-6 px-6 pb-14 pt-7 sm:px-8 lg:grid-cols-[minmax(0,1fr)_auto]">
           <div className="min-w-0">
             <span className="inline-flex items-center gap-2 rounded-md border border-white/15 bg-white/[0.06] px-2.5 py-1 font-mono text-[10.5px] uppercase tracking-[0.16em] text-white/80 backdrop-blur">
@@ -272,7 +272,7 @@ function MyTile({ href, icon, label, value, note, tone, progress }: { href: stri
         <span className="icon-chip h-7 w-7 group-hover:text-fg"><Icon name={icon} className="h-3.5 w-3.5" /></span>
       </div>
       <p className="mt-3 truncate font-display text-2xl font-semibold tracking-tight">{value}</p>
-      {progress !== undefined && <div className="mt-2 h-1 overflow-hidden rounded-full bg-surface-2"><div className={`h-full rounded-full ${BAR[tone]}`} style={{ width: `${Math.max(2, Math.min(100, progress))}%` }} /></div>}
+      {progress !== undefined && <div className="mt-2 h-1 overflow-hidden rounded-full bg-surface-2"><div className={`bar-fill h-full rounded-full ${BAR[tone]}`} style={{ width: `${Math.max(2, Math.min(100, progress))}%` }} /></div>}
       <p className={`mt-2 text-xs ${TONE[tone]}`}>{note}</p>
     </Link>
   );
