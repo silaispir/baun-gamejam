@@ -177,10 +177,13 @@ export async function approvePayout(_: R | null, fd: FormData): Promise<R> {
     const ctx = await eventAction(d.eventId, ["ORGANIZER"]);
     assertNotArchived(ctx.event);
     const p = await loadPayout(d.eventId, d.payoutId);
-    const r = await db.payout.updateMany({ where: { id: p.id, status: "PENDING" }, data: { status: "APPROVED" } });
-    if (r.count !== 1) throw new AppError("Hakediş zaten onaylanmış veya durumu değişmiş.");
-    await db.notification.create({ data: { userId: p.userId, title: "Hakedişiniz onaylandı", body: `«${p.session.title}» için ${fmtMoney(p.amount)} hakediş onaylandı.`, link: `/panel/e/${d.eventId}/hakedis` } });
-    await audit({ actorId: ctx.user.id, eventId: d.eventId, action: "PAYOUT_APPROVE", entity: "Payout", entityId: p.id, data: { amount: p.amount } });
+    // Onay + bildirim + denetim kaydı TEK transaction: denetim kaydı yazılamazsa onay da geri alınır
+    await db.$transaction(async (tx) => {
+      const r = await tx.payout.updateMany({ where: { id: p.id, status: "PENDING" }, data: { status: "APPROVED" } });
+      if (r.count !== 1) throw new AppError("Hakediş zaten onaylanmış veya durumu değişmiş.");
+      await tx.notification.create({ data: { userId: p.userId, title: "Hakedişiniz onaylandı", body: `«${p.session.title}» için ${fmtMoney(p.amount)} hakediş onaylandı.`, link: `/panel/e/${d.eventId}/hakedis` } });
+      await audit({ actorId: ctx.user.id, eventId: d.eventId, action: "PAYOUT_APPROVE", entity: "Payout", entityId: p.id, data: { amount: p.amount } }, tx);
+    });
     paths(d.eventId);
     return { ok: true, message: "Hakediş onaylandı." };
   });
@@ -193,12 +196,15 @@ export async function approveAllPending(_: R | null, fd: FormData): Promise<R> {
     const ctx = await eventAction(d.eventId, ["ORGANIZER"]);
     assertNotArchived(ctx.event);
     const pend = await db.payout.findMany({ where: { status: "PENDING", session: { eventId: d.eventId } }, select: { id: true, userId: true, amount: true } });
-    let n = 0;
-    for (const p of pend) {
-      const r = await db.payout.updateMany({ where: { id: p.id, status: "PENDING" }, data: { status: "APPROVED" } });
-      n += r.count;
-    }
-    await audit({ actorId: ctx.user.id, eventId: d.eventId, action: "PAYOUT_APPROVE_ALL", entity: "Payout", data: { count: n } });
+    const n = await db.$transaction(async (tx) => {
+      let k = 0;
+      for (const p of pend) {
+        const r = await tx.payout.updateMany({ where: { id: p.id, status: "PENDING" }, data: { status: "APPROVED" } });
+        k += r.count;
+      }
+      await audit({ actorId: ctx.user.id, eventId: d.eventId, action: "PAYOUT_APPROVE_ALL", entity: "Payout", data: { count: k } }, tx);
+      return k;
+    });
     paths(d.eventId);
     return { ok: true, message: `${n} hakediş onaylandı.` };
   });
@@ -217,10 +223,12 @@ export async function markPaid(_: R | null, fd: FormData): Promise<R> {
     const p = await loadPayout(d.eventId, d.payoutId);
     const paidAt = new Date(`${d.paidAt}T12:00:00+03:00`);
     if (isNaN(paidAt.getTime()) || paidAt.getTime() > Date.now() + 864e5) throw new AppError("Ödeme tarihi geçersiz veya gelecekte.");
-    const r = await db.payout.updateMany({ where: { id: p.id, status: "APPROVED" }, data: { status: "PAID", paidAt, paymentNote: d.paymentNote } });
-    if (r.count !== 1) throw new AppError("Yalnızca onaylanmış hakediş ödendi olarak işaretlenebilir.");
-    await db.notification.create({ data: { userId: p.userId, title: "Hakedişiniz ödendi", body: `«${p.session.title}» için ${fmtMoney(p.amount)} ödeme yapıldı.`, link: `/panel/e/${d.eventId}/hakedis` } });
-    await audit({ actorId: ctx.user.id, eventId: d.eventId, action: "PAYOUT_PAID", entity: "Payout", entityId: p.id, data: { amount: p.amount } });
+    await db.$transaction(async (tx) => {
+      const r = await tx.payout.updateMany({ where: { id: p.id, status: "APPROVED" }, data: { status: "PAID", paidAt, paymentNote: d.paymentNote } });
+      if (r.count !== 1) throw new AppError("Yalnızca onaylanmış hakediş ödendi olarak işaretlenebilir.");
+      await tx.notification.create({ data: { userId: p.userId, title: "Hakedişiniz ödendi", body: `«${p.session.title}» için ${fmtMoney(p.amount)} ödeme yapıldı.`, link: `/panel/e/${d.eventId}/hakedis` } });
+      await audit({ actorId: ctx.user.id, eventId: d.eventId, action: "PAYOUT_PAID", entity: "Payout", entityId: p.id, data: { amount: p.amount } }, tx);
+    });
     paths(d.eventId);
     return { ok: true, message: "Ödendi olarak işaretlendi." };
   });
@@ -244,13 +252,16 @@ export async function correctPayout(_: R | null, fd: FormData): Promise<R> {
     const hourlyRate = tlToKurus(d.hourlyTl);
     const amount = payoutAmount(d.minutes, hourlyRate);
     if (p.minutes === d.minutes && p.hourlyRate === hourlyRate) throw new AppError("Değer değişmedi.");
-    const r = await db.payout.updateMany({ where: { id: p.id, status: "APPROVED" }, data: { minutes: d.minutes, hourlyRate, amount } });
-    if (r.count !== 1) throw new AppError("Hakediş durumu değişmiş; sayfayı yenileyin.");
-    await audit({
-      actorId: ctx.user.id, eventId: d.eventId, action: "PAYOUT_CORRECTION", entity: "Payout", entityId: p.id,
-      data: { old: { minutes: p.minutes, hourlyRate: p.hourlyRate, amount: p.amount }, new: { minutes: d.minutes, hourlyRate, amount }, reason: d.reason },
+    // Düzeltme + gerekçeli denetim kaydı + bildirim TEK transaction: kayıtsız (izlenemeyen) düzeltme oluşamaz
+    await db.$transaction(async (tx) => {
+      const r = await tx.payout.updateMany({ where: { id: p.id, status: "APPROVED" }, data: { minutes: d.minutes, hourlyRate, amount } });
+      if (r.count !== 1) throw new AppError("Hakediş durumu değişmiş; sayfayı yenileyin.");
+      await audit({
+        actorId: ctx.user.id, eventId: d.eventId, action: "PAYOUT_CORRECTION", entity: "Payout", entityId: p.id,
+        data: { old: { minutes: p.minutes, hourlyRate: p.hourlyRate, amount: p.amount }, new: { minutes: d.minutes, hourlyRate, amount }, reason: d.reason },
+      }, tx);
+      await tx.notification.create({ data: { userId: p.userId, title: "Hakedişiniz düzeltildi", body: `«${p.session.title}» hakedişi ${fmtMoney(p.amount)} → ${fmtMoney(amount)} olarak düzeltildi. Gerekçe: ${d.reason}`, link: `/panel/e/${d.eventId}/hakedis` } });
     });
-    await db.notification.create({ data: { userId: p.userId, title: "Hakedişiniz düzeltildi", body: `«${p.session.title}» hakedişi ${fmtMoney(p.amount)} → ${fmtMoney(amount)} olarak düzeltildi. Gerekçe: ${d.reason}`, link: `/panel/e/${d.eventId}/hakedis` } });
     paths(d.eventId);
     return { ok: true, message: `Düzeltildi: ${fmtMoney(p.amount)} → ${fmtMoney(amount)}.` };
   });

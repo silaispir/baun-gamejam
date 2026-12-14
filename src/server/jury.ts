@@ -7,6 +7,8 @@ import { formObj } from "@/lib/validators";
 import { audit } from "@/lib/audit";
 import { db } from "@/lib/db";
 import { rateLimit } from "@/lib/ratelimit";
+import { queueEmail, kickOutbox } from "@/lib/mail";
+import { appUrl } from "@/lib/app-url";
 import { effectiveFinalVersion } from "./game-utils";
 import { eligibleGames, loadResults } from "./results";
 
@@ -108,6 +110,10 @@ export async function saveCriterion(_: Prev, fd: FormData): R {
       if (scored > 0 && (c.minScore !== d.minScore || c.maxScore !== d.maxScore)) {
         throw new AppError("Bu kriter için puan girilmiş; puan aralığı değiştirilemez.");
       }
+      // Ağırlık, gönderilmiş değerlendirmelerin nihai puanını sessizce değiştirir → gönderim başladıktan sonra kilitlenir
+      if (Math.abs(c.weight - d.weight) > 1e-9 && (await db.juryReview.count({ where: { status: "SUBMITTED", game: { eventId: d.eventId } } })) > 0) {
+        throw new AppError("Gönderilmiş jüri değerlendirmesi olduğu için kriter ağırlığı değiştirilemez (sonuç puanları değişirdi).");
+      }
       await db.criterion.update({ where: { id: c.id }, data: { name: d.name, weight: d.weight, minScore: d.minScore, maxScore: d.maxScore, order: d.order } });
     } else {
       await db.criterion.create({ data: { eventId: d.eventId, scope: "JURY", name: d.name, weight: d.weight, minScore: d.minScore, maxScore: d.maxScore, order: d.order } });
@@ -140,20 +146,26 @@ export async function remindJury(_: Prev, fd: FormData): R {
     const ctx = await organizerGuard(eventId);
     await rateLimit(`jury-remind:${eventId}`, 5, 3600);
     const { items } = await eligibleGames(eventId);
-    const juries = await db.eventRole.findMany({ where: { eventId, role: "JURY", active: true }, select: { userId: true } });
+    const juries = await db.eventRole.findMany({ where: { eventId, role: "JURY", active: true, user: { isActive: true } }, select: { userId: true, user: { select: { name: true, email: true } } } });
     const submitted = await db.juryReview.findMany({ where: { status: "SUBMITTED", game: { eventId } }, select: { juryId: true, gameId: true } });
     let sent = 0;
     for (const j of juries) {
       const done = new Set(submitted.filter((s) => s.juryId === j.userId).map((s) => s.gameId));
       const missing = items.filter((i) => !done.has(i.game.id)).length;
       if (!missing) continue;
-      await db.notification.create({
-        data: { userId: j.userId, title: "Jüri değerlendirmeniz bekleniyor", body: `${ctx.event.name} için ${missing} oyunun değerlendirmesi tamamlanmadı.`, link: `/panel/e/${eventId}/juri` },
+      const body = `${ctx.event.name} için ${missing} oyunun değerlendirmesi tamamlanmadı.`;
+      await db.notification.create({ data: { userId: j.userId, title: "Jüri değerlendirmeniz bekleniyor", body, link: `/panel/e/${eventId}/juri` } });
+      await queueEmail({
+        to: j.user.email, template: "REMINDER", eventId,
+        vars: { name: j.user.name, event: ctx.event.name, title: "Jüri değerlendirmeniz bekleniyor", body, link: `${appUrl()}/panel/e/${eventId}/juri` },
+        fallbackSubject: "Hatırlatma: {{event}} jüri değerlendirmesi",
+        fallbackBody: "Merhaba {{name}},\n\n{{body}}\n\n{{link}}",
       });
       sent++;
     }
+    if (sent) kickOutbox();
     await audit({ actorId: ctx.user.id, eventId, action: "JURY_REMIND", entity: "Event", entityId: eventId, data: { sent } });
-    return { ok: true, message: sent ? `${sent} jüri üyesine hatırlatma gönderildi.` : "Eksik değerlendirmesi olan jüri üyesi yok." };
+    return { ok: true, message: sent ? `${sent} jüri üyesine bildirim ve e-posta ile hatırlatma gönderildi.` : "Eksik değerlendirmesi olan jüri üyesi yok." };
   });
 }
 

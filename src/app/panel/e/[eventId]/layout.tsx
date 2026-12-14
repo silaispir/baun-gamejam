@@ -19,16 +19,16 @@ export default async function EventLayout({ children, params }: { children: Reac
   const at = STEP_INDEX[phase];
   return (
     <div>
-      <div className="mb-8 flex flex-wrap items-center gap-x-6 gap-y-3 rounded-xl border border-border bg-surface px-4 py-3 shadow-card">
-        <p className="basis-full text-[13px] sm:hidden">{at === -1 ? <Badge tone="gray">{phase === "DRAFT" ? "Taslak" : "Henüz başlamadı"}</Badge> : at > 4 ? <span className="font-medium text-success">Tüm aşamalar tamamlandı</span> : <><span className="font-mono text-[11px] text-muted">Aşama {at + 1}/5 · </span><span className="font-medium text-brand">{STEPS[at]}</span></>}</p>
+      <div className="phase-bar mb-8 flex flex-wrap items-center gap-x-6 gap-y-3 rounded-full border border-fg/10 bg-surface px-3 py-2 max-sm:rounded-2xl max-sm:px-4 max-sm:py-3">
+        <p className="basis-full text-[13px] sm:hidden">{at === -1 ? <Badge tone="gray">{phase === "DRAFT" ? "Taslak" : "Henüz başlamadı"}</Badge> : at > 4 ? <span className="font-medium text-success">Tüm aşamalar tamamlandı</span> : <><span className="font-mono text-[11px] text-muted">Aşama {at + 1}/5 · </span><span className="font-semibold text-[rgb(var(--coral-text))]">{STEPS[at]}</span></>}</p>
         <ol className="hidden min-w-0 basis-full items-center gap-1 overflow-x-auto [scrollbar-width:none] sm:flex xl:basis-0 xl:flex-1" aria-label="Etkinlik aşamaları">
           {STEPS.map((s, i) => {
             const done = i < at, now = i === at;
             return (
               <li key={s} className="flex shrink-0 items-center gap-1" aria-current={now ? "step" : undefined}>
-                <span className={clsx("flex items-center gap-1.5 rounded-md px-2 py-1 text-[12.5px]", now ? "bg-brand/[0.08] font-medium text-brand" : done ? "text-fg/80" : "text-muted/70")}>
+                <span className={clsx("flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12.5px]", now ? "phase-now bg-[rgb(var(--coral))] font-semibold text-[rgb(var(--mark-ink))]" : done ? "text-fg/80" : "text-muted/70")}>
                   <span className={clsx("grid h-[18px] w-[18px] place-items-center rounded-full border font-mono text-[9.5px]",
-                    done ? "border-success bg-success text-white" : now ? "border-brand bg-brand text-white" : "border-border text-muted")}>
+                    done ? "border-success bg-success text-white" : now ? "border-[rgb(var(--mark-ink))] bg-[rgb(var(--mark-ink))] text-[rgb(var(--coral))]" : "border-border text-muted")}>
                     {done ? <Check className="h-2.5 w-2.5" strokeWidth={3} /> : i + 1}
                   </span>
                   {s}

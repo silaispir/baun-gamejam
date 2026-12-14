@@ -10,7 +10,7 @@ import { hashPassword, issueToken } from "@/lib/auth";
 import { tempPassword } from "@/lib/crypto";
 import { kickOutbox, queueEmail } from "@/lib/mail";
 import { fileUrl, saveUpload } from "@/lib/files";
-import { attendanceConfigSchema, certificateConfigSchema, selectionConfigSchema, visibilityConfigSchema } from "@/lib/settings";
+import { attendanceConfigSchema, certificateConfigSchema, parseCfg, selectionConfigSchema, visibilityConfigSchema } from "@/lib/settings";
 import { slugSchema, parseSchedule } from "@/components/events/schedule";
 import { LAYOUTS, THEME_FONTS, contrast, DEFAULT_THEME } from "@/components/events/theme";
 
@@ -94,7 +94,9 @@ export async function updateConfigAction(_: Prev, fd: FormData): R {
       const v = selectionConfigSchema.parse({ priorityYears: [...new Set(years)], priorityBonus: num(0, 100).parse(raw.priorityBonus), rejectedBonus: num(0, 100).parse(raw.rejectedBonus) });
       data = { selectionConfig: JSON.stringify(v) };
     } else if (kind === "attendance") {
-      const v = attendanceConfigSchema.parse({ threshold: num(0, 100).parse(raw.threshold), lateCountsAs: num(0, 1).parse(raw.lateCountsAs), excusedCountsAs: num(0, 1).parse(raw.excusedCountsAs), warnBelow: num(0, 100).parse(raw.warnBelow) });
+      const lateAfterMin = raw.lateAfterMin == null || raw.lateAfterMin === "" ? parseCfg(attendanceConfigSchema, ctx.event.attendanceConfig).lateAfterMin : num(0, 240).parse(raw.lateAfterMin);
+      if (!Number.isInteger(lateAfterMin)) throw new AppError("Geç sayılma süresi tam sayı (dakika) olmalı.");
+      const v = attendanceConfigSchema.parse({ threshold: num(0, 100).parse(raw.threshold), lateCountsAs: num(0, 1).parse(raw.lateCountsAs), excusedCountsAs: num(0, 1).parse(raw.excusedCountsAs), warnBelow: num(0, 100).parse(raw.warnBelow), lateAfterMin });
       if (v.warnBelow < v.threshold) throw new AppError("Uyarı eşiği, devam eşiğinden küçük olamaz.");
       data = { attendanceConfig: JSON.stringify(v) };
     } else if (kind === "certificate") {

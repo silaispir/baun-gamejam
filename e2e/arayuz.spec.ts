@@ -75,6 +75,16 @@ test.describe("Arayüz (madde 25)", () => {
     await expect.poll(lastX).toBeLessThan(before - 300);
   });
 
+  test("jam dünyası aşama düğmeleriyle değişir, yatay taşma yapmaz", async ({ page }) => {
+    await page.goto("/");
+    const steps = page.getByRole("group", { name: "Dünyanın aşaması" });
+    await expect(page.locator(".jam-world[data-ready]")).toBeVisible();
+    await steps.getByRole("button", { name: /Prototip/ }).click();
+    await expect(steps.getByRole("button", { name: /Prototip/ })).toHaveAttribute("aria-pressed", "true");
+    await expect(page.getByText("Gri kutular oynanır hâle gelir.")).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+  });
+
   test("jam stüdyosu tanıtımı duraklatılır ve zaman çizelgesi klavyeyle sarılır", async ({ page }) => {
     await page.goto("/");
     const studio = page.getByRole("region", { name: /48 saatte fikirden oynanabilir oyuna/ });

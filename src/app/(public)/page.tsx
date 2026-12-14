@@ -9,7 +9,8 @@ import { loadTheme } from "@/components/events/data";
 import { GameCard } from "@/components/games/GameCard";
 import { resultsVisible } from "@/server/game-utils";
 import { JamStudio } from "@/components/home/JamStudio";
-import { JamCube, Tag, ScrubText, StageTrack, WordsIn, type Stage } from "@/components/home/sketch";
+import { ScrubText, StageTrack, WordsIn, type Stage } from "@/components/home/sketch";
+import { JamWorld } from "@/components/home/JamWorld";
 import { RoleShowcase } from "@/components/home/RoleShowcase";
 import { FeatureBento, FinalCta } from "@/components/home/showcase";
 import { Faq, RollingCountdown } from "@/components/home/interactive";
@@ -24,6 +25,7 @@ const STEPS: Omit<Stage, "when">[] = [
   { title: "Game Jam", text: "Dengeli karma takımlar kurulur, tema açıklanır; oyunlar süre dolmadan sürüm olarak yüklenir.", points: ["Karma takımlar ve tema açılışı", "Sürümlü teslim ve geri sayım", "WebGL oyunlar tarayıcıda"] },
   { title: "Jüri ve belge", text: "Ağırlıklı kriterlerle jüri puanlaması, sonuç ilanı ve QR ile doğrulanabilir belgeler.", points: ["Ağırlıklı kriterlerle puanlama", "Halkın favorisi oylaması", "Doğrulanabilir katılım belgesi"] },
 ];
+const MARQUEE = ["Başvur", "Kampta öğren", "Takımını kur", "48 saat", "Oyununu yayınla", "Jüriye sun", "Belgeni al"];
 const LEVEL_OF: Record<string, number> = { APPLICATION: 0, SELECTION: 1, TRAINING: 2, JAM: 3, JUDGING: 4, COMPLETED: 5, ARCHIVED: 5 };
 const PLATFORM_FAQ = [
   { q: "Takımları kim kuruyor?", a: "Organizatörler, programcı ve tasarımcı dağılımını gözeten otomatik dağıtımla karma takımlar kurar; takımlar arasındaki fark en fazla bir kişidir." },
@@ -74,8 +76,8 @@ export default async function HomePage() {
     <>
       {/* ── Kahraman: dev başlık + 3B jam küpü ── */}
       <section className="relative overflow-hidden">
-        <div className="mx-auto grid max-w-7xl items-center gap-6 px-4 pt-10 sm:px-6 lg:min-h-[calc(100svh-150px)] lg:grid-cols-[1.25fr_0.75fr] lg:pt-6">
-          <div className="flex flex-col">
+        <div className="relative mx-auto max-w-7xl px-4 pt-10 sm:px-6 lg:flex lg:min-h-[calc(100svh-150px)] lg:items-center lg:pt-6">
+          <div className="pointer-events-none relative z-10 flex flex-col lg:w-[50%] [&_a]:pointer-events-auto">
             {featured && (
               <Link href={`/etkinlik/${featured.e.slug}`} className="hero-chip paper-card group w-fit !rounded-full !py-1.5">
                 <span className="live-dot" aria-hidden />
@@ -84,7 +86,7 @@ export default async function HomePage() {
                 <ArrowRight className="nudge h-3.5 w-3.5 text-muted" aria-hidden />
               </Link>
             )}
-            <WordsIn as="h1" now delay={0.1} text="Fikirden oynanabilir oyuna, [[48 saatte.]]" className="mt-7 max-w-[14ch] font-display text-[40px] font-semibold leading-[1.02] tracking-[-0.035em] sm:text-[56px] lg:text-[66px]" />
+            <WordsIn as="h1" now delay={0.1} text="Fikirden oynanabilir oyuna, [[48 saatte.]]" className="mt-7 max-w-[13ch] font-display text-[42px] font-semibold leading-[1] tracking-[-0.04em] sm:text-[60px] lg:text-[76px]" />
             <p className="hero-sub mt-7 max-w-xl text-[17px] leading-relaxed text-muted">
               Balıkesir Üniversitesi Oyun Geliştirme Kampı ve Game Jam&apos;in bütün süreci tek platformda: başvuru ve şeffaf seçim, eğitim kampı ve yoklama, takım kurma, oyun teslimi, jüri ve doğrulanabilir belgeler.
             </p>
@@ -96,12 +98,7 @@ export default async function HomePage() {
               <Link href="/oyunlar" className="btn-ghost pill-btn px-4 py-3.5 text-[15px]">Oyun galerisi <ArrowUpRight className="h-4 w-4" aria-hidden /></Link>
             </div>
           </div>
-          <div className="relative mx-auto -mt-2 lg:mt-0">
-            <JamCube />
-            <span className="cube-tag hidden sm:block left-[0%] top-[16%]" aria-hidden><Tag>Eskiz</Tag></span>
-            <span className="cube-tag hidden sm:block right-[-2%] top-[38%]" style={{ animationDelay: "-1.6s" }} aria-hidden><Tag tone="amber">Prototip</Tag></span>
-            <span className="cube-tag hidden sm:block bottom-[12%] left-[6%]" style={{ animationDelay: "-3.2s" }} aria-hidden><Tag tone="hot">Oynanabilir oyun</Tag></span>
-          </div>
+          <JamWorld className="mt-6 lg:absolute lg:inset-y-0 lg:left-[46%] lg:right-0 lg:mt-0" />
         </div>
         <div className="mx-auto max-w-7xl px-4 pb-16 pt-6 sm:px-6">
           {featured ? <FeaturedPanel f={featured} now={now} /> : (
@@ -109,6 +106,12 @@ export default async function HomePage() {
           )}
         </div>
       </section>
+
+      <div aria-hidden><div className="marquee">
+        <div className="marquee-track font-display text-[20px] font-semibold tracking-[-0.01em] sm:text-[26px]">
+          {[0, 1].map((k) => <ul key={k}>{MARQUEE.map((m) => <li key={m}>{m}</li>)}</ul>)}
+        </div>
+      </div></div>
 
       {/* ── Manifesto + rakamlar ── */}
       <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:py-28" aria-label="Platform özeti">

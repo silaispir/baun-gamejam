@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: "file:./ci.db"
+      SESSION_SECRET: ci-only-secret-not-used-in-production-0123456789
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npx prisma generate
+      - name: Tip kontrolü
+        run: npm run typecheck
+      - name: Birim + entegrasyon testleri (Vitest, ayrı test.db)
+        run: npm test
+      # Bağımlılık güvenlik taraması: yüksek/kritik açıklar raporlanır; yukarı akış düzeltmesi beklenirken derlemeyi kırmaz
+      - name: npm audit
+        run: npm audit --audit-level=high
+        continue-on-error: true

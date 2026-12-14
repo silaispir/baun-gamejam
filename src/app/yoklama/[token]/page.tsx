@@ -7,7 +7,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { sha256 } from "@/lib/crypto";
 import { fmtDateTime } from "@/lib/format";
 import { ActionForm, SubmitButton } from "@/components/ui/client";
-import { joinByQr, LATE_AFTER_MIN } from "@/server/attendance";
+import { joinByQr, getAttendanceConfig } from "@/server/attendance";
 
 export const metadata = { title: "Yoklamaya katıl" };
 export const dynamic = "force-dynamic";
@@ -44,11 +44,12 @@ export default async function QrAttendancePage({ params }: { params: Promise<{ t
   const existing = await db.attendance.findUnique({ where: { sessionId_userId: { sessionId: s.id, userId: user.id } } });
   if (existing) return <Shell tone="success" icon={<CheckCircle2 className="h-7 w-7" />} title="Yoklamanız zaten kaydedildi"><p>{s.title}</p><Link href={back} className="btn-secondary w-full">Devam durumumu gör</Link></Shell>;
 
-  const late = Date.now() > s.startsAt.getTime() + LATE_AFTER_MIN * 60e3;
+  const { lateAfterMin } = await getAttendanceConfig(s.eventId);
+  const late = Date.now() > s.startsAt.getTime() + lateAfterMin * 60e3;
   return (
     <Shell icon={<QrCode className="h-7 w-7" />} title="Yoklamaya katıl">
       <div className="rounded-xl bg-surface-2 p-3 text-left text-fg"><div className="font-semibold">{s.title}</div><div className="text-xs text-muted">{t.session.event.name} · {fmtDateTime(s.startsAt)} · {s.location}</div></div>
-      <p>{user.name} olarak katılıyorsunuz.{late && <span className="mt-1 block text-warning">Oturum başlangıcından {LATE_AFTER_MIN} dakika geçtiği için “geç katıldı” olarak kaydedilecek.</span>}</p>
+      <p>{user.name} olarak katılıyorsunuz.{late && <span className="mt-1 block text-warning">Oturum başlangıcından {lateAfterMin} dakika geçtiği için “geç katıldı” olarak kaydedilecek.</span>}</p>
       <ActionForm action={joinByQr}>
         <input type="hidden" name="token" value={token} />
         <SubmitButton className="btn-primary w-full" pendingText="Kaydediliyor…">Yoklamaya katıl</SubmitButton>

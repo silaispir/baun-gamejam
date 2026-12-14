@@ -3,6 +3,35 @@
 Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) esinlidir; sürümler [Anlamsal Sürümleme](https://semver.org/lang/tr/) ile numaralanır.
 Her sürüm git'te `vX.Y.Z` etiketiyle işaretlidir.
 
+## [1.7.0] — 2026-12-14
+
+### Güvenlik
+- **Medya dosyası görünürlüğü** (şartname 15, 24): dosya servisi artık gönderinin güncel durumunu uygular — "yalnızca etkinlik
+  üyeleri" gönderilerinin dosyaları yalnızca etkinlik üyelerine, moderasyonla gizlenen gönderiler yalnızca organizatör/yönetici ve
+  gönderi sahibine açılır; kısıtlı içerik `private, no-store` ile döner. Gönderi silinince dosya kaydı ve diskteki dosya da silinir.
+- **Yayınlanmamış oyun ZIP'leri** herkese açık değildir: yayına kadar yalnızca takım üyeleri, organizatörler ve (kesin sürüm için) jüri indirebilir.
+- **Genel Content-Security-Policy** (şartname 23): tüm sayfalarda `default-src 'self'`, `object-src 'none'`, `frame-ancestors 'self'`,
+  `frame-src` yalnızca izole oyun origin'i + youtube-nocookie. `/api/files` ve `/play` kendi daha sıkı sandbox CSP'lerini korur.
+- **Vekil farkındalıklı hız sınırlama** (şartname 22, 23): istemci IP'si X-Forwarded-For'un güvenilir (sağdaki) değerinden alınır
+  (`TRUSTED_PROXY_HOPS`); sayaç artık atomiktir (koşullu tek UPDATE). Dosya servisi, `/play`, tema ve dışa aktarma uçları ile
+  medya yükleme/yorum/bildirim, soru-cevap ve destek talebi işlemlerine sınır eklendi.
+- `SESSION_SECRET` üretimde yoksa veya 32 karakterden kısaysa kullanım anında hata verir (sessiz "dev" anahtarı yok).
+- Hesap kilidi süresi dolduktan sonraki ilk hatalı deneme hesabı yeniden kilitlemez (sayaç sıfırlanır).
+
+### Eklenenler
+- **Zamanlayıcı** (şartname 5, 14, 21): planlı duyurular, e-posta kuyruğu yeniden denemeleri ve davet süresi dolumu + yedek çağrısı artık
+  sayfa açılmasını beklemez. Süreç içi zamanlayıcı (`src/instrumentation.ts`, `CRON_INTERVAL_MIN`) ve token korumalı
+  `GET/POST /api/cron` (`CRON_SECRET`).
+- "Başvuru son tarihi" hatırlatması; jüri hatırlatması artık e-posta da gönderir; "Devam durumu uyarısı" e-posta şablonu panelden düzenlenebilir.
+- "Geç sayılma süresi" etkinlik ayarı (varsayılan 15 dk; önceden kodda sabitti).
+- CI iş akışı (`.github/workflows/ci.yml`): tip kontrolü, testler, `npm audit`.
+- Belgeler: API uç noktaları (docs/ARCHITECTURE.md § 6), PostgreSQL yedekleme/geri yükleme (README).
+
+### Düzeltilenler
+- Önceki etkinlikten kopyalamada kriterlerin kaynağı (GitHub/GNO/otomatik) ve kategorisi kopyalanmıyordu.
+- Gönderilmiş jüri değerlendirmesi varken kriter ağırlığı değiştirilebiliyor, nihai puanlar sessizce değişiyordu; artık engellenir.
+- Hakediş onayı, ödemesi ve düzeltmesinde denetim kaydı işlemle aynı transaction'da yazılır.
+
 ## [1.6.0] — 2026-12-10
 
 ### Eklenenler

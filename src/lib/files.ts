@@ -20,6 +20,8 @@ const SIGNATURES: Record<string, { mime: string; test: (b: Buffer) => boolean }>
   mp4: { mime: "video/mp4", test: (b) => b.subarray(4, 8).toString("latin1") === "ftyp" },
 };
 
+// `visibility` yalnızca diskteki klasörü ve varsayılanı belirler. MEDIA ve GAME dosyalarının erişimi her istekte bağlı
+// gönderinin/oyunun güncel durumuna göre verilir (src/lib/file-access.ts) — "PUBLIC" klasörde olmak herkese açık demek değildir.
 const POLICY: Record<Kind, { types: string[]; maxBytes: number; visibility: "PRIVATE" | "PUBLIC"; quotaBytes: number }> = {
   TRANSCRIPT: { types: ["pdf"], maxBytes: 10 * 1024 * 1024, visibility: "PRIVATE", quotaBytes: 30 * 1024 * 1024 },
   MATERIAL: { types: ["pdf", "zip", "png", "jpg", "mp4"], maxBytes: 50 * 1024 * 1024, visibility: "PRIVATE", quotaBytes: 500 * 1024 * 1024 },

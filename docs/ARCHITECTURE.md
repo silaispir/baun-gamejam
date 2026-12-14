@@ -23,7 +23,7 @@ src/
     panel/             → Rol bazlı panel
       e/[eventId]/...  → Etkinlik çalışma alanı (bölümler src/lib/nav.ts)
       admin/...        → Sistem yönetimi
-    api/               → Dosya servisi, CSV/PDF dışa aktarma, sertifika PDF
+    api/               → Dosya servisi, CSV/PDF dışa aktarma, sertifika PDF, zamanlanmış iş tetikleyicisi (§ 6)
     play/              → İzole HTML5 oyun servisi (ayrı origin)
   server/              → İş mantığı katmanı ("use server" action'lar + saf iş fonksiyonları)
   lib/                 → Altyapı / veri erişimi: db, auth, authz, event-context, files, mail, audit, ratelimit, csv, settings
@@ -35,6 +35,7 @@ tests/                 → Birim + entegrasyon testleri (Vitest)
 - **Arayüz** yalnızca `server/` fonksiyonlarını ve `lib/` okuyucularını çağırır.
 - **İş mantığı** (`server/*`) her action'da: Zod doğrulama → sunucu tarafı yetki (`eventAction`, `requireAdmin`, `requireTeamAccess`) → kaynak sahipliği kontrolü → transaction → audit → `revalidatePath`.
 - **Merkezi hata yönetimi**: `safeAction` (src/lib/errors.ts) — `AppError` kullanıcıya gösterilir; Prisma P2002 → "mükerrer kayıt"; Zod hataları alan bazında; beklenmeyen hatalar loglanır ama istemciye ayrıntı verilmez.
+- **Zamanlanmış işler** (`src/server/cron.ts`): planlı duyuruların dağıtımı, süresi dolan davetlerin işlenmesi + boşalan kontenjan kadar yedeğin çağrılması, e-posta kuyruğunun (yeniden denemeler dahil) gönderimi. İki tetikleyici aynı işi çalıştırır: süreç içi zamanlayıcı (`src/instrumentation.ts`, `CRON_INTERVAL_MIN` dakikada bir, varsayılan 5) ve token korumalı `/api/cron` (harici cron). Adımlar koşullu `updateMany` ile sahiplenildiğinden ikisi birlikte çalışsa da çift gönderim olmaz.
 - **Uzun işlemler**: e-posta gönderimi `kickOutbox()` ile istek yanıtından sonra arka planda; başarısızlar üstel bekleme ile yeniden denenir. GitHub API çağrıları 5 sn timeout ile ve sonuç önbelleğe alınır; GitHub kesintisinde sistem çalışmaya devam eder.
 - **Ortamlar**: `.env` (geliştirme), `.env.test`, üretim ortam değişkenleri. Gizli anahtarlar yalnızca sunucuda (`process.env`), istemci paketine `NEXT_PUBLIC_` önekiyle hiçbir gizli değer konmaz.
 
@@ -49,7 +50,7 @@ Etkinlik bazlı tüm kurallar veritabanında tutulur ve panelden düzenlenir; JS
 | Başvuru alanları ve zorunlulukları | `FormField` |
 | Seçim ve jüri kriterleri, ağırlıklar, puan aralıkları | `Criterion` (scope SELECTION / JURY) |
 | Takım kuralları | `Event.teamConfig` |
-| Devam eşiği, geç/mazeretli katsayıları | `Event.attendanceConfig` |
+| Devam eşiği, geç/mazeretli katsayıları, geç sayılma süresi (dk) | `Event.attendanceConfig` |
 | Yaratıcı girdi türleri/sayıları/son tarih | `Event.creativeConfig` |
 | Ücret tarifeleri | `RateCard` |
 | Sertifika koşulları | `Event.certificateConfig` |
@@ -207,3 +208,28 @@ Roller etkinlik bazlıdır (`EventRole`); bir kişi aynı anda birden fazla role
 | Sertifika doğrula | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |
 | Bütçe, envanter, raporlar | ✔ | ✔ | | | | | | |
 | Denetim kayıtları, e-posta kuyruğu | ✔ | | | | | | | |
+
+## 6. API (HTTP uç noktaları)
+
+Durum değiştiren işlemlerin tamamı **Server Action**'dır (`src/server/*`, yalnızca POST + Origin denetimi); aşağıdaki route handler'lar dosya/rapor sunumu ve makine tetikleyicisi içindir. Hepsi sunucu tarafında yetki denetler ve hız sınırlıdır (aşımda `429`).
+
+| Yol | Yöntem | Kimlik / yetki | Amaç | Yanıt |
+|---|---|---|---|---|
+| `/api/files/[id]` | GET | Dosya türüne göre (`src/lib/file-access.ts`): görseller (logo/kapak) herkese; transkript → sahibi + etkinlik organizatörü; materyal → etkinliğin eğitim üyeleri; medya → gönderi görünürlüğü (herkese / etkinlik üyeleri / gizliyse organizatör + sahibi); oyun ZIP'i → yayınlandıysa herkese, değilse takım + organizatör + jüri (kesin sürüm) | Yüklenen dosyayı sunar | Dosya baytları; `CSP: sandbox`, `nosniff`; kısıtlı içerik `private, no-store`. `401` oturum yok, `403` yetkisiz, `404` yok/gizli |
+| `/api/certificates/[code]/pdf` | GET | Oturum; belge sahibi veya etkinlik organizatörü | Sertifika PDF'i (QR doğrulama kodlu) | `application/pdf`; iptal edilmişse `410`, yetkisizde `404` |
+| `/api/events/[eventId]/jam-theme` | GET | Herkese açık; açıklanma zamanından önce tema yalnızca organizatör/yöneticiye | Yarışma teması ve açıklanma zamanı (geri sayım bileşeni yoklar) | JSON `{ revealed, theme, revealAt }` — zamanı gelmeden `theme: null` |
+| `/api/events/[eventId]/applications/export` | GET | Oturum; etkinlik organizatörü / yönetici | Başvuru listesi CSV (transkript dosyası içermez; denetim kaydı `APPLICATIONS_EXPORTED`) | `text/csv` (UTF-8 BOM, formül enjeksiyonu nötrlenmiş) |
+| `/api/events/[eventId]/budget/export` | GET | Oturum; organizatör / yönetici | Maliyet (gelir/gider) raporu CSV | `text/csv` |
+| `/api/events/[eventId]/payouts/export` | GET | Oturum; organizatör / yönetici | Hakediş listesi CSV (denetim kaydı `PAYOUT_EXPORT`) | `text/csv` |
+| `/api/events/[eventId]/reports/[type]` | GET | Oturum; organizatör / yönetici | Raporlar: `applications-summary`, `attendance`, `payouts`, `teams`, `jury`, `budget` (CSV) ve `summary.pdf` (yönetim özeti). İsteğe bağlı `?kategori=PROGRAMMER\|DESIGNER` | `text/csv` veya `application/pdf`; bilinmeyen tür `404` |
+| `/api/cron` | GET, POST | `Authorization: Bearer <CRON_SECRET>` (veya `X-Cron-Secret`); oturum çerezi kullanılmaz; gizli anahtar tanımsızsa kapalı | Zamanlanmış işleri çalıştırır: planlı duyurular, davet süresi dolumu + yedek çağrısı, e-posta kuyruğu | JSON `{ ok, events, announcements, invitationsExpired, waitlistInvited, emailsSent, emailsFailed, errors, ms }`; hatalı/eksik token `401` |
+| `/play/[submissionId]/[...path]` | GET | Anonim (çerez okumaz/yazmaz); yalnızca yayınlanmış oyunların veya jüriye kesinleşmiş sürümlerin dosyaları | Çıkarılmış HTML5 oyun paketinin statik dosyaları (izole origin, sandbox iframe) | Dosya baytları; `CSP: sandbox allow-scripts …`, `nosniff`; aksi hâlde `404` |
+
+Örnek (harici cron):
+
+```bash
+curl -fsS -X POST -H "Authorization: Bearer $CRON_SECRET" https://<alan-adı>/api/cron
+# {"ok":true,"events":4,"announcements":1,"invitationsExpired":2,"waitlistInvited":2,"emailsSent":5,"emailsFailed":0,"errors":0,"ms":412}
+```
+
+Hız sınırları (IP veya kullanıcı başına): dosya servisi 900/dk, `/play` 3000/5 dk, tema 240/dk, sertifika PDF ve dışa aktarmalar 60/10 dk, cron 12/dk. İstemci IP'si `TRUSTED_PROXY_HOPS` ile güvenilir vekilden alınır (`src/lib/request.ts`).

@@ -1,44 +1,44 @@
 import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
 import { Logo } from "@/components/layout/Logo";
 import { ThemeToggle } from "@/components/ui/client";
-import { JamCube } from "@/components/home/sketch";
+import { JamWorld } from "@/components/home/JamWorld";
 
-const ROLES = [
-  ["Katılımcı", "Başvuru, takım, oyun teslimi, belgeler"],
-  ["Organizatör", "Seçim, eğitim, takımlar, bütçe, raporlar"],
-  ["Eğitmen", "Oturumlar, materyal, QR yoklama, hakediş"],
-  ["Jüri", "Kriter bazlı ağırlıklı puanlama"],
+const CHIPS = [
+  { t: "QR ile yoklama", pos: "left-0 top-[10%]", d: "0s" },
+  { t: "Dengeli takımlar", pos: "right-0 top-[44%]", d: "-2s" },
+  { t: "Tarayıcıda oynanan oyunlar", pos: "left-[2%] bottom-[8%]", d: "-4s" },
 ];
 
+/** Giriş / kayıt: solda mürekkep sahnede jam dünyası, sağda kâğıt kartta form. */
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="sketch grid min-h-screen lg:grid-cols-[1fr_1fr]">
-      <div className="relative hidden overflow-hidden border-r border-fg/10 bg-[rgb(var(--fg)/0.025)] lg:block">
-        <div className="absolute right-[5%] top-[10%]"><JamCube className="cube-sm" scroll={false} /></div>
-        <div className="relative flex h-full flex-col justify-between gap-10 p-12">
-          <Logo />
+    <div className="sketch grid min-h-screen lg:grid-cols-[1.05fr_0.95fr]">
+      <div className="auth-stage hidden lg:block">
+        <div className="relative z-10 flex h-full flex-col p-10 xl:p-12">
+          <Logo inverted />
+          <div className="relative min-h-0 flex-1">
+            <JamWorld controls={false} className="!absolute inset-0 !h-auto" />
+            {CHIPS.map((c) => (
+              <span key={c.t} className={`auth-chip absolute ${c.pos}`} style={{ animationDelay: `600ms, ${c.d}` }} aria-hidden>
+                <span className="h-1.5 w-1.5 rounded-full bg-[rgb(var(--coral))]" />{c.t}
+              </span>
+            ))}
+          </div>
           <div>
-            <h2 className="max-w-[12ch] font-display text-[40px] font-semibold leading-[1.04] tracking-[-0.03em]">
+            <h2 className="max-w-[14ch] font-display text-[44px] font-semibold leading-[1.02] tracking-[-0.035em] xl:text-[52px]">
               Fikirden oynanabilir oyuna, <span className="mark">48 saatte.</span>
             </h2>
-            <p className="mt-5 max-w-md text-[15px] leading-relaxed text-muted">Tek hesap, rolüne göre açılan çalışma alanı. Yetkin olmadığın ekranları göremez, işlemleri yapamazsın.</p>
+            <p className="mt-4 max-w-md text-[15px] leading-relaxed text-white/65">Tek hesap, rolüne göre açılan çalışma alanı. Adayı sürükleyip çevirebilirsin.</p>
           </div>
-          <dl className="grid grid-cols-2 gap-3">
-            {ROLES.map(([r, d]) => (
-              <div key={r} className="paper-card !rounded-2xl px-4 py-3.5">
-                <dt className="flex items-center gap-2 text-sm font-semibold"><span className="h-1.5 w-1.5 rounded-full bg-[rgb(var(--coral))]" aria-hidden />{r}</dt>
-                <dd className="mt-1 text-[13px] leading-snug text-muted">{d}</dd>
-              </div>
-            ))}
-          </dl>
         </div>
       </div>
       <main id="main" className="relative flex flex-col">
-        <div className="flex items-center justify-between p-6">
+        <div className="flex items-center justify-between p-5 sm:p-6">
           <div className="lg:invisible"><Logo /></div>
-          <div className="flex items-center gap-1"><Link href="/" className="btn-ghost btn-sm">Siteye dön</Link><ThemeToggle /></div>
+          <div className="flex items-center gap-1"><Link href="/" className="btn-ghost btn-sm"><ArrowLeft className="h-3.5 w-3.5" aria-hidden /> Siteye dön</Link><ThemeToggle /></div>
         </div>
-        <div className="flex flex-1 items-center justify-center px-4 pb-16 sm:px-6"><div className="paper-card w-full max-w-[440px] p-6 sm:p-9">{children}</div></div>
+        <div className="flex flex-1 items-center justify-center px-4 pb-14 sm:px-6"><div className="auth-form paper-card w-full max-w-[480px] p-6 sm:p-9">{children}</div></div>
       </main>
     </div>
   );

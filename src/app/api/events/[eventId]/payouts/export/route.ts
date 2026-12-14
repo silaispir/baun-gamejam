@@ -1,5 +1,6 @@
 import { db } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
+import { limitOr429 } from "@/lib/ratelimit";
 import { hasEventRole } from "@/lib/authz";
 import { toCsv, csvResponse } from "@/lib/csv";
 import { audit } from "@/lib/audit";
@@ -14,6 +15,8 @@ export async function GET(_req: Request, { params }: { params: Promise<{ eventId
   const { eventId } = await params;
   const u = await getCurrentUser();
   if (!u) return new Response("Yetkisiz", { status: 401 });
+  const limited = await limitOr429(`export-payouts:${u.id}`, 60, 600);
+  if (limited) return limited;
   if (!hasEventRole(u, eventId, ["ORGANIZER"])) return new Response("Bu işlem için yetkiniz yok.", { status: 403 });
   const event = await db.event.findUnique({ where: { id: eventId }, select: { slug: true } });
   if (!event) return new Response("Bulunamadı", { status: 404 });

@@ -64,14 +64,14 @@ export function PanelShell({ groups: baseGroups, eventMenus, allSections, action
   );
 
   return (
-    <div className="flex min-h-screen">
-      <aside className="sticky top-0 hidden h-screen w-[256px] shrink-0 bg-[#0b1120] text-slate-300 md:block">{sidebar}</aside>
+    <div className="panel-world flex min-h-screen bg-bg">
+      <aside className="sticky top-0 hidden h-screen w-[256px] shrink-0 panel-side text-stone-300 md:block">{sidebar}</aside>
 
       {drawer && (
         <div className="fixed inset-0 z-50 md:hidden" role="dialog" aria-modal="true" aria-label="Panel menüsü">
-          <div className="fade-in absolute inset-0 bg-slate-950/60 backdrop-blur-[2px]" onClick={() => setDrawer(false)} />
-          <div className="drawer-in absolute inset-y-0 left-0 w-[284px] max-w-[85vw] bg-[#0b1120] text-slate-300 shadow-pop">
-            <button className="absolute right-3 top-3.5 z-10 grid h-8 w-8 place-items-center rounded-md text-slate-400 hover:bg-white/10 hover:text-white" onClick={() => setDrawer(false)} aria-label="Menüyü kapat" autoFocus><X className="h-4 w-4" /></button>
+          <div className="fade-in absolute inset-0 bg-stone-950/60 backdrop-blur-[2px]" onClick={() => setDrawer(false)} />
+          <div className="drawer-in absolute inset-y-0 left-0 w-[284px] max-w-[85vw] panel-side text-stone-300 shadow-pop">
+            <button className="absolute right-3 top-3.5 z-10 grid h-8 w-8 place-items-center rounded-md text-stone-400 hover:bg-white/10 hover:text-white" onClick={() => setDrawer(false)} aria-label="Menüyü kapat" autoFocus><X className="h-4 w-4" /></button>
             {sidebar}
           </div>
         </div>
@@ -88,7 +88,7 @@ export function PanelShell({ groups: baseGroups, eventMenus, allSections, action
           </nav>
           <div className="ml-auto flex items-center gap-1">{actions}</div>
         </header>
-        <main id="main" className="flex-1 px-4 py-6 sm:px-8 sm:py-8">
+        <main id="main" className="panel-main flex-1 px-4 py-6 sm:px-8 sm:py-8">
           <div className="mx-auto max-w-[1200px]">{children}</div>
         </main>
       </div>
@@ -103,20 +103,20 @@ function NavSection({ group, isActive }: { group: NavGroup; isActive: (h: string
   return (
     <div className="pb-2">
       <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open}
-        className="flex w-full items-center justify-between rounded px-2 py-1.5 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-slate-500 hover:text-slate-300">
+        className="flex w-full items-center justify-between rounded px-2 py-1.5 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-stone-500 hover:text-stone-300">
         <span className="truncate">{group.title}</span>
         <ChevronDown className={clsx("h-3 w-3 shrink-0 transition-transform", !open && "-rotate-90")} aria-hidden />
       </button>
       {open && (
-        <ul className="mt-0.5 space-y-px">
+        <ul className="nav-list mt-0.5 space-y-px">
           {group.items.map((i) => {
             const active = isActive(i.href, i.exact);
             return (
               <li key={i.href}>
                 <Link href={i.href} aria-current={active ? "page" : undefined}
                   className={clsx("nav-item relative flex items-center gap-2.5 rounded-md px-2.5 py-[7px] text-[13.5px]",
-                    active ? "bg-white/[0.08] font-medium text-white before:absolute before:-left-3 before:top-1.5 before:bottom-1.5 before:w-[3px] before:rounded-r before:bg-[rgb(var(--accent))]" : "text-slate-400 hover:bg-white/[0.04] hover:text-slate-100")}>
-                  <Icon name={i.icon} className={clsx("h-4 w-4 shrink-0", active ? "text-white" : "text-slate-500")} />
+                    active ? "bg-white/[0.08] font-medium text-white before:absolute before:-left-3 before:top-1.5 before:bottom-1.5 before:w-[3px] before:rounded-r before:bg-[rgb(var(--accent))]" : "text-stone-400 hover:bg-white/[0.04] hover:text-stone-100")}>
+                  <Icon name={i.icon} className={clsx("h-4 w-4 shrink-0", active ? "text-white" : "text-stone-500")} />
                   <span className="truncate">{i.label}</span>
                   {!!i.badge && <span className="ml-auto rounded bg-[rgb(var(--accent))] px-1.5 font-mono text-[10px] font-semibold text-white">{i.badge}</span>}
                 </Link>
@@ -145,25 +145,25 @@ function WorkspaceSwitcher({ current, events }: { current: WS | null; events: WS
     <div ref={ref} className="relative">
       <button type="button" onClick={() => setOpen((o) => !o)} aria-haspopup="listbox" aria-expanded={open}
         className="flex w-full items-center gap-2.5 rounded-lg border border-white/[0.08] bg-white/[0.03] px-2.5 py-2 text-left hover:bg-white/[0.06]">
-        <span className="grid h-8 w-8 shrink-0 place-items-center rounded-md bg-[rgb(var(--brand))] text-white">
+        <span className="grid h-8 w-8 shrink-0 place-items-center rounded-md bg-[rgb(var(--coral))] text-[rgb(var(--mark-ink))]">
           {current ? <span className="font-display text-sm font-semibold">{current.name.charAt(0)}</span> : <LayoutGrid className="h-4 w-4" />}
         </span>
         <span className="min-w-0 flex-1 leading-tight">
           <span className="block truncate text-[13px] font-medium text-white">{current ? current.name : "Genel çalışma alanı"}</span>
-          <span className="block truncate font-mono text-[10px] uppercase tracking-wider text-slate-500">{current ? current.phase || "Etkinlik" : `${events.length} etkinlik`}</span>
+          <span className="block truncate font-mono text-[10px] uppercase tracking-wider text-stone-500">{current ? current.phase || "Etkinlik" : `${events.length} etkinlik`}</span>
         </span>
-        <ChevronsUpDown className="h-4 w-4 shrink-0 text-slate-500" aria-hidden />
+        <ChevronsUpDown className="h-4 w-4 shrink-0 text-stone-500" aria-hidden />
       </button>
       {open && (
-        <div role="listbox" className="pop-in absolute inset-x-0 top-full z-20 mt-1.5 max-h-80 overflow-y-auto rounded-lg border border-white/10 bg-[#111a2e] p-1 shadow-pop">
-          <Link href="/panel" role="option" aria-selected={!current} onClick={() => setOpen(false)} className="flex items-center gap-2 rounded-md px-2.5 py-2 text-[13px] text-slate-300 hover:bg-white/[0.06] hover:text-white">
-            <LayoutGrid className="h-4 w-4 text-slate-500" /> Genel çalışma alanı {!current && <Check className="ml-auto h-3.5 w-3.5" />}
+        <div role="listbox" className="pop-in absolute inset-x-0 top-full z-20 mt-1.5 max-h-80 overflow-y-auto rounded-lg border border-white/10 bg-[#211c19] p-1 shadow-pop">
+          <Link href="/panel" role="option" aria-selected={!current} onClick={() => setOpen(false)} className="flex items-center gap-2 rounded-md px-2.5 py-2 text-[13px] text-stone-300 hover:bg-white/[0.06] hover:text-white">
+            <LayoutGrid className="h-4 w-4 text-stone-500" /> Genel çalışma alanı {!current && <Check className="ml-auto h-3.5 w-3.5" />}
           </Link>
-          {events.length > 0 && <div className="px-2.5 pb-1 pt-2 font-mono text-[10px] uppercase tracking-[0.14em] text-slate-500">Etkinlikler</div>}
+          {events.length > 0 && <div className="px-2.5 pb-1 pt-2 font-mono text-[10px] uppercase tracking-[0.14em] text-stone-500">Etkinlikler</div>}
           {events.map((e) => (
             <Link key={e.id} href={`/panel/e/${e.id}`} role="option" aria-selected={current?.id === e.id} onClick={() => setOpen(false)}
-              className="flex items-center gap-2 rounded-md px-2.5 py-2 text-[13px] text-slate-300 hover:bg-white/[0.06] hover:text-white">
-              <span className="min-w-0 flex-1"><span className="block truncate">{e.name}</span><span className="block font-mono text-[10px] uppercase tracking-wider text-slate-500">{e.phase}</span></span>
+              className="flex items-center gap-2 rounded-md px-2.5 py-2 text-[13px] text-stone-300 hover:bg-white/[0.06] hover:text-white">
+              <span className="min-w-0 flex-1"><span className="block truncate">{e.name}</span><span className="block font-mono text-[10px] uppercase tracking-wider text-stone-500">{e.phase}</span></span>
               {current?.id === e.id && <Check className="h-3.5 w-3.5 shrink-0" />}
             </Link>
           ))}

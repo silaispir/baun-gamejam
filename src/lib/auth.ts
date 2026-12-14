@@ -79,10 +79,12 @@ export async function login(email: string, password: string) {
     await bcrypt.compare(password, "$2a$12$abcdefghijklmnopqrstuuJvWm8tO9i1fZyW7G0k5y3m3yq4m6u2"); // zamanlama eşitleme
     throw generic;
   }
-  if (user.lockedUntil && user.lockedUntil > new Date()) throw new AppError("Hesap çok sayıda hatalı deneme nedeniyle geçici olarak kilitlendi. 15 dakika sonra tekrar deneyin.");
+  const now = new Date();
+  if (user.lockedUntil && user.lockedUntil > now) throw new AppError("Hesap çok sayıda hatalı deneme nedeniyle geçici olarak kilitlendi. 15 dakika sonra tekrar deneyin.");
   const ok = await verifyPassword(password, user.passwordHash);
   if (!ok) {
-    const failed = user.failedLogins + 1;
+    // Süresi dolmuş kilit görüldüyse sayaç sıfırdan başlar; yoksa kilit bitiminden sonraki ilk hatalı deneme hesabı yeniden kilitlerdi.
+    const failed = (user.lockedUntil && user.lockedUntil <= now ? 0 : user.failedLogins) + 1;
     await db.user.update({
       where: { id: user.id },
       data: { failedLogins: failed, lockedUntil: failed >= MAX_FAILED ? new Date(Date.now() + LOCK_MIN * 6e4) : null },

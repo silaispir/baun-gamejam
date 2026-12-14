@@ -7,6 +7,7 @@ export const EMAIL_TEMPLATE_KEYS: { key: string; label: string }[] = [
   { key: "REJECTED", label: "Başvuru reddi" },
   { key: "ANNOUNCEMENT", label: "Duyuru" },
   { key: "REMINDER", label: "Hatırlatma" },
+  { key: "ATTENDANCE_WARNING", label: "Devam durumu uyarısı" },
   { key: "STAFF_ACTIVATION", label: "Personel aktivasyonu" },
 ];
 export const OUTBOX_STATUS_LABEL: Record<string, string> = { PENDING: "Bekliyor", SENT: "Gönderildi", FAILED: "Başarısız" };

@@ -7,6 +7,7 @@ import { formObj } from "@/lib/validators";
 import { audit } from "@/lib/audit";
 import { db } from "@/lib/db";
 import { parseCfg, creativeConfigSchema } from "@/lib/settings";
+import { fmtDateTime } from "@/lib/format";
 import { dispatchDueAnnouncements, notifyUsers, audienceUserIds } from "./notify-core";
 
 const AUDIENCES = ["ALL", "PARTICIPANT", "INSTRUCTOR", "ASSISTANT", "JURY", "ORGANIZER"] as const;
@@ -56,7 +57,7 @@ export async function deleteAnnouncement(_: ActionResult<unknown> | null, fd: Fo
   });
 }
 
-const KINDS = ["PENDING_INVITES", "MISSING_CREATIVE", "TOMORROW_TRAINING", "NO_GAME", "MISSING_JURY"] as const;
+const KINDS = ["APPLICATION_DEADLINE", "PENDING_INVITES", "MISSING_CREATIVE", "TOMORROW_TRAINING", "NO_GAME", "MISSING_JURY"] as const;
 
 /** Europe/Istanbul'a göre "yarın" aralığı (UTC+3, DST yok). */
 function tomorrowRange() {
@@ -74,7 +75,16 @@ export async function sendReminder(_: ActionResult<unknown> | null, fd: FormData
     const base = { eventId: ev.id, eventName: ev.name, email: { template: "REMINDER", subject: `Hatırlatma: ${ev.name}` }, dedupeHours: 12 };
     let n = 0;
 
-    if (d.kind === "PENDING_INVITES") {
+    if (d.kind === "APPLICATION_DEADLINE") {
+      // Başvuru son tarihi: doğrulanmış hesabı olup bu etkinliğe başvurmamış ve etkinlikte görevi olmayan kullanıcılar
+      const now = new Date();
+      if (ev.status !== "PUBLISHED" || now < ev.applicationStart || now > ev.applicationEnd) throw new AppError("Başvurular şu anda açık değil; son tarih hatırlatması gönderilemez.");
+      const users = await db.user.findMany({
+        where: { isActive: true, systemRole: "USER", emailVerifiedAt: { not: null }, applications: { none: { eventId: ev.id } }, eventRoles: { none: { eventId: ev.id } } },
+        select: { id: true },
+      });
+      n = await notifyUsers(users.map((u) => u.id), { ...base, dedupeHours: 24, title: "Başvuru için son günler", body: `${ev.name} başvuruları ${fmtDateTime(ev.applicationEnd)} tarihinde kapanıyor. Başvurunuzu süresi dolmadan tamamlayın.`, link: `/etkinlik/${ev.slug}/basvuru` });
+    } else if (d.kind === "PENDING_INVITES") {
       const inv = await db.invitation.findMany({ where: { status: "PENDING", deadline: { gt: new Date() }, application: { eventId: ev.id } }, select: { application: { select: { userId: true } } } });
       n = await notifyUsers(inv.map((i) => i.application.userId), { ...base, title: "Katılım onayınız bekleniyor", body: `${ev.name} için kabul edildiniz. Katılımınızı süresi dolmadan onaylamanız gerekiyor.`, link: `/panel/e/${ev.id}` });
     } else if (d.kind === "MISSING_CREATIVE") {
@@ -108,6 +118,6 @@ export async function sendReminder(_: ActionResult<unknown> | null, fd: FormData
     }
     await audit({ actorId: ctx.user.id, eventId: ev.id, action: "REMINDER_SENT", entity: "Event", entityId: ev.id, data: { kind: d.kind, recipients: n } });
     revalidatePath(`/panel/e/${ev.id}/duyurular`);
-    return { ok: true, message: n ? `${n} kişiye hatırlatma gönderildi.` : "Hatırlatılacak kimse yok (ya da son 12 saatte zaten gönderildi)." };
+    return { ok: true, message: n ? `${n} kişiye hatırlatma gönderildi.` : "Hatırlatılacak kimse yok (ya da kısa süre önce zaten gönderildi)." };
   });
 }

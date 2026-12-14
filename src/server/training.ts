@@ -8,6 +8,7 @@ import { formObj, urlSchema } from "@/lib/validators";
 import { audit } from "@/lib/audit";
 import { saveUpload } from "@/lib/files";
 import { queueEmail, kickOutbox } from "@/lib/mail";
+import { rateLimit } from "@/lib/ratelimit";
 import { fmtDateTime } from "@/lib/format";
 import { syncPayouts } from "./payouts";
 
@@ -231,6 +232,7 @@ export async function askQuestion(_: R | null, fd: FormData): Promise<R> {
     const ctx = await eventAction(d.eventId, ["PARTICIPANT"]);
     assertNotArchived(ctx.event);
     const s = await loadSessionOrThrow(d.eventId, d.sessionId);
+    await rateLimit(`question:${ctx.user.id}`, 20, 3600);
     const recent = await db.question.count({ where: { sessionId: s.id, authorId: ctx.user.id, createdAt: { gt: new Date(Date.now() - 10 * 60e3) } } });
     if (recent >= 5) throw new AppError("Kısa sürede çok fazla soru sordunuz. Lütfen biraz bekleyin.");
     await db.question.create({ data: { sessionId: s.id, authorId: ctx.user.id, body: d.body } });
@@ -249,6 +251,7 @@ export async function answerQuestion(_: R | null, fd: FormData): Promise<R> {
     const q = await db.question.findUnique({ where: { id: d.questionId }, include: { session: { include: { staff: true } } } });
     if (!q || q.session.eventId !== d.eventId) throw new NotFoundError("Soru bulunamadı.");
     if (!canManageSession(ctx, q.session)) throw new ForbiddenError("Yalnızca oturumun eğitmenleri cevaplayabilir.");
+    await rateLimit(`answer:${ctx.user.id}`, 120, 3600);
     await db.question.update({ where: { id: q.id }, data: { answer: d.answer, answeredById: ctx.user.id, answeredAt: new Date() } });
     await notifyUsers([q.authorId], { title: "Sorunuz cevaplandı", body: `«${q.session.title}» oturumundaki sorunuz cevaplandı.`, link: `/panel/e/${d.eventId}/egitimler/${q.session.id}` });
     revalidatePath(`/panel/e/${d.eventId}/egitimler/${q.session.id}`);
