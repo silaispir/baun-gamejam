@@ -1,4 +1,5 @@
 import { COLS, ROWS, TILE, cell, find, jumpArc, lightsOf, type State, type Tuning } from "./jam-game";
+import { drawGirl } from "./jam-girl";
 
 export type StageKey = "eskiz" | "prototip" | "oyun";
 export type Spark = { x: number; y: number; vx: number; vy: number; life: number; color: string };
@@ -6,7 +7,9 @@ export type Scene = { lv: string[]; s: State; tn: Tuning; tick: number; cursor: 
 type G = CanvasRenderingContext2D;
 export const W = COLS * TILE, H = ROWS * TILE;
 const rnd = (n: number) => { const x = Math.sin(n * 91.7 + 13.1) * 43758.5453; return x - Math.floor(x); };
-const box = (g: G, x: number, y: number, w: number, h: number, c: string) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
+let PX = 4; // bir oyun biriminin ekran pikseli; kenarlar tam piksele oturur, bulanıklaşmaz
+const snap = (v: number) => Math.round(v * PX) / PX;
+const box = (g: G, x: number, y: number, w: number, h: number, c: string) => { g.fillStyle = c; g.fillRect(snap(x), snap(y), snap(x + w) - snap(x), snap(y + h) - snap(y)); };
 const each = (lv: string[], upto: number, f: (c: number, r: number) => void) => { for (let c = 0; c < Math.min(COLS, upto); c++) for (let r = 0; r < ROWS; r++) if (lv[r]![c] === "#") f(c, r); };
 
 /** Eskiz: kareli kâğıt, kurşun kalem. */
@@ -38,9 +41,10 @@ function sketch(g: G, { lv, s, cursor, upto }: Scene) {
   }
   const d = find(lv, "D")[0];
   if (d && d.c < upto) { const x = d.c * TILE, y = d.r * TILE; line(x + 1.3, y + 8, x + 1.3, y - 2, 5); line(x + 1.3, y - 2, x + 6.8, y - 2, 6); line(x + 6.8, y - 2, x + 6.8, y + 8, 7); line(x + 5.4, y + 3, x + 5.6, y + 3.2, 8, 1); }
-  const x = s.x + 2.5, y = s.y; // çöp adam
+  const x = s.x + 2.5, y = s.y; // kahramanın eskizi
   g.lineWidth = 0.55; g.beginPath(); g.arc(x, y + 0.6, 1.5, 0, 6.6); g.stroke();
   line(x, y + 2.1, x, y + 4.8, 1); line(x, y + 3, x - 1.8, y + 4.2, 2); line(x, y + 3, x + 1.8, y + 2.2, 3); line(x, y + 4.8, x - 1.4, y + 7, 4); line(x, y + 4.8, x + 1.5, y + 7, 9);
+  line(x - 1.2, y, x - 3, y + 2.4, 11, 0.7); line(x - 0.2, y + 3.6, x - 1.7, y + 5.4, 12); line(x + 0.2, y + 3.6, x + 1.7, y + 5.4, 13); line(x - 1.7, y + 5.4, x + 1.7, y + 5.4, 14);
   if (cursor) { g.fillStyle = "rgba(255,205,80,0.45)"; g.fillRect(cursor.c * TILE, cursor.r * TILE, TILE, TILE); g.lineWidth = 0.6; g.strokeStyle = "#3a49a8"; g.strokeRect(cursor.c * TILE + 0.3, cursor.r * TILE + 0.3, TILE - 0.6, TILE - 0.6); }
 }
 
@@ -76,7 +80,8 @@ function game(g: G, { lv, s, tick, sparks, calm, upto }: Scene) {
     const x = c * TILE, y = r * TILE, top = cell(lv, c, r - 1) !== "#", k = c * 17 + r * 5;
     if (r === ROWS - 1) {
       box(g, x, y, TILE, TILE, "#3a3047"); box(g, x + Math.floor(rnd(k) * 6), y + 4, 2, 1, "#54445f"); box(g, x + Math.floor(rnd(k + 3) * 6), y + 6, 1, 1, "#54445f");
-      if (top) { box(g, x, y, TILE, 2, "#4f9a5a"); box(g, x + Math.floor(rnd(k + 1) * 6), y - 1, 1, 1, "#79c46a"); box(g, x + Math.floor(rnd(k + 2) * 7), y + 2, 2, 1, "#4f9a5a"); }
+      if (top) { box(g, x, y, TILE, 2, "#4f9a5a"); box(g, x + Math.floor(rnd(k + 1) * 6), y - 1, 1, 1, "#79c46a"); box(g, x + Math.floor(rnd(k + 2) * 7), y + 2, 2, 1, "#4f9a5a");
+        if (rnd(k + 9) > 0.55 && cell(lv, c, r - 1) === ".") { const fx = x + 1 + Math.floor(rnd(k + 4) * 5), fc = ["#ef5d74", "#fff6dc", "#6cc4ea"][k % 3]!; box(g, fx + 0.5, y - 1.5, 0.5, 1.5, "#4f9a5a"); box(g, fx, y - 2.5, 1.5, 0.5, fc); box(g, fx + 0.5, y - 3, 0.5, 1.5, fc); box(g, fx + 0.5, y - 2.5, 0.5, 0.5, "#ffd257"); } }
     } else {
       box(g, x, y, TILE, TILE, "#6b5f8f"); box(g, x, y + 5, TILE, 1, "#554a78"); box(g, x + (r % 2 ? 2 : 5), y + 2, 1, 3, "#554a78"); box(g, x, y + 7, TILE, 1, "#3f365e");
       if (top) { box(g, x, y, TILE, 2, "#dd6a4e"); box(g, x, y + 2, TILE, 1, "#a8432f"); }
@@ -87,19 +92,15 @@ function game(g: G, { lv, s, tick, sparks, calm, upto }: Scene) {
   if (d) {
     const x = d.c * TILE, y = d.r * TILE, open = lit === 1;
     if (open) glow(x + 4, y + 2, 1.1);
-    box(g, x, y - 4, 8, 12, "#4a3358"); box(g, x + 1, y - 3, 6, 11, open ? "#ffe08a" : "#2b2548"); if (open) box(g, x + 1, y + 6, 6, 2, "#fff3c4"); else box(g, x + 5, y + 2, 1, 1, "#d9b661");
+    box(g, x, y - 9, 8, 17, "#4a3358"); box(g, x + 1, y - 8, 6, 16, open ? "#ffe08a" : "#2b2548"); if (open) box(g, x + 1, y + 6, 6, 2, "#fff3c4"); else box(g, x + 5, y + 2, 1, 1, "#d9b661");
   }
   lights.forEach((l, i) => {
     if (s.got & (1 << i)) return;
     const x = l.c * TILE + 4, y = l.r * TILE + 4 + Math.round(Math.sin(t / 320 + i * 2));
-    glow(x, y, 1 + 0.08 * Math.sin(t / 260 + i)); box(g, x - 2, y - 3, 4, 4, "#ffe08a"); box(g, x - 1, y - 4, 2, 1, "#ffe08a"); box(g, x - 1, y - 2, 1, 1, "#fff"); box(g, x - 1, y + 1, 2, 2, "#9aa5d6");
+    glow(x, y, 1 + 0.08 * Math.sin(t / 260 + i)); box(g, x - 1, y - 4, 2, 5, "#ffe08a"); box(g, x - 1.5, y - 3.5, 3, 4, "#ffe08a"); box(g, x - 2, y - 3, 4, 2.5, "#ffe08a"); box(g, x - 1.5, y - 3, 1, 1.5, "#fff"); box(g, x - 0.5, y - 1, 0.5, 2, "#e2a83c"); box(g, x + 0.5, y - 1, 0.5, 2, "#e2a83c"); box(g, x - 1, y + 1, 2, 0.5, "#cfd8f5"); box(g, x - 1, y + 1.5, 2, 0.5, "#7a86bd"); box(g, x - 1, y + 2, 2, 0.5, "#cfd8f5"); box(g, x - 0.5, y + 2.5, 1, 0.5, "#7a86bd");
   });
-  // öğrenci
-  const x = Math.round(s.x), y = Math.round(s.y), f = s.dir > 0, run = s.ground ? Math.floor(s.walk * 2) % 2 : 1;
-  glow(x + 2, y + 3, 0.7);
-  box(g, x, y - 1, 5, 2, "#5a3a2a"); box(g, x, y + 1, 5, 2, "#f0bd94"); box(g, x + (f ? 3 : 1), y + 1, 1, 1, "#1d2347"); box(g, f ? x : x + 4, y, 1, 2, "#5a3a2a");
-  box(g, x, y + 3, 5, 2, "#ffcf4a"); box(g, f ? x - 1 : x + 5, y + 3, 1, 2, "#4a6fd0");
-  box(g, x + (run ? 0 : 1), y + 5, 2, s.ground ? 2 : 1, "#4a6fd0"); box(g, x + (run ? 3 : 2), y + 5, 2, 2, "#4a6fd0");
+  glow(Math.round(s.x) + 2, Math.round(s.y) + 1, 1);
+  drawGirl(g, s, tick, calm, PX);
   for (const p of sparks) box(g, Math.round(p.x), Math.round(p.y), 1, 1, p.color);
 }
 
@@ -110,6 +111,7 @@ export function drawStage(cv: HTMLCanvasElement, stage: StageKey, scene: Scene, 
   if (!w) return;
   const S = Math.max(2, Math.round((w * Math.min(2, window.devicePixelRatio || 1)) / W));
   if (cv.width !== W * S) { cv.width = W * S; cv.height = H * S; }
+  PX = S;
   const g = cv.getContext("2d");
   if (!g) return;
   g.setTransform(S, 0, 0, S, 0, 0);

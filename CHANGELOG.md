@@ -7,6 +7,7 @@ Her sürüm git'te `vX.Y.Z` etiketiyle işaretlidir.
 
 ### Eklenenler
 - **Jam masası**: ana sayfada eskiz, prototip ve oyun aşamalarından geçen, çizilip oynanabilen küçük bir oyun (klavye, fare ve dokunmatik).
+- Jam masasının kahramanı animasyonlu piksel bir kız; bilgisayarda klavyeyle, telefonda ekrandaki yön düğmeleriyle oynanır, oyun alanından çıkınca oyun durur.
 - Sekme simgesi.
 
 ### Düzeltilenler
