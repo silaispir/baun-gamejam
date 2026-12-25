@@ -105,6 +105,9 @@ test.describe("Arayüz (madde 25)", () => {
     // elle oyna: sağa yürüyünce ilk ışık toplanır
     const field = lab.getByRole("application", { name: "Oyun alanı" });
     await expect(field).toBeFocused();
+    await lab.getByRole("button", { name: "Oyna", exact: true }).click();
+    await expect(field).toBeFocused();
+    await expect(lab.getByRole("button", { name: "Oyna", exact: true })).toHaveCount(0);
     await page.keyboard.down("ArrowRight");
     await expect(lab.getByText("1 / 5 ışık")).toBeVisible();
     await page.keyboard.up("ArrowRight");
@@ -119,9 +122,17 @@ test.describe("Arayüz (madde 25)", () => {
     await lab.getByRole("button", { name: "Test oyuncusu denesin" }).click();
     await expect(lab.getByRole("heading", { name: /sn sürdü/ })).toBeVisible({ timeout: 20_000 });
     await expect(lab.getByText("5 / 5 ışık")).toBeVisible();
+    // sıra ziyaretçiye geçer: oyun baştan başlar, klavye çalışır
+    await lab.getByRole("button", { name: "Şimdi sen oyna" }).click();
+    await expect(lab.getByText("0 / 5 ışık")).toBeVisible();
+    await page.keyboard.down("ArrowRight");
+    await expect(lab.getByText("1 / 5 ışık")).toBeVisible();
+    await page.keyboard.up("ArrowRight");
   });
 
-  test("dar ekranda jam masası ekrandaki düğmelerle oynanır", async ({ page }) => {
+  test("telefonda jam masası ekrandaki düğmelerle oynanır", async ({ browser }) => {
+    const phone = await browser.newContext({ hasTouch: true, isMobile: true });
+    const page = await phone.newPage();
     await page.emulateMedia({ reducedMotion: "reduce" }); // sayfa kayarken basmamak için
     await page.setViewportSize({ width: 375, height: 812 });
     await page.goto("/");
@@ -131,6 +142,26 @@ test.describe("Arayüz (madde 25)", () => {
     await expect(lab.getByText("0,0 sn")).toBeVisible(); // süre ilk harekete kadar bekler
     await lab.getByRole("button", { name: "Sağa yürü" }).click({ delay: 400 });
     await expect(lab.getByText("0,0 sn")).toHaveCount(0);
+    await phone.close();
+  });
+
+  test("bilgisayarda jam masası klavyeyle oynanır, ekranda yön düğmesi çıkmaz", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/");
+    const lab = page.locator("#jam-masasi");
+    await lab.locator(".frame").evaluate((e) => window.scrollTo(0, e.getBoundingClientRect().top + window.scrollY - 90));
+    await lab.getByRole("button", { name: "Hemen oyna" }).click();
+    await expect(lab.getByRole("button", { name: "Sağa yürü" })).toBeHidden();
+    await expect(lab.getByRole("button", { name: "Oyna", exact: true })).toHaveCount(0); // beklemeden başlar
+    const title = (await lab.getByRole("heading", { name: "Işıkları yak" }).boundingBox())!;
+    await page.mouse.click(title.x + 20, title.y + 15); // dışarı tıklayınca durur (fareyle: sayfa kaymadan)
+    await expect(lab.getByRole("button", { name: "Oyna", exact: true })).toBeVisible();
+    await page.keyboard.press("ArrowRight", { delay: 300 }); // yeniden tıklamadan sürer
+    await expect(lab.getByText("0,0 sn")).toHaveCount(0);
+    await page.mouse.click(title.x + 20, title.y + 15);
+    await expect(lab.getByRole("button", { name: "Devam et" })).toBeVisible();
+    await page.keyboard.press("ArrowRight", { delay: 300 });
+    await expect(lab.getByRole("button", { name: "Devam et" })).toHaveCount(0);
   });
 
   test("üst menü dar masaüstü genişliklerinde tek satırda kalır", async ({ page }) => {

@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, ArrowUp, Bot, Eraser, Lightbulb, RotateCcw, Square } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUp, Bot, Eraser, Lightbulb, Play, RotateCcw, Square } from "lucide-react";
 import { COLS, DEFAULT_LEVEL, DEFAULT_TUNING, ROWS, STEP, cell, lightsOf, setCell, solve, start, step, type Input, type State, type Tuning } from "./jam-game";
 import { drawStage, type Spark, type StageKey } from "./jam-draw";
 
@@ -23,20 +23,23 @@ export function JamLab() {
   const [tn, setTn] = useState<Tuning>(DEFAULT_TUNING);
   const [tool, setTool] = useState<Tool>("#");
   const [got, setGot] = useState(0);
-  const [won, setWon] = useState<number | null>(null);
+  const [won, setWon] = useState<{ t: number; bot: boolean } | null>(null);
+  const [playing, setPlaying] = useState(false); // sıra ziyaretçide; değilse "Oyna" düğmesi görünür ve oyun durur
+  const [auto, setAuto] = useState(false); // test oyuncusu oynuyor
   const [note, setNote] = useState("");
   const total = lightsOf(lv).length;
 
   // Oyun döngüsünün okuduğu, ekranı yeniden çizdirmeyen değerler
-  const g = useRef({ s: start(DEFAULT_LEVEL) as State, keys: new Set<string>(), jump: false, bot: null as Input[] | null, sparks: [] as Spark[], from: undefined as StageKey | undefined, since: 0, cursor: null as { c: number; r: number } | null, brush: null as Tool | null, reveal: 0, moved: false });
+  const g = useRef({ s: start(DEFAULT_LEVEL) as State, keys: new Set<string>(), jump: false, bot: null as Input[] | null, sparks: [] as Spark[], from: undefined as StageKey | undefined, since: 0, cursor: null as { c: number; r: number } | null, brush: null as Tool | null, reveal: 0, moved: false, play: false });
   const live = useRef({ stage, lv, tn });
   live.current = { stage, lv, tn };
 
   const reset = useCallback((level = live.current.lv) => {
     const x = g.current;
     x.s = start(level); x.bot = null; x.jump = false; x.sparks = []; x.moved = false;
-    setGot(0); setWon(null); setNote("");
+    setAuto(false); setGot(0); setWon(null); setNote("");
   }, []);
+  const turn = useCallback((on: boolean) => { g.current.play = on; setPlaying(on); }, []);
   /** Dar ekranda düğmeler oyunun altında kalır; oyun alanı görünmüyorsa oraya kaydırır. */
   const show = () => {
     const el = cv.current, b = el?.getBoundingClientRect();
@@ -46,7 +49,7 @@ export function JamLab() {
   const go = (k: StageKey, focus: boolean) => {
     if (k === stage) return;
     g.current.from = stage; g.current.since = performance.now(); g.current.cursor = null; g.current.reveal = COLS;
-    setStage(k); reset();
+    setStage(k); reset(); turn(false);
     if (focus) cv.current?.focus({ preventScroll: true });
     show();
   };
@@ -65,19 +68,19 @@ export function JamLab() {
       const x = g.current, { stage, lv, tn } = live.current, dt = last ? Math.min(0.1, (t - last) / 1000) : 0;
       last = t;
       if (x.reveal < COLS) x.reveal = calm.matches ? COLS : Math.min(COLS, x.reveal + dt * 16);
-      if (stage !== "eskiz" && !x.s.won) {
+      if (stage !== "eskiz" && !x.s.won && (x.play || x.bot)) {
         acc += dt;
         while (acc >= STEP) {
           acc -= STEP;
           const before = x.s;
           let inp: Input = { x: ((x.keys.has("right") ? 1 : 0) - (x.keys.has("left") ? 1 : 0)) as Input["x"], jump: x.jump };
-          if (x.bot) { const b = x.bot.shift(); if (b) inp = b; else x.bot = null; }
+          if (x.bot) { const b = x.bot.shift(); if (b) inp = b; else { x.bot = null; setAuto(false); } }
           x.jump = false;
           x.moved ||= !!x.bot || inp.x !== 0 || inp.jump;
           x.s = step(before, inp, lv, tn);
           if (!x.moved) x.s.t = 0; // süre ilk harekette başlar
           if (x.s.got !== before.got) { setGot([...x.s.got.toString(2)].filter((b) => b === "1").length); burst(x.s.x + 2, x.s.y, 12, 60); }
-          if (x.s.won) { setWon(x.s.t); setNote(""); x.bot = null; x.keys.clear(); burst(x.s.x, x.s.y - 4, 60, 120); break; }
+          if (x.s.won) { setWon({ t: x.s.t, bot: !!x.bot }); setNote(""); setAuto(false); turn(false); x.bot = null; x.keys.clear(); burst(x.s.x, x.s.y - 4, 60, 120); break; }
         }
         if (clock.current) clock.current.textContent = secs(x.s.t);
       } else acc = 0;
@@ -91,7 +94,7 @@ export function JamLab() {
     io.observe(el);
     document.addEventListener("visibilitychange", sync);
     return () => { cancelAnimationFrame(raf); io.disconnect(); document.removeEventListener("visibilitychange", sync); };
-  }, []);
+  }, [turn]);
 
   /* ── Çizim ── */
   const paint = (c: number, r: number, ch: Tool) => {
@@ -102,7 +105,8 @@ export function JamLab() {
   };
   const at = (e: React.PointerEvent) => { const b = cv.current!.getBoundingClientRect(); return { c: Math.floor(((e.clientX - b.left) / b.width) * COLS), r: Math.floor(((e.clientY - b.top) / b.height) * ROWS) }; };
   const down = (e: React.PointerEvent<HTMLCanvasElement>) => {
-    if (stage !== "eskiz" || e.button) return;
+    if (e.button) return;
+    if (stage !== "eskiz") { if (!auto && won === null) turn(true); return; }
     e.currentTarget.setPointerCapture(e.pointerId);
     const p = at(e);
     g.current.brush = cell(lv, p.c, p.r) === tool ? "." : tool; // dolu kareye aynı araçla basmak siler
@@ -117,8 +121,25 @@ export function JamLab() {
   };
 
   /* ── Oyun denetimleri ── */
-  const press = (k: "left" | "right" | "jump") => { const x = g.current; if (x.bot) { x.bot = null; setNote(""); } if (k === "jump") x.jump = true; else x.keys.add(k); };
+  const press = (k: "left" | "right" | "jump") => { const x = g.current; if (x.s.won) return; if (x.bot) { x.bot = null; setAuto(false); setNote(""); } if (!x.play) turn(true); if (k === "jump") x.jump = true; else x.keys.add(k); };
+  /** Sırayı ziyaretçiye verir: biten oyunu baştan başlatır, duran oyunu sürdürür. */
+  const begin = () => { if (won !== null) reset(); cv.current?.focus({ preventScroll: true }); turn(true); show(); };
   const KEY: Record<string, "left" | "right" | "jump"> = { ArrowLeft: "left", KeyA: "left", ArrowRight: "right", KeyD: "right", ArrowUp: "jump", KeyW: "jump", Space: "jump" };
+  // Oyun ekrandayken sağa/sola basmak yeter; önce oyun alanına tıklamak gerekmez. Bir düğme ya da alan seçiliyse karışmaz.
+  const wake = useRef<(e: KeyboardEvent) => void>(() => {});
+  wake.current = (e) => {
+    const k = KEY[e.code], b = cv.current?.getBoundingClientRect();
+    if (stage === "eskiz" || won !== null || (k !== "left" && k !== "right") || e.repeat || e.ctrlKey || e.metaKey || e.altKey || document.activeElement !== document.body) return;
+    if (!b || (Math.min(b.bottom, window.innerHeight) - Math.max(b.top, 72)) / b.height < 0.6) return;
+    e.preventDefault();
+    cv.current?.focus({ preventScroll: true });
+    press(k);
+  };
+  useEffect(() => {
+    const f = (e: KeyboardEvent) => wake.current(e);
+    window.addEventListener("keydown", f);
+    return () => window.removeEventListener("keydown", f);
+  }, []);
   const onKey = (e: React.KeyboardEvent) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (stage === "eskiz") {
@@ -128,7 +149,7 @@ export function JamLab() {
       else if (e.code === "Space" || e.code === "Enter") { e.preventDefault(); g.current.cursor = cur; paint(cur.c, cur.r, cell(lv, cur.c, cur.r) === tool ? "." : tool); }
       return;
     }
-    if (e.code === "KeyR" || (won !== null && e.code === "Enter")) { e.preventDefault(); reset(); return; }
+    if (e.code === "KeyR" || (!playing && !auto && e.code === "Enter")) { e.preventDefault(); if (e.code === "KeyR") reset(); begin(); return; }
     const k = KEY[e.code];
     if (!k) return;
     e.preventDefault();
@@ -144,7 +165,7 @@ export function JamLab() {
   const test = () => {
     reset();
     const path = solve(lv, tn);
-    if (path) { show(); g.current.bot = path; setNote("Test oyuncusu oynuyor. Bir tuşa basarsan sırayı sen alırsın."); }
+    if (path) { turn(false); cv.current?.focus({ preventScroll: true }); show(); setAuto(true); g.current.bot = path; setNote("Test oyuncusu oynuyor. Bir tuşa basarsan sırayı sen alırsın."); }
     else setNote(stage === "prototip" ? "Test oyuncusu bitiremedi. Sıçramayı artır ya da çizimde bir basamak ekle." : "Test oyuncusu bitiremedi. Prototipe dönüp sıçramayı artırabilirsin.");
   };
 
@@ -152,7 +173,7 @@ export function JamLab() {
   const tune = (k: keyof Tuning, label: string, min: number, max: number, unit: string) => (
     <label className="block">
       <span className="flex justify-between text-[15px] font-semibold">{label}<span className="tabular-nums">{tn[k].toFixed(1).replace(".", ",")} {unit}</span></span>
-      <input type="range" min={min} max={max} step={0.2} value={tn[k]} onChange={(e) => { setTn({ ...tn, [k]: Number(e.target.value) }); g.current.bot = null; setNote(""); }} aria-valuetext={`${tn[k].toFixed(1).replace(".", ",")} ${unit}`} className="px-range" />
+      <input type="range" min={min} max={max} step={0.2} value={tn[k]} onChange={(e) => { setTn({ ...tn, [k]: Number(e.target.value) }); g.current.bot = null; setAuto(false); setNote(""); }} aria-valuetext={`${tn[k].toFixed(1).replace(".", ",")} ${unit}`} className="px-range" />
     </label>
   );
 
@@ -167,24 +188,31 @@ export function JamLab() {
         ))}
       </div>
       <div className="grid lg:grid-cols-[minmax(0,1.9fr)_minmax(300px,1fr)]">
-        <div className="min-w-0">
+        <div className={`min-w-0 ${stage === "eskiz" ? "bg-[#fdfefe]" : "bg-night"}`}>
+          <div className="relative">
           <canvas
             ref={cv} tabIndex={0} role="application" aria-label={stage === "eskiz" ? "Çizim alanı" : "Oyun alanı"} aria-describedby="jam-ipucu"
             className="lab-canvas" style={{ touchAction: stage === "eskiz" ? "none" : "pan-y", cursor: stage === "eskiz" ? "crosshair" : "default" }}
             onPointerDown={down} onPointerMove={move} onPointerUp={() => { g.current.brush = null; }} onPointerCancel={() => { g.current.brush = null; }} onPointerLeave={() => { if (!g.current.brush) g.current.cursor = null; }}
-            onKeyDown={onKey} onKeyUp={(e) => { const k = KEY[e.code]; if (k) g.current.keys.delete(k); }} onBlur={() => g.current.keys.clear()}
+            onKeyDown={onKey} onKeyUp={(e) => { const k = KEY[e.code]; if (k) g.current.keys.delete(k); }} onBlur={() => { g.current.keys.clear(); turn(false); }}
           />
+          {stage !== "eskiz" && !playing && !auto && (
+            <button type="button" onClick={begin} className="btn-primary absolute left-1/2 top-[5%] -translate-x-1/2 whitespace-nowrap px-6 py-2.5 font-display text-[24px] leading-none sm:text-[32px]">
+              <Play className="h-5 w-5 fill-current sm:h-6 sm:w-6" aria-hidden /> {won ? (won.bot ? "Şimdi sen oyna" : "Yeniden oyna") : g.current.moved ? "Devam et" : "Oyna"}
+            </button>
+          )}
+          </div>
           {stage !== "eskiz" && (
-            <div className="flex touch-none select-none gap-2 border-t-4 border-night bg-night p-2.5 lg:hidden dark:border-border">
-              <button type="button" aria-label="Sola yürü" className="lab-pad" {...pad("left")}><ArrowLeft aria-hidden /></button>
-              <button type="button" aria-label="Sağa yürü" className="lab-pad" {...pad("right")}><ArrowRight aria-hidden /></button>
-              <button type="button" aria-label="Zıpla" className="lab-pad ml-auto flex-1" {...pad("jump")}><ArrowUp aria-hidden /></button>
+            <div className="lab-pads touch-none select-none gap-2 border-t-4 border-night bg-night p-2.5 dark:border-border">
+              <button type="button" aria-label="Sola yürü" tabIndex={-1} className="lab-pad" {...pad("left")}><ArrowLeft aria-hidden /></button>
+              <button type="button" aria-label="Sağa yürü" tabIndex={-1} className="lab-pad" {...pad("right")}><ArrowRight aria-hidden /></button>
+              <button type="button" tabIndex={-1} className="lab-pad flex-1" {...pad("jump")}><ArrowUp aria-hidden /> Zıpla</button>
             </div>
           )}
         </div>
         <div className="flex flex-col border-t-4 border-night p-5 dark:border-border sm:p-7 lg:border-l-4 lg:border-t-0">
-          <h3 className="font-display text-[36px] leading-[0.95]">{won !== null ? `${secs(won)} sürdü` : now.title}</h3>
-          <p className="mt-3 text-[16px] leading-relaxed text-muted">{won !== null ? (stage === "oyun" ? "Bütün ışıklar yandı, oyun teslim edildi. Daha zor bir bölüm çizip yeniden dene." : "Bölüm bitirilebiliyor. Şimdi aynı bölümü bitmiş oyunda oyna.") : now.text}</p>
+          <h3 className="font-display text-[36px] leading-[0.95]">{won ? `${secs(won.t)} sürdü` : now.title}</h3>
+          <p className="mt-3 text-[16px] leading-relaxed text-muted">{won?.bot ? "Test oyuncusu bitirdi. Şimdi sıra sende, süresini geçebilir misin?" : won ? (stage === "oyun" ? "Bütün ışıklar yandı, oyun teslim edildi. Daha zor bir bölüm çizip yeniden dene." : "Bölüm bitirilebiliyor. Şimdi aynı bölümü bitmiş oyunda oyna.") : now.text}</p>
 
           <div className="mt-5 space-y-4">
             {stage === "eskiz" && (
@@ -203,17 +231,18 @@ export function JamLab() {
             {stage === "eskiz" ? (
               <>
                 <button type="button" onClick={(e) => go("prototip", e.detail > 0)} className="btn-primary">Prototipi dene</button>
+                <button type="button" onClick={() => { go("oyun", true); turn(true); }} className="btn-secondary"><Play className="h-4 w-4" aria-hidden /> Hemen oyna</button>
                 {lv !== DEFAULT_LEVEL && <button type="button" onClick={() => { setLv(DEFAULT_LEVEL); live.current.lv = DEFAULT_LEVEL; reset(DEFAULT_LEVEL); }} className="btn-ghost"><RotateCcw className="h-4 w-4" aria-hidden /> Hazır bölüme dön</button>}
               </>
             ) : (
               <>
                 {stage === "prototip" && <button type="button" onClick={(e) => go("oyun", e.detail > 0)} className="btn-primary">Oyunu aç</button>}
                 <button type="button" onClick={test} className="btn-secondary"><Bot className="h-4 w-4" aria-hidden /> Test oyuncusu denesin</button>
-                <button type="button" onClick={() => { reset(); cv.current?.focus({ preventScroll: true }); show(); }} className="btn-ghost"><RotateCcw className="h-4 w-4" aria-hidden /> Baştan</button>
+                <button type="button" onClick={() => { reset(); begin(); }} className="btn-ghost"><RotateCcw className="h-4 w-4" aria-hidden /> Baştan</button>
               </>
             )}
           </div>
-          <p id="jam-ipucu" className="mt-4 hidden text-[14px] text-muted lg:block">{stage === "eskiz" ? "Klavyede ok tuşlarıyla kare seç, boşlukla çiz." : "Ok tuşlarıyla yürü, boşlukla zıpla, R ile baştan başla."}</p>
+          <p id="jam-ipucu" className="lab-keys mt-4 text-[15px] font-medium">{stage === "eskiz" ? "Klavyede ok tuşlarıyla kare seç, boşlukla çiz." : "Klavyede ok tuşlarıyla yürü, boşlukla zıpla. R baştan başlatır."}</p>
         </div>
       </div>
     </div>
