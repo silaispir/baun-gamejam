@@ -90,12 +90,12 @@ export default async function Page({ params, searchParams }: { params: Promise<{
       <Link href="/oyunlar" className="inline-flex items-center gap-1.5 text-sm text-muted hover:text-fg"><ArrowLeft className="h-3.5 w-3.5" /> Tüm oyunlar</Link>
       <div className="mt-5 flex flex-wrap items-end justify-between gap-6 border-b border-border pb-6">
         <div className="min-w-0">
-          <p className="eyebrow flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden /><Link href={`/etkinlik/${game.event.slug}`} className="hover:text-fg">{game.event.name}</Link></p>
-          <h1 className="mt-3 font-display text-4xl font-semibold tracking-tight sm:text-5xl">{game.title}</h1>
+          <p className="eyebrow flex items-center gap-2"><span className="h-1.5 w-1.5 bg-accent" aria-hidden /><Link href={`/etkinlik/${game.event.slug}`} className="hover:text-fg">{game.event.name}</Link></p>
+          <h1 className="mt-3 font-display text-[61px] sm:text-[81px]">{game.title}</h1>
           <p className="mt-2 text-muted">{game.team.name} takımı · {game.genre} · {game.engine}</p>
           {awards.length > 0 && (
             <div className="mt-4 flex flex-wrap gap-2">
-              {awards.map((a) => <span key={a.id} className="inline-flex items-center gap-1.5 rounded-md border border-accent/30 bg-accent/10 px-2.5 py-1 text-sm font-semibold text-accent"><Trophy className="h-3.5 w-3.5" /> {a.name}</span>)}
+              {awards.map((a) => <span key={a.id} className="inline-flex items-center gap-1.5 border border-accent/30 bg-accent/10 px-2.5 py-1 text-sm font-semibold text-accent"><Trophy className="h-3.5 w-3.5" /> {a.name}</span>)}
             </div>
           )}
         </div>
@@ -112,11 +112,11 @@ export default async function Page({ params, searchParams }: { params: Promise<{
             <GamePlayer src={gamePlayUrl(playable.id)} title={game.title} />
           ) : game.coverUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={game.coverUrl} alt={`${game.title} kapak görseli`} className="aspect-video w-full rounded-xl border border-border object-cover" />
+            <img src={game.coverUrl} alt={`${game.title} kapak görseli`} className="aspect-video w-full border border-border object-cover" />
           ) : (
-            <div className="relative aspect-video overflow-hidden rounded-xl border border-border">
+            <div className="relative aspect-video overflow-hidden border border-border">
               <CoverArt seed={game.slug} title="" />
-              <span className="absolute bottom-4 left-4 inline-flex items-center gap-1.5 rounded-md bg-black/45 px-2.5 py-1 text-xs text-white backdrop-blur"><Gamepad2 className="h-3.5 w-3.5" /> Tarayıcıda oynanabilir sürüm yok — indirerek oynayın</span>
+              <span className="absolute bottom-4 left-4 inline-flex items-center gap-1.5 bg-black/45 px-2.5 py-1 text-xs text-white backdrop-blur"><Gamepad2 className="h-3.5 w-3.5" /> Tarayıcıda oynanabilir sürüm yok — indirerek oynayın</span>
             </div>
           )}
 
@@ -130,7 +130,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
                 <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
                   {shots.map((s, i) => (
                     <li key={s}>
-                      <a href={s} target="_blank" rel="noopener noreferrer" className="block overflow-hidden rounded-xl border border-border">
+                      <a href={s} target="_blank" rel="noopener noreferrer" className="block overflow-hidden border border-border">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img src={s} alt={`${game.title} ekran görüntüsü ${i + 1}`} loading="lazy" className="aspect-video w-full object-cover transition hover:scale-105" />
                       </a>
@@ -146,7 +146,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
               <CardHeader title="Tanıtım videosu" icon={<Video className="h-4 w-4" />} />
               <CardBody>
                 {yt ? (
-                  <div className="aspect-video overflow-hidden rounded-xl">
+                  <div className="aspect-video overflow-hidden">
                     <iframe src={`https://www.youtube-nocookie.com/embed/${yt}`} title={`${game.title} tanıtım videosu`} className="h-full w-full border-0" loading="lazy" referrerPolicy="strict-origin-when-cross-origin"
                       sandbox="allow-scripts allow-same-origin allow-presentation" allow="encrypted-media; picture-in-picture; fullscreen" allowFullScreen />
                   </div>

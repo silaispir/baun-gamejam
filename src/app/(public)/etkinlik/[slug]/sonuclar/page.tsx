@@ -25,7 +25,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
   const header = (
     <div className="mb-8">
       <Link href={`/etkinlik/${event.slug}`} className="link text-sm">← {event.name}</Link>
-      <h1 className="mt-2 text-3xl font-semibold sm:text-4xl">Sonuçlar</h1>
+      <h1 className="font-display mt-2 text-[53px] sm:text-[61px]">Sonuçlar</h1>
     </div>
   );
 
@@ -35,10 +35,10 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
         {header}
         <div className="card overflow-hidden p-8 text-center">
           <Trophy className="mx-auto mb-3 h-10 w-10 text-brand" aria-hidden />
-          <h2 className="text-xl font-semibold">Sonuçlar {fmtDateTime(event.resultsAt)} tarihinde açıklanacak</h2>
+          <h2 className="font-display text-[38px]">Sonuçlar {fmtDateTime(event.resultsAt)} tarihinde açıklanacak</h2>
           <p className="mt-1 text-sm text-muted">{event.resultsPublished ? "Sonuçlar hazır; planlanan zamanda otomatik görünür olacak." : "Jüri değerlendirmesi sürüyor."}</p>
           {event.resultsAt.getTime() > Date.now() && (
-            <div className="mt-6 flex justify-center rounded-xl border border-border bg-[#0f172a] p-6 text-white"><Countdown to={event.resultsAt.toISOString()} /></div>
+            <div className="mt-6 flex justify-center border border-border bg-[#0f172a] p-6 text-white"><Countdown to={event.resultsAt.toISOString()} /></div>
           )}
         </div>
       </div>
@@ -60,7 +60,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
         <div className="space-y-8">
           {awards.length > 0 && (
             <section aria-labelledby="oduller">
-              <h2 id="oduller" className="mb-4 text-xl font-semibold">Ödüller</h2>
+              <h2 id="oduller" className="font-display mb-4 text-[38px]">Ödüller</h2>
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {awards.filter((a) => a.game?.published).map((a) => (
                   <Link key={a.id} href={`/oyun/${a.game!.slug}`} className="card overflow-hidden transition hover:-translate-y-0.5 hover:shadow-pop">
@@ -89,12 +89,12 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
 
           {scored.length > 0 && (
             <section aria-labelledby="siralama">
-              <h2 id="siralama" className="mb-4 text-xl font-semibold">Genel sıralama</h2>
+              <h2 id="siralama" className="font-display mb-4 text-[38px]">Genel sıralama</h2>
               <Card>
                 <ol className="divide-y divide-border">
                   {scored.map((r) => (
                     <li key={r.gameId} className="flex items-center gap-4 px-5 py-3.5">
-                      <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-full text-sm font-bold ${r.rank <= 3 ? "bg-accent text-white" : "bg-surface-2 text-muted"}`}>{r.rank}</span>
+                      <span className={`grid h-8 w-8 shrink-0 place-items-center text-sm font-bold ${r.rank <= 3 ? "bg-accent text-white" : "bg-surface-2 text-muted"}`}>{r.rank}</span>
                       <div className="min-w-0 flex-1">
                         <Link href={`/oyun/${r.game.slug}`} className="block truncate font-medium hover:text-brand">{r.game.title}</Link>
                         <p className="truncate text-xs text-muted">{r.teamName}</p>

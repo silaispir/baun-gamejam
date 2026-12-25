@@ -30,7 +30,7 @@ export function ApplicationFields({ eventId, email, fields, defaults, current }:
         </div>
         <TranscriptPicker required={!d} current={current} />
         {d && <p className="text-xs text-muted">Mevcut transkript: <a href={fileUrl(d.transcriptId)} target="_blank" rel="noopener noreferrer" className="link">görüntüle</a>. Yeni dosya seçerseniz bilgileriniz yeniden okunur (öğrenci doğrulaması yeniden yapılır).</p>}
-        <div className="flex gap-2 rounded-xl border border-brand/20 bg-brand/5 p-3 text-xs text-muted">
+        <div className="flex gap-2 border border-brand/20 bg-brand/5 p-3 text-xs text-muted">
           <Info className="mt-0.5 h-4 w-4 shrink-0 text-brand" aria-hidden />
           <p>Yalnızca Balıkesir Üniversitesi&apos;nin aktif öğrencileri başvurabilir. T.C. kimlik numaranız ve doğum tarihiniz okunmaz, saklanmaz. Belgenin doğruluğu organizatörlerce barkod numarasıyla e-Devlet üzerinden kontrol edilir.</p>
         </div>

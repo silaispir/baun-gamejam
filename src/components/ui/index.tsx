@@ -11,12 +11,12 @@ export function Card({ className, children, ...p }: ComponentProps<"div">) {
 }
 export function CardHeader({ title, description, action, icon }: { title: ReactNode; description?: ReactNode; action?: ReactNode; icon?: ReactNode }) {
   return (
-    <div className="card-head flex flex-wrap items-start justify-between gap-3 border-b border-border px-5 py-4">
+    <div className="card-head flex flex-wrap items-start justify-between gap-3 border-b-2 border-border px-5 py-4">
       <div className="flex min-w-0 items-start gap-3">
         {icon && <div className="kit-ico mt-0.5 h-9 w-9 [&_svg]:h-4 [&_svg]:w-4">{icon}</div>}
         <div className="min-w-0">
-          <h3 className="font-display text-[16.5px] font-semibold tracking-tight">{title}</h3>
-          {description && <p className="mt-0.5 text-[13px] leading-relaxed text-muted">{description}</p>}
+          <h3 className="font-display text-[26px] leading-none">{title}</h3>
+          {description && <p className="mt-1.5 text-[13px] leading-relaxed text-muted">{description}</p>}
         </div>
       </div>
       {action}
@@ -27,33 +27,33 @@ export function CardBody({ className, children }: { className?: string; children
   return <div className={cn("p-5", className)}>{children}</div>;
 }
 
-/** Sayfa başlığı: mercan noktalı etiket, büyük başlık (yükselerek gelir), altında çizilen mercan çizgi. */
+/** Sayfa başlığı: büyük piksel başlık, altında tek cümle açıklama. */
 export function PageHeader({ title, description, actions, eyebrow }: { title: ReactNode; description?: ReactNode; actions?: ReactNode; eyebrow?: ReactNode }) {
   return (
-    <div className="page-head mb-8 flex flex-wrap items-end justify-between gap-x-6 gap-y-4 pb-6">
+    <div className="mb-8 flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
       <div className="min-w-0">
-        {eyebrow && <div className="page-eyebrow"><span className="h-1.5 w-1.5 rounded-full bg-[rgb(var(--coral))]" aria-hidden />{eyebrow}</div>}
-        <h1 className="page-title font-display text-[30px] font-semibold leading-[1.05] tracking-[-0.03em] sm:text-[40px]">{title}</h1>
-        {description && <div className="page-desc mt-3 max-w-2xl text-[15px] leading-relaxed text-muted">{description}</div>}
+        <h1 className="page-title font-display text-[44px] sm:text-[60px]">{title}</h1>
+        {eyebrow && <p className="mt-2 text-[16px] font-semibold">{eyebrow}</p>}
+        {description && <div className="mt-3 max-w-[68ch] text-[16px] leading-relaxed text-muted">{description}</div>}
       </div>
-      {actions && <div className="page-actions flex flex-wrap gap-2">{actions}</div>}
+      {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
     </div>
   );
 }
 
 const tones = {
   gray: "bg-surface-2 text-muted border-border [--dot:rgb(var(--muted))]",
-  brand: "bg-brand/[0.07] text-brand border-brand/20 [--dot:rgb(var(--brand))]",
-  green: "bg-success/[0.08] text-success border-success/20 [--dot:rgb(var(--success))]",
-  yellow: "bg-warning/[0.08] text-warning border-warning/25 [--dot:rgb(var(--warning))]",
-  red: "bg-danger/[0.07] text-danger border-danger/20 [--dot:rgb(var(--danger))]",
-  orange: "bg-accent/[0.08] text-accent border-accent/25 [--dot:rgb(var(--accent))]",
+  brand: "bg-brand/[0.07] text-brand border-brand/35 [--dot:rgb(var(--brand))]",
+  green: "bg-success/[0.08] text-success border-success/35 [--dot:rgb(var(--success))]",
+  yellow: "bg-warning/[0.08] text-warning border-warning/35 [--dot:rgb(var(--warning))]",
+  red: "bg-danger/[0.07] text-danger border-danger/35 [--dot:rgb(var(--danger))]",
+  orange: "bg-accent/[0.08] text-accent border-accent/35 [--dot:rgb(var(--accent))]",
 } as const;
 export type Tone = keyof typeof tones;
 export function Badge({ tone = "gray", children, className, dot = false }: { tone?: Tone; children: ReactNode; className?: string; dot?: boolean }) {
   return (
-    <span className={cn("inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-xs font-medium", tones[tone], className)}>
-      {dot && <span className="h-1.5 w-1.5 rounded-full bg-[var(--dot)]" aria-hidden />}
+    <span className={cn("inline-flex items-center gap-1.5 whitespace-nowrap border px-2 py-0.5 text-[13px] font-medium", tones[tone], className)}>
+      {dot && <span className="h-2 w-2 bg-[var(--dot)]" aria-hidden />}
       {children}
     </span>
   );
@@ -72,27 +72,27 @@ export function StatusBadge({ status, labels }: { status: string; labels: Record
   return <Badge dot tone={STATUS_TONE[status] ?? "gray"}>{labels[status] ?? status}</Badge>;
 }
 
-/** Gösterge kartı: sayısal değerler sayarak gelir, alt çizgi dolar, üstüne gelince yükselir. */
+/** Gösterge kartı: etiket, büyük piksel sayı, kısa not. */
 export function Stat({ label, value, hint, icon, tone = "brand" }: { label: string; value: ReactNode; hint?: ReactNode; icon?: ReactNode; tone?: "brand" | "accent" | "success" | "danger" }) {
   const t = { brand: "kit-ico", accent: "kit-ico", success: "kit-ico kit-ico-success", danger: "kit-ico kit-ico-danger" }[tone];
   return (
-    <div className="stat-card card lift relative overflow-hidden p-5" data-tone={tone}>
-      <div className="flex items-center justify-between gap-3">
-        <span className="eyebrow">{label}</span>
+    <div className="card p-4 sm:p-5">
+      <div className="flex items-start justify-between gap-3">
+        <span className="text-[15px] font-medium leading-snug">{label}</span>
         {icon && <span className={cn("h-8 w-8 [&_svg]:h-4 [&_svg]:w-4", t)}>{icon}</span>}
       </div>
-      <div className="mt-4 break-words font-display text-[clamp(1.75rem,2.6vw,2.5rem)] font-semibold leading-none tracking-[-0.03em] tabular-nums">{typeof value === "number" ? <CountUp value={value} duration={1100} /> : value}</div>
-      {hint && <div className="mt-2.5 text-xs text-muted">{hint}</div>}
+      <div className="mt-2 break-words font-display text-[clamp(38px,3.6vw,54px)] leading-[0.9]">{typeof value === "number" ? <CountUp value={value} duration={900} /> : value}</div>
+      {hint && <div className="mt-2 text-[13.5px] text-muted">{hint}</div>}
     </div>
   );
 }
 
 export function EmptyState({ title, description, action, icon }: { title: string; description?: string; action?: ReactNode; icon?: ReactNode }) {
   return (
-    <div className="empty-state flex flex-col items-center justify-center rounded-[20px] border border-dashed border-fg/15 bg-surface/60 px-6 py-16 text-center">
-      <div className="empty-ico kit-ico mb-5 h-14 w-14 [&_svg]:h-6 [&_svg]:w-6">{icon ?? <Inbox className="h-5 w-5" />}</div>
-      <h3 className="font-display text-[19px] font-semibold tracking-tight">{title}</h3>
-      {description && <p className="mt-1 max-w-sm text-sm leading-relaxed text-muted">{description}</p>}
+    <div className="empty-state flex flex-col items-center justify-center px-6 py-14 text-center">
+      <div className="kit-ico mb-5 h-14 w-14 [&_svg]:h-6 [&_svg]:w-6">{icon ?? <Inbox className="h-5 w-5" />}</div>
+      <h3 className="font-display text-[30px] leading-none">{title}</h3>
+      {description && <p className="mt-2.5 max-w-md text-[15px] leading-relaxed text-muted">{description}</p>}
       {action && <div className="mt-5">{action}</div>}
     </div>
   );
@@ -117,10 +117,10 @@ export function TableWrap({ children }: { children: ReactNode }) {
 
 export function Tabs({ items, active }: { items: { href: string; label: string; key: string }[]; active: string }) {
   return (
-    <nav className="kit-tabs -mt-2 mb-6 flex w-fit max-w-full gap-1 overflow-x-auto overflow-y-hidden rounded-full border border-fg/10 bg-surface p-1 [scrollbar-width:none]" aria-label="Sekmeler">
+    <nav className="-mt-2 mb-7 flex max-w-full gap-1 overflow-x-auto overflow-y-hidden border-b-4 border-night dark:border-border" aria-label="Sekmeler">
       {items.map((i) => (
         <Link key={i.key} href={i.href} aria-current={i.key === active ? "page" : undefined}
-          className={cn("whitespace-nowrap rounded-full px-4 py-1.5 text-sm font-medium transition-colors duration-200", i.key === active ? "bg-fg text-bg" : "text-muted hover:bg-surface-2 hover:text-fg")}>
+          className={cn("whitespace-nowrap px-4 py-2.5 text-[15px] font-semibold -outline-offset-4", i.key === active ? "bg-lamp text-night" : "text-muted hover:bg-surface-2 hover:text-fg")}>
           {i.label}
         </Link>
       ))}
@@ -141,22 +141,23 @@ export function Pagination({ page, pageCount, makeHref }: { page: number; pageCo
   );
 }
 
-const AVATAR_BG = ["#ec624a", "#0f766e", "#b45309", "#14110f", "#57534e", "#6d28d9", "#be123c"];
+// Beyaz yazıyla en az 4.5:1 kontrast
+const AVATAR_BG = ["#b4422e", "#207452", "#925808", "#3a49a8", "#53609c", "#7a4bb0", "#a83a6a"];
 export function Avatar({ name, src, size = 36 }: { name: string; src?: string | null; size?: number }) {
   const ini = name.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]!.toLocaleUpperCase("tr-TR")).join("");
   return src ? (
     // eslint-disable-next-line @next/next/no-img-element
-    <img src={src} alt="" width={size} height={size} className="rounded-full object-cover" style={{ width: size, height: size }} />
+    <img src={src} alt="" width={size} height={size} className=" object-cover" style={{ width: size, height: size }} />
   ) : (
-    <span aria-hidden className="grid shrink-0 place-items-center rounded-full font-semibold text-white" style={{ width: size, height: size, fontSize: size * 0.36, background: AVATAR_BG[ini.charCodeAt(0) % AVATAR_BG.length] }}>{ini}</span>
+    <span aria-hidden className="grid shrink-0 place-items-center font-semibold text-white" style={{ width: size, height: size, fontSize: size * 0.36, background: AVATAR_BG[ini.charCodeAt(0) % AVATAR_BG.length] }}>{ini}</span>
   );
 }
 
 export function ProgressBar({ value, tone = "brand" }: { value: number; tone?: "brand" | "success" | "danger" | "warning" }) {
   const c = { brand: "bg-brand", success: "bg-success", danger: "bg-danger", warning: "bg-warning" }[tone];
   return (
-    <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface-2" role="progressbar" aria-valuenow={Math.round(value)} aria-valuemin={0} aria-valuemax={100}>
-      <div className={cn("bar-fill h-full rounded-full transition-all", c)} style={{ width: `${Math.max(0, Math.min(100, value))}%` }} />
+    <div className="h-2.5 w-full overflow-hidden bg-surface-2" role="progressbar" aria-valuenow={Math.round(value)} aria-valuemin={0} aria-valuemax={100}>
+      <div className={cn("bar-fill h-full transition-all", c)} style={{ width: `${Math.max(0, Math.min(100, value))}%` }} />
     </div>
   );
 }
@@ -170,7 +171,7 @@ export function BarChart({ data, format = (n: number) => String(n) }: { data: { 
       {data.map((d, i) => (
         <li key={d.label} className="grid grid-cols-[minmax(90px,38%)_1fr_auto] items-center gap-3 text-sm">
           <span className="truncate text-muted" title={d.label}>{d.label}</span>
-          <div className="h-2.5 overflow-hidden rounded-full bg-surface-2"><div className="bar-fill h-full rounded-full bg-[rgb(var(--coral))]" style={{ width: `${(d.value / max) * 100}%`, animationDelay: `${150 + i * 70}ms` }} /></div>
+          <div className="h-4 overflow-hidden bg-surface-2"><div className="bar-fill h-full bg-brand" style={{ width: `${(d.value / max) * 100}%`, animationDelay: `${150 + i * 70}ms` }} /></div>
           <span className="w-16 text-right font-medium tabular-nums">{format(d.value)}</span>
         </li>
       ))}
@@ -184,7 +185,7 @@ export function DonutChart({ data }: { data: { label: string; value: number; col
   const r = 40, c = 2 * Math.PI * r;
   return (
     <div className="flex items-center gap-6">
-      <svg viewBox="0 0 100 100" className="donut-in h-32 w-32 -rotate-90" role="img" aria-label="Dağılım grafiği">
+      <svg viewBox="0 0 100 100" className=" h-32 w-32 -rotate-90" role="img" aria-label="Dağılım grafiği">
         <circle cx="50" cy="50" r={r} fill="none" stroke="rgb(var(--surface-2))" strokeWidth="14" />
         {total > 0 && data.map((d) => {
           const len = (d.value / total) * c;
@@ -195,7 +196,7 @@ export function DonutChart({ data }: { data: { label: string; value: number; col
       </svg>
       <ul className="space-y-1.5 text-sm">
         {data.map((d) => (
-          <li key={d.label} className="flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-full" style={{ background: d.color }} />{d.label}<span className="ml-auto pl-4 font-semibold tabular-nums">{d.value}</span></li>
+          <li key={d.label} className="flex items-center gap-2"><span className="h-2.5 w-2.5" style={{ background: d.color }} />{d.label}<span className="ml-auto pl-4 font-semibold tabular-nums">{d.value}</span></li>
         ))}
       </ul>
     </div>

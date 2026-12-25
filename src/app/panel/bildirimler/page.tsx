@@ -37,7 +37,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
   return (
     <div className="mx-auto max-w-5xl">
       <PageHeader
-        eyebrow="Hesap"
+       
         title="Bildirimler"
         description={unread ? `${unread} okunmamış bildiriminiz var.` : "Tüm bildirimleri okudunuz."}
         actions={unread > 0 ? <ActionButton action={markAllNotificationsRead} className="btn-secondary btn-sm"><CheckCheck className="h-4 w-4" /> Hepsini okundu işaretle</ActionButton> : undefined}
@@ -45,15 +45,15 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
       <div className="grid items-start gap-6 lg:grid-cols-[280px_1fr]">
         <aside className="grid gap-4 lg:sticky lg:top-6">
           <section className="ink-panel p-6" aria-label="Bildirim özeti">
-            <span className="grid h-11 w-11 place-items-center rounded-full bg-[rgb(var(--coral))] text-[rgb(var(--mark-ink))]">{unread > 0 ? <BellRing className="h-5 w-5" aria-hidden /> : <Bell className="h-5 w-5" aria-hidden />}</span>
-            <p className="big-num mt-5 text-[64px]"><CountUp value={unread} duration={900} /></p>
-            <p className="mt-2 font-mono text-[10.5px] uppercase tracking-[0.14em] ink-muted">Okunmamış</p>
+            <span className="grid h-11 w-11 place-items-center bg-[rgb(var(--lamp))] text-[rgb(var(--night))]">{unread > 0 ? <BellRing className="h-5 w-5" aria-hidden /> : <Bell className="h-5 w-5" aria-hidden />}</span>
+            <p className="big-num mt-5 text-[83px]"><CountUp value={unread} duration={900} /></p>
+            <p className="mt-2 text-[13px] ink-muted">Okunmamış</p>
             <div className="mt-5 flex flex-wrap gap-2">
               <span className="ink-chip">{unreadOnly ? "Okunmamış" : "Tümü"}: {total}</span>
               <span className="ink-chip">Sayfa {page} / {pageCount}</span>
             </div>
           </section>
-          <div className="flex w-fit gap-1 rounded-full border border-fg/10 bg-surface p-1 text-sm">
+          <div className="flex w-fit gap-1 border border-fg/10 bg-surface p-1 text-sm">
             <Link href="/panel/bildirimler" aria-current={!unreadOnly ? "page" : undefined} className={cn("btn-sm", !unreadOnly ? "btn-primary" : "btn-ghost")}>Tümü</Link>
             <Link href="/panel/bildirimler?filtre=okunmamis" aria-current={unreadOnly ? "page" : undefined} className={cn("btn-sm", unreadOnly ? "btn-primary" : "btn-ghost")}>Okunmamış</Link>
           </div>
@@ -66,19 +66,19 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
             <div className="space-y-8">
               {days.map((g, gi) => (
                 <section key={g.day} aria-label={g.day}>
-                  <div className="sec-head"><span className="sec-no">{String(gi + 1).padStart(2, "0")}</span><h2>{g.day === today ? "Bugün" : g.day}</h2></div>
+                  <div className="sec-head"><h2>{g.day === today ? "Bugün" : g.day}</h2></div>
                   <ol className="tl">
                     {g.list.map((n, i) => (
-                      <li key={n.id} data-on={n.readAt ? undefined : ""} style={{ ["--i" as string]: i }}>
-                        <div className={cn("tile", !n.readAt && "border-[rgb(var(--coral)/0.5)] bg-[rgb(var(--coral)/0.07)]")}>
+                      <li key={n.id} data-on={n.readAt ? undefined : ""}>
+                        <div className={cn("tile", !n.readAt && "border-[rgb(var(--lamp)/0.5)] bg-[rgb(var(--lamp)/0.07)]")}>
                           <div className="flex flex-wrap items-start gap-3">
                             <div className="min-w-0 flex-1">
                               <div className="flex flex-wrap items-center gap-2">
-                                <span className={cn("font-display text-[16px] tracking-tight", n.readAt ? "font-medium" : "font-semibold")}>{n.title}</span>
+                                <span className={cn("font-sans text-[16px]", n.readAt ? "font-medium" : "font-semibold")}>{n.title}</span>
                                 {!n.readAt && <Badge tone="orange" dot>Yeni</Badge>}
                               </div>
                               <p className="mt-1 whitespace-pre-line break-words text-sm leading-relaxed text-muted">{n.body}</p>
-                              <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[11px] text-muted">
+                              <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-muted">
                                 <span>{fmtDateTime(n.createdAt)}</span>
                                 {n.readAt && <span>Okundu: {fmtDateTime(n.readAt)}</span>}
                                 {n.link?.startsWith("/") && <Link href={n.link} className="link inline-flex items-center gap-1 font-sans text-xs">Aç <ExternalLink className="h-3 w-3" /></Link>}

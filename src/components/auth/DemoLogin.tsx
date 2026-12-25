@@ -19,14 +19,10 @@ export function DemoLogin({ password }: { password: string }) {
   const [err, setErr] = useState<string | null>(null);
   return (
     <div className="mt-8">
-      <div className="mb-3 flex items-center gap-3">
-        <span className="eyebrow">Demo hesapları</span>
-        <span className="h-px flex-1 bg-border" aria-hidden />
-        <span className="font-mono text-[10px] text-muted">tek tıkla giriş</span>
-      </div>
+      <h2 className="mb-3 font-sans text-[16px] font-semibold">Demo hesabıyla dene</h2>
       <div className="grid gap-2 sm:grid-cols-2">
         {ACCOUNTS.map((a, i) => (
-          <button key={a.email} type="button" disabled={!!busy} title={a.desc} style={{ ["--i" as string]: i }}
+          <button key={a.email} type="button" disabled={!!busy} title={a.desc}
             onClick={async () => {
               setBusy(a.email); setErr(null);
               const fd = new FormData(); fd.set("email", a.email); fd.set("password", password);
@@ -34,8 +30,8 @@ export function DemoLogin({ password }: { password: string }) {
               if (r && !r.ok) { setErr(r.error); setBusy(null); }
             }}
             className={`demo-card group disabled:opacity-60 ${i === ACCOUNTS.length - 1 ? "sm:col-span-2" : ""}`}>
-            <span className="demo-ico">{busy === a.email ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <a.icon className="h-4 w-4" aria-hidden />}</span>
-            <span className="min-w-0 flex-1"><span className="block truncate text-[13.5px] font-semibold">{a.role}</span><span className="block truncate text-[11.5px] text-muted">{a.desc}</span></span>
+            <span className="kit-ico h-9 w-9">{busy === a.email ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <a.icon className="h-4 w-4" aria-hidden />}</span>
+            <span className="min-w-0 flex-1"><span className="block truncate text-[15px] font-semibold">{a.role}</span><span className="block truncate text-[13px] text-muted">{a.desc}</span></span>
           </button>
         ))}
       </div>

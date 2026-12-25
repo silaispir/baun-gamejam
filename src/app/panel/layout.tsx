@@ -9,6 +9,7 @@ import { Avatar } from "@/components/ui";
 import { EVENT_SECTIONS } from "@/lib/nav";
 import { eventPhase, PHASE_LABEL } from "@/lib/settings";
 import { ROLE_LABEL } from "@/lib/constants";
+import { istanbulHour } from "@/components/scene/campus-draw";
 import { logoutAction } from "@/server/auth-actions";
 
 const DATES = { id: true, name: true, status: true, applicationStart: true, applicationEnd: true, trainingStart: true, trainingEnd: true, jamStart: true, jamEnd: true, resultsAt: true } as const;
@@ -54,7 +55,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
   }
   const allSections = admin ? EVENT_SECTIONS.map(pick) : [];
 
-  const roleText = admin ? ROLE_LABEL.ADMIN : [...new Set(user.eventRoles.map((r) => ROLE_LABEL[r.role] ?? r.role))].slice(0, 2).join(" · ") || "Kullanıcı";
+  const roleText = admin ? ROLE_LABEL.ADMIN : [...new Set(user.eventRoles.map((r) => ROLE_LABEL[r.role] ?? r.role))].slice(0, 2).join(", ") || "Kullanıcı";
 
   const actions = (
     <>
@@ -62,28 +63,28 @@ export default async function PanelLayout({ children }: { children: React.ReactN
       <ThemeToggle />
       <Link href="/panel/bildirimler" className="btn-ghost relative h-9 w-9 !p-0" aria-label={`Bildirimler (${unread} okunmamış)`}>
         <Bell className="h-4 w-4" />
-        {unread > 0 && <span className="absolute right-1 top-1 grid h-4 min-w-4 place-items-center rounded bg-accent px-1 font-mono text-[9px] font-semibold text-white">{unread > 9 ? "9+" : unread}</span>}
+        {unread > 0 && <span className="absolute right-1 top-1 grid h-4 min-w-4 place-items-center bg-lamp px-1 text-[13px] font-bold text-night">{unread > 9 ? "9+" : unread}</span>}
       </Link>
     </>
   );
 
   const userCard = (
     <div className="flex items-center gap-2.5">
-      <Link href="/panel/hesap" className="flex min-w-0 flex-1 items-center gap-2.5 rounded-md p-1 hover:bg-white/[0.05]">
+      <Link href="/panel/hesap" className="flex min-w-0 flex-1 items-center gap-2.5 p-1 hover:bg-white/[0.05]">
         <Avatar name={user.name} src={user.avatarUrl} size={32} />
         <span className="min-w-0 leading-tight">
-          <span className="block truncate text-[13px] font-medium text-white">{user.name}</span>
-          <span className="block truncate text-[11px] text-stone-500">{roleText}</span>
+          <span className="block truncate text-[14.5px] font-semibold text-white">{user.name}</span>
+          <span className="block truncate text-[13px] text-[#aab5de]">{roleText}</span>
         </span>
       </Link>
       <form action={logoutAction}>
-        <button className="grid h-8 w-8 place-items-center rounded-md text-stone-500 hover:bg-white/[0.06] hover:text-white" aria-label="Çıkış yap" title="Çıkış yap"><LogOut className="h-4 w-4" /></button>
+        <button className="grid h-8 w-8 place-items-center text-[#aab5de] hover:bg-white/[0.06] hover:text-white" aria-label="Çıkış yap" title="Çıkış yap"><LogOut className="h-4 w-4" /></button>
       </form>
     </div>
   );
 
   return (
-    <PanelShell groups={groups} eventMenus={eventMenus} allSections={allSections} actions={actions} userCard={userCard}>
+    <PanelShell groups={groups} eventMenus={eventMenus} allSections={allSections} actions={actions} userCard={userCard} hour={istanbulHour(new Date())}>
       {children}
     </PanelShell>
   );

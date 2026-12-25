@@ -75,29 +75,26 @@ test.describe("Arayüz (madde 25)", () => {
     await expect.poll(lastX).toBeLessThan(before - 300);
   });
 
-  test("jam dünyası aşama düğmeleriyle değişir, yatay taşma yapmaz", async ({ page }) => {
+  test("kampüsün saati klavyeyle sarılır ve durdurulur, yatay taşma yapmaz", async ({ page }) => {
     await page.goto("/");
-    const steps = page.getByRole("group", { name: "Dünyanın aşaması" });
-    await expect(page.locator(".jam-world[data-ready]")).toBeVisible();
-    await steps.getByRole("button", { name: /Prototip/ }).click();
-    await expect(steps.getByRole("button", { name: /Prototip/ })).toHaveAttribute("aria-pressed", "true");
-    await expect(page.getByText("Gri kutular oynanır hâle gelir.")).toBeVisible();
+    const time = page.getByRole("slider", { name: "Jam'in hangi saati" });
+    await page.getByRole("button", { name: "Zamanı durdur" }).click();
+    await expect(page.getByRole("button", { name: "Zamanı akıt" })).toBeVisible();
+    await time.focus();
+    await page.keyboard.press("End");
+    await expect(time).toHaveAttribute("aria-valuetext", /Teslim kapandı/);
+    await page.keyboard.press("Home");
+    await expect(time).toHaveAttribute("aria-valuetext", /Tema açıklanıyor/);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
   });
 
-  test("jam stüdyosu tanıtımı duraklatılır ve zaman çizelgesi klavyeyle sarılır", async ({ page }) => {
+  test("binadaki odalara basınca ışık yanar ve o odanın işi anlatılır", async ({ page }) => {
     await page.goto("/");
-    const studio = page.getByRole("region", { name: /48 saatte fikirden oynanabilir oyuna/ });
-    await studio.scrollIntoViewIfNeeded();
-    await studio.getByRole("button", { name: "Tanıtımı duraklat" }).click();
-    await expect(studio.getByRole("button", { name: "Tanıtımı oynat" })).toBeVisible();
-    const time = studio.getByRole("slider", { name: /Jam zaman çizelgesi/ });
-    await time.focus();
-    await page.keyboard.press("End");
-    await expect(time).toHaveAttribute("aria-valuetext", /Oyun aşaması/);
-    await expect(studio.getByText("v3 jüriye teslim edildi")).toBeVisible();
-    await page.keyboard.press("Home");
-    await expect(time).toHaveAttribute("aria-valuetext", /Fikir aşaması/);
+    const rooms = page.getByRole("group", { name: "Binadaki odalar" });
+    await expect(rooms.getByRole("button", { name: /Kayıt ofisi/ })).toHaveAttribute("aria-pressed", "true");
+    await rooms.getByRole("button", { name: /Jüri odası/ }).click();
+    await expect(rooms.getByRole("button", { name: /Jüri odası/ })).toHaveAttribute("aria-pressed", "true");
+    await expect(rooms.getByRole("button", { name: /Kayıt ofisi/ })).toHaveAttribute("aria-pressed", "false");
   });
 
   test("roller sekmeleri klavyeyle değişir, SSS açılıp kapanır", async ({ page }) => {
@@ -121,12 +118,9 @@ test.describe("Arayüz (madde 25)", () => {
     await page.goto("/");
     const dur = await page.locator(".page-enter").evaluate((el) => parseFloat(getComputedStyle(el).animationDuration));
     expect(dur).toBeLessThan(0.01);
-    // başlık kelimeleri gizlenmez, süreç şeridi sabitlenmez (dikey liste)
-    expect(await page.locator("h1 .wi-in").first().evaluate((el) => getComputedStyle(el).transform)).toBe("none");
+    // süreç yolu sabitlenmez (dikey liste), kampüsün saati kendiliğinden akmaz
     await expect(page.locator("section#surec")).not.toHaveClass(/is-pinned/);
-    // tanıtım kendiliğinden oynamaz, bitmiş oyunu gösterir
-    await expect(page.getByRole("button", { name: "Tanıtımı oynat" })).toBeVisible();
-    await expect(page.getByText("v3 jüriye teslim edildi")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Zamanı akıt" })).toBeVisible();
     await ctx.close();
   });
 });

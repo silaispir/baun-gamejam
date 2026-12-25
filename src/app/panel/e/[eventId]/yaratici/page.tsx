@@ -24,7 +24,7 @@ export default async function Page({ params }: { params: Promise<{ eventId: stri
 
   return (
     <>
-      <PageHeader eyebrow="Eğitim kampı" title="Yaratıcı girdiler" description="Takımlar oluşturulduktan sonra bu girdiler yalnızca kendi takım arkadaşlarınızla paylaşılır; diğer katılımcılar görmez. Fikirlerinizi game jam için ilham olarak kullanabilirsiniz." />
+      <PageHeader title="Yaratıcı girdiler" description="Takımlar oluşturulduktan sonra bu girdiler yalnızca kendi takım arkadaşlarınızla paylaşılır; diğer katılımcılar görmez. Fikirlerinizi game jam için ilham olarak kullanabilirsiniz." />
       {total === 0 ? (
         <EmptyState icon={<Palette className="h-5 w-5" />} title="Henüz girdi alanı tanımlanmamış" description="Organizatörler yaratıcı girdi alanlarını tanımladığında burada görünecek." />
       ) : (
@@ -32,26 +32,26 @@ export default async function Page({ params }: { params: Promise<{ eventId: stri
           <section className="ink-panel mb-10 p-6 sm:p-8" aria-label="Girdi özeti">
             <div className="grid gap-8 lg:grid-cols-[1.2fr_1fr] lg:items-center">
               <div className="min-w-0">
-                <p className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.16em] ink-muted"><Palette className="h-3.5 w-3.5 text-[rgb(var(--coral))]" aria-hidden /> Girdilerim</p>
+                <p className="inline-flex items-center gap-2 text-[13px] ink-muted"><Palette className="h-3.5 w-3.5 text-[rgb(var(--lamp))]" aria-hidden /> Girdilerim</p>
                 <p className="mt-3 flex flex-wrap items-end gap-x-3 gap-y-1">
-                  <span className="big-num text-[60px] sm:text-[76px]"><CountUp value={filled} duration={900} /><span className="text-white/35"> / {total}</span></span>
+                  <span className="big-num text-[78px] sm:text-[99px]"><CountUp value={filled} duration={900} /><span className="text-white/35"> / {total}</span></span>
                   <span className="pb-2 text-sm ink-muted">alan dolduruldu</span>
                 </p>
                 <span className="sr-only">{`${filled} / ${total} alan dolduruldu`}</span>
-                <div className="mt-5 h-2 overflow-hidden rounded-full bg-white/15" role="progressbar" aria-label="Doldurulan alanlar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
-                  <div className="bar-fill h-full rounded-full bg-[rgb(var(--coral))]" style={{ width: `${pct}%` }} />
+                <div className="mt-5 h-2 overflow-hidden bg-white/15" role="progressbar" aria-label="Doldurulan alanlar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
+                  <div className="bar-fill h-full bg-[rgb(var(--lamp))]" style={{ width: `${pct}%` }} />
                 </div>
                 <div className="mt-5 flex flex-wrap gap-2">
-                  {readOnly ? <span className="ink-chip"><Lock className="h-3 w-3" aria-hidden /> Salt okunur</span> : <span className="ink-chip"><PencilLine className="h-3 w-3 text-[rgb(var(--coral))]" aria-hidden /> Düzenlenebilir</span>}
+                  {readOnly ? <span className="ink-chip"><Lock className="h-3 w-3" aria-hidden /> Salt okunur</span> : <span className="ink-chip"><PencilLine className="h-3 w-3 text-[rgb(var(--lamp))]" aria-hidden /> Düzenlenebilir</span>}
                   {fields.map((f) => <span key={f.kind} className="ink-chip">{f.count} × {f.label}</span>)}
                 </div>
               </div>
               <div className="min-w-0 lg:border-l lg:border-white/15 lg:pl-8">
-                <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.16em] ink-muted"><Clock className="h-3.5 w-3.5 text-[rgb(var(--coral))]" aria-hidden /> Son tarih</div>
+                <div className="flex items-center gap-2 text-[13px] ink-muted"><Clock className="h-3.5 w-3.5 text-[rgb(var(--lamp))]" aria-hidden /> Son tarih</div>
                 {deadline ? (
                   <>
                     <p className="mt-2 text-sm ink-muted">{fmtDateTime(deadline)}</p>
-                    {closed ? <p className="mt-3 text-sm font-medium text-[rgb(var(--coral))]">Süre doldu; girdileriniz salt okunur.</p> : <Countdown to={deadline.toISOString()} className="mt-4" />}
+                    {closed ? <p className="mt-3 text-sm font-medium text-[rgb(var(--lamp))]">Süre doldu; girdileriniz salt okunur.</p> : <Countdown to={deadline.toISOString()} className="mt-4" />}
                   </>
                 ) : <p className="mt-2 text-sm leading-relaxed ink-muted">Son tarih belirlenmemiş; takımlar oluşturulana kadar düzenleyebilirsiniz.</p>}
               </div>
@@ -65,8 +65,8 @@ export default async function Page({ params }: { params: Promise<{ eventId: stri
               return (
                 <fieldset key={f.kind} className="min-w-0">
                   <legend className="sr-only">{f.label}{f.count > 1 ? "ler" : ""}</legend>
-                  <div className="sec-head" aria-hidden><span className="sec-no">{String(fi + 1).padStart(2, "0")}</span><h2>{f.label}{f.count > 1 ? "ler" : ""}</h2><Badge tone={done === f.count ? "green" : "gray"}>{done} / {f.count}</Badge></div>
-                  <div className="stagger grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                  <div className="sec-head" aria-hidden><h2>{f.label}{f.count > 1 ? "ler" : ""}</h2><Badge tone={done === f.count ? "green" : "gray"}>{done} / {f.count}</Badge></div>
+                  <div className=" grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                     {Array.from({ length: f.count }).map((_, i) => {
                       const id = `v_${f.kind}_${i}`;
                       const dv = val.get(`${f.kind}_${i}`) ?? "";

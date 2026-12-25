@@ -22,7 +22,7 @@ const weekLabel = (ws: string) => {
 
 export function ScheduleCard({ s, href }: { s: ScheduleItem; href: string }) {
   return (
-    <Link href={href} className="block rounded-xl border border-border bg-surface p-3 transition hover:border-brand/50 hover:shadow">
+    <Link href={href} className="block border border-border bg-surface p-3 transition hover:border-brand/50 hover:shadow">
       <div className="flex items-center justify-between gap-2 text-xs font-semibold text-brand">
         <span className="inline-flex items-center gap-1"><Clock className="h-3.5 w-3.5" />{fmtTime(s.startsAt)}</span>
         <span className="text-muted">{fmtMinutes(s.plannedMinutes)}</span>
@@ -50,10 +50,10 @@ export function CalendarView({ items, base }: { items: ScheduleItem[]; base: str
     <div className="space-y-8">
       {[...weeks].map(([w, ds]) => (
         <section key={w} aria-label={`Hafta ${weekLabel(w)}`}>
-          <h3 className="mb-3 text-sm font-semibold uppercase tracking-wider text-muted">{weekLabel(w)}</h3>
+          <h3 className="mb-3 text-sm font-semibold r text-muted">{weekLabel(w)}</h3>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {ds.map(([k, list]) => (
-              <div key={k} className={`rounded-xl border p-3 ${k === today ? "border-brand/60 bg-brand/5" : "border-border bg-surface-2/40"}`}>
+              <div key={k} className={`border p-3 ${k === today ? "border-brand/60 bg-brand/5" : "border-border bg-surface-2/40"}`}>
                 <div className="mb-2 flex items-center justify-between text-sm font-semibold capitalize">{dayLabel(k)}{k === today && <Badge tone="brand">Bugün</Badge>}</div>
                 <div className="space-y-2">{list.map((s) => <ScheduleCard key={s.id} s={s} href={`${base}/${s.id}`} />)}</div>
               </div>

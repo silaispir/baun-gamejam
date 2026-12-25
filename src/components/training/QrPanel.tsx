@@ -22,7 +22,7 @@ export function QrPanel({ action, eventId, sessionId }: { action: FormAction; ev
 
   return (
     <div className="grid gap-6 md:grid-cols-[auto_1fr] md:items-center">
-      <div className="pop-in relative mx-auto grid aspect-square w-full max-w-[260px] place-items-center overflow-hidden rounded-[22px] border-[3px] border-[rgb(var(--coral))] bg-white shadow-[0_24px_50px_-24px_rgb(var(--coral)/0.7)]">
+      <div className="pop-in relative mx-auto grid aspect-square w-full max-w-[260px] place-items-center overflow-hidden border-[3px] border-[rgb(var(--lamp))] bg-white">
         {data ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={data.dataUrl} alt="Yoklama QR kodu" width={260} height={260} className={expired ? "opacity-20 blur-sm" : ""} />
@@ -35,11 +35,11 @@ export function QrPanel({ action, eventId, sessionId }: { action: FormAction; ev
         {data && (
           <div className="mb-5" aria-live="polite">
             {expired ? (
-              <p className="inline-flex items-center gap-2 font-display text-xl font-semibold"><TimerOff className="h-5 w-5 text-[rgb(var(--coral))]" aria-hidden /> Bu kodun süresi doldu; yenileyin.</p>
+              <p className="inline-flex items-center gap-2 font-display text-[28px]"><TimerOff className="h-5 w-5 text-[rgb(var(--lamp))]" aria-hidden /> Bu kodun süresi doldu; yenileyin.</p>
             ) : (
               <>
-                <p className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-white/60">Kalan süre:</p>
-                <p className="big-num mt-1 text-[56px] text-[rgb(var(--coral))] sm:text-[72px]">{mm}:{ss}</p>
+                <p className="text-[13px] text-white/60">Kalan süre:</p>
+                <p className="big-num mt-1 text-[73px] text-[rgb(var(--lamp))] sm:text-[94px]">{mm}:{ss}</p>
               </>
             )}
           </div>
@@ -53,11 +53,11 @@ export function QrPanel({ action, eventId, sessionId }: { action: FormAction; ev
               {[1, 2, 3, 5, 10, 15, 20, 30].map((m) => <option key={m} value={m}>{m} dakika</option>)}
             </select>
           </div>
-          <button type="submit" className="btn rounded-full bg-[rgb(var(--coral))] px-5 text-[rgb(var(--mark-ink))] hover:brightness-105" disabled={pending}>
+          <button type="submit" className="btn bg-[rgb(var(--lamp))] px-5 text-[rgb(var(--night))] hover:brightness-105" disabled={pending}>
             {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : data ? <RefreshCw className="h-4 w-4" /> : <QrCode className="h-4 w-4" />}
             {data ? "Yenile (yeni kod üret)" : "QR kodu oluştur"}
           </button>
-          {state && !state.ok && <p role="alert" className="w-full rounded-xl bg-surface px-3 py-2 text-sm text-danger">{state.error}</p>}
+          {state && !state.ok && <p role="alert" className="w-full bg-surface px-3 py-2 text-sm text-danger">{state.error}</p>}
         </form>
         {data && (
           <div className="mt-4 space-y-2 text-sm">

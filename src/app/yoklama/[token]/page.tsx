@@ -17,8 +17,8 @@ function Shell({ icon, title, children, tone = "brand" }: { icon: ReactNode; tit
   return (
     <main className="grid min-h-screen place-items-center bg-bg px-4 py-10">
       <div className="card w-full max-w-sm p-7 text-center">
-        <div className={`mx-auto mb-4 grid h-14 w-14 place-items-center rounded-xl ${c}`}>{icon}</div>
-        <h1 className="text-xl font-semibold">{title}</h1>
+        <div className={`mx-auto mb-4 grid h-14 w-14 place-items-center ${c}`}>{icon}</div>
+        <h1 className="font-display text-[38px]">{title}</h1>
         <div className="mt-3 space-y-3 text-sm text-muted">{children}</div>
       </div>
     </main>
@@ -48,7 +48,7 @@ export default async function QrAttendancePage({ params }: { params: Promise<{ t
   const late = Date.now() > s.startsAt.getTime() + lateAfterMin * 60e3;
   return (
     <Shell icon={<QrCode className="h-7 w-7" />} title="Yoklamaya katıl">
-      <div className="rounded-xl bg-surface-2 p-3 text-left text-fg"><div className="font-semibold">{s.title}</div><div className="text-xs text-muted">{t.session.event.name} · {fmtDateTime(s.startsAt)} · {s.location}</div></div>
+      <div className="bg-surface-2 p-3 text-left text-fg"><div className="font-semibold">{s.title}</div><div className="text-xs text-muted">{t.session.event.name} · {fmtDateTime(s.startsAt)} · {s.location}</div></div>
       <p>{user.name} olarak katılıyorsunuz.{late && <span className="mt-1 block text-warning">Oturum başlangıcından {lateAfterMin} dakika geçtiği için “geç katıldı” olarak kaydedilecek.</span>}</p>
       <ActionForm action={joinByQr}>
         <input type="hidden" name="token" value={token} />

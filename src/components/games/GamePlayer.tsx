@@ -12,7 +12,7 @@ export function GamePlayer({ src, title }: { src: string; title: string }) {
   const [key, setKey] = useState(0);
   const frame = useRef<HTMLIFrameElement>(null);
   return (
-    <div className="overflow-hidden rounded-xl border border-border bg-black">
+    <div className="overflow-hidden border border-border bg-black">
       <div className="relative aspect-video w-full">
         {started ? (
           <iframe
@@ -29,7 +29,7 @@ export function GamePlayer({ src, title }: { src: string; title: string }) {
         ) : (
           <button type="button" onClick={() => setStarted(true)} className="absolute inset-0 grid place-items-center bg-black/70 text-white transition hover:bg-black/60" aria-label={`${title} oyununu başlat`}>
             <span className="flex flex-col items-center gap-3">
-              <span className="grid h-16 w-16 place-items-center rounded-full bg-white/15 backdrop-blur"><Play className="h-7 w-7" /></span>
+              <span className="grid h-16 w-16 place-items-center bg-white/15 backdrop-blur"><Play className="h-7 w-7" /></span>
               <span className="text-sm font-semibold">Tarayıcıda oyna</span>
             </span>
           </button>

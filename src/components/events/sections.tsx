@@ -1,5 +1,6 @@
 import { CalendarDays, MapPin, Mail, ChevronDown } from "lucide-react";
-import { EventStage } from "./EventStage";
+import { CampusStrip } from "@/components/scene/Campus";
+import { istanbulHour } from "@/components/scene/campus-draw";
 import { Avatar, Badge, cn } from "@/components/ui";
 import { Countdown } from "@/components/ui/client";
 import { fmtDate, fmtDateTime } from "@/lib/format";
@@ -18,6 +19,7 @@ export function EventHero({ event, theme, phase, cta, nextLabel, nextAt, showCou
   event: { name: string; year: number; location: string; jamStart: Date; jamEnd: Date; description: string };
   theme: ThemeData; phase: EventPhase; cta?: React.ReactNode; nextLabel?: string; nextAt?: Date | null; showCountdown?: boolean;
 }) {
+  const hour = istanbulHour(new Date());
   const cover = safeAssetUrl(theme.coverUrl), logo = safeAssetUrl(theme.logoUrl);
   const meta = (
     <div className="flex flex-wrap items-center gap-2 text-sm">
@@ -31,7 +33,7 @@ export function EventHero({ event, theme, phase, cta, nextLabel, nextAt, showCou
     <>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       {logo && <img src={logo} alt={`${event.name} logosu`} className="mb-5 h-16 w-auto max-w-[220px] object-contain" />}
-      <h1 className={cn("font-display font-semibold leading-[1.02] tracking-tight", theme.font === "Press Start 2P" ? "text-3xl sm:text-4xl" : "text-4xl sm:text-6xl", cls)}>{event.name}</h1>
+      <h1 className={cn("max-w-[14ch] font-display leading-[0.95]", theme.font === "Press Start 2P" ? "text-[28px] sm:text-[38px]" : "text-[48px] sm:text-[76px]", cls)}>{event.name}</h1>
     </>
   );
   if (theme.layout === "minimal") {
@@ -56,33 +58,42 @@ export function EventHero({ event, theme, phase, cta, nextLabel, nextAt, showCou
             {cd}
             {cta && <div className="mt-6 flex flex-wrap gap-3">{cta}</div>}
           </div>
-          <div className="relative aspect-[4/3] overflow-hidden rounded-xl border border-border bg-brand">
+          <div className="relative aspect-[4/3] overflow-hidden border border-border bg-brand">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            {cover ? <img src={cover} alt="" className="h-full w-full object-cover" /> : <div className="absolute inset-0 bg-[#0b1120]"><EventStage seed={event.name} primary={theme.primaryColor} accent={theme.accentColor} /></div>}
+            {cover ? <img src={cover} alt="" className="h-full w-full object-cover" /> : <CampusStrip hour={hour} roof={theme.primaryColor} className="h-full" />}
           </div>
         </div>
       </header>
     );
   }
+  const dates = `${fmtDate(event.jamStart)} – ${fmtDate(event.jamEnd)}`;
+  const intro = (
+    <>
+      <p className="flex items-center gap-2.5 text-[16px] font-semibold"><span className="h-3 w-3" style={{ background: theme.accentColor }} aria-hidden />{PHASE_LABEL[phase]}</p>
+      <div className="mt-4">{title("")}</div>
+      <p className="mt-5 text-[17px] font-medium">{dates}<br />{event.location}</p>
+    </>
+  );
   return (
-    <header className="relative isolate overflow-hidden border-b border-border">
-      <div className="absolute inset-x-0 top-0 -z-10 h-1.5 bg-brand" aria-hidden />
-      <div className="dot-grid absolute inset-0 -z-10 [mask-image:linear-gradient(to_bottom,black,transparent)]" aria-hidden />
-      <div className="mx-auto grid max-w-7xl items-end gap-10 px-4 py-16 sm:px-6 lg:grid-cols-[1.4fr_1fr] lg:py-24">
-        <div>
-          <div className="eyebrow mb-5 flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-brand" aria-hidden />Balıkesir Üniversitesi · {event.year}</div>
-          {title("")}
-          <p className="mt-5 max-w-2xl text-[16px] leading-relaxed text-muted line-clamp-3">{event.description}</p>
-          <div className="mt-6">{meta}</div>
-          {cta && <div className="mt-8 flex flex-wrap gap-3">{cta}</div>}
+    <header>
+      {cover ? (
+        <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-14 sm:px-6 lg:grid-cols-2">
+          <div>{intro}</div>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={cover} alt="" className="aspect-[16/10] w-full border-4 border-fg object-cover" />
         </div>
-        <div className="overflow-hidden rounded-xl border border-border bg-surface">
-          <div className="relative aspect-[16/10] bg-brand">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            {cover ? <img src={cover} alt="" className="h-full w-full object-cover" /> : <div className="absolute inset-0 bg-[#0b1120]"><EventStage seed={event.name} primary={theme.primaryColor} accent={theme.accentColor} /></div>}
-            {!cover && <div className="absolute left-5 top-4 font-display text-3xl font-semibold text-white drop-shadow">{fmtDate(event.jamStart)}</div>}
+      ) : (
+        <CampusStrip hour={hour} roof={theme.primaryColor} px={4} label="Etkinlik özeti">
+          <div className="mx-auto min-h-[480px] max-w-7xl px-4 pb-[310px] pt-12 sm:px-6 sm:pt-16 lg:pb-56">{intro}</div>
+        </CampusStrip>
+      )}
+      <div className="border-b-2 border-t-4 border-b-border border-t-brand bg-surface">
+        <div className="mx-auto grid max-w-7xl gap-x-12 gap-y-6 px-4 py-9 sm:px-6 lg:grid-cols-[1.5fr_1fr]">
+          <div>
+            <p className="line-clamp-3 max-w-[66ch] text-[17px] leading-relaxed">{event.description}</p>
+            {cta && <div className="mt-6 flex flex-wrap gap-3 empty:hidden">{cta}</div>}
           </div>
-          {cd && <div className="border-t border-border px-5 pb-5">{cd}</div>}
+          {cd && <div className="[&>*]:!mt-0">{cd}</div>}
         </div>
       </div>
     </header>
@@ -98,12 +109,12 @@ export function Timeline({ e, now = new Date() }: { e: Dates; now?: Date }) {
     { label: "Sonuçların ilanı", from: e.resultsAt, to: null as Date | null },
   ];
   return (
-    <ol className="relative space-y-4 border-l border-border pl-6">
+    <ol className="relative space-y-5 border-l-4 border-border pl-6">
       {stages.map((s) => {
         const state = (s.to ? now > s.to : now >= s.from) ? "done" : now >= s.from ? "now" : "next";
         return (
           <li key={s.label} className="relative">
-            <span className={cn("absolute -left-[31px] top-1.5 h-3 w-3 rounded-full border-2", state === "done" ? "border-success bg-success" : state === "now" ? "ping border-brand bg-brand" : "border-border bg-bg")} aria-hidden />
+            <span className={cn("absolute -left-[34px] top-1 h-4 w-4 border-4", state === "done" ? "border-success bg-success" : state === "now" ? "border-fg bg-lamp" : "border-border bg-surface")} aria-hidden />
             <div className="flex flex-wrap items-center gap-2">
               <h3 className="font-semibold">{s.label}</h3>
               {state === "now" && <Badge tone="green">Şu an</Badge>}
@@ -176,11 +187,10 @@ export function FaqList({ items }: { items: { id: string; question: string; answ
   );
 }
 
-export function SectionTitle({ id, eyebrow, title, children }: { id?: string; eyebrow?: string; title: string; children?: React.ReactNode }) {
+export function SectionTitle({ id, title, children }: { id?: string; title: string; children?: React.ReactNode }) {
   return (
     <div id={id} className="mb-6 scroll-mt-24">
-      {eyebrow && <div className="eyebrow mb-3 flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-brand" aria-hidden />{eyebrow}</div>}
-      <h2 className="text-[28px] font-semibold leading-tight sm:text-[34px]">{title}</h2>
+      <h2 className="font-display text-[42px] leading-[0.95] sm:text-[52px]">{title}</h2>
       {children}
     </div>
   );

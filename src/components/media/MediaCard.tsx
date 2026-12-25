@@ -43,7 +43,7 @@ export function MediaCard({ post: p, eventId, userId, isOrganizer }: { post: Med
             {!p.reported ? (
               <details className="relative">
                 <summary className="btn-ghost btn-sm cursor-pointer list-none" aria-label="Uygunsuz içerik bildir"><Flag className="h-3.5 w-3.5" /></summary>
-                <div className="absolute right-0 z-10 mt-1 w-64 rounded-xl border border-border bg-surface p-3 shadow-pop">
+                <div className="absolute right-0 z-10 mt-1 w-64 border border-border bg-surface p-3 shadow-pop">
                   <ActionForm action={reportPost} className="space-y-2" confirm="Bu gönderi uygunsuz içerik olarak bildirilsin mi?">
                     <input type="hidden" name="eventId" value={eventId} /><input type="hidden" name="postId" value={p.id} />
                     <label className="label" htmlFor={`r-${p.id}`}>Bildirim gerekçesi</label>
@@ -78,10 +78,10 @@ export function MediaCard({ post: p, eventId, userId, isOrganizer }: { post: Med
         </ActionForm>
 
         {isOrganizer && (
-          <div className="space-y-2 rounded-xl border border-dashed border-border bg-surface-2/50 p-3">
-            <div className="text-xs font-semibold uppercase tracking-wider text-muted">Moderasyon</div>
+          <div className="space-y-2 border border-dashed border-border bg-surface-2/50 p-3">
+            <div className="text-[13px] font-semibold r text-muted">Moderasyon</div>
             {p.openReports.length > 0 && (
-              <div className="rounded-lg border border-danger/25 bg-danger/10 p-2 text-xs text-danger">
+              <div className="border border-danger/25 bg-danger/10 p-2 text-xs text-danger">
                 <div className="font-semibold">{p.openReports.length} açık rapor</div>
                 <ul className="mt-1 list-inside list-disc">{p.openReports.slice(0, 5).map((r, i) => <li key={i}>{r}</li>)}</ul>
               </div>

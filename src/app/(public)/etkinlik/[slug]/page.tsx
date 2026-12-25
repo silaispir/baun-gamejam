@@ -70,7 +70,7 @@ export default async function EventPublicPage({ params, searchParams }: { params
 
       <div className="mx-auto max-w-5xl space-y-20 px-4 py-16 sm:px-6">
         <Reveal as="section" labelledBy="hakkinda">
-          <SectionTitle id="hakkinda" eyebrow="Hakkında" title="Etkinlik hakkında" />
+          <SectionTitle id="hakkinda" title="Etkinlik hakkında" />
           <p className="whitespace-pre-line text-base leading-relaxed">{event.description}</p>
           <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted">
             <span>Konum: <b className="text-fg">{event.location}</b></span>
@@ -79,7 +79,7 @@ export default async function EventPublicPage({ params, searchParams }: { params
         </Reveal>
 
         <Reveal as="section" labelledBy="takvim">
-          <SectionTitle id="takvim" eyebrow="Takvim" title="Aşamalar ve takvim" />
+          <SectionTitle id="takvim" title="Aşamalar ve takvim" />
           <div className="grid gap-8 md:grid-cols-[1.4fr_1fr]">
             <Timeline e={event} />
             <div className="card h-fit p-5">
@@ -96,14 +96,14 @@ export default async function EventPublicPage({ params, searchParams }: { params
 
         {event.rules.trim() && (
           <Reveal as="section" labelledBy="kurallar">
-            <SectionTitle id="kurallar" eyebrow="Kurallar" title="Katılım kuralları" />
+            <SectionTitle id="kurallar" title="Katılım kuralları" />
             <div className="card whitespace-pre-line p-5 text-sm leading-relaxed">{event.rules}</div>
           </Reveal>
         )}
 
         {((vis.showOrganizers && people.organizers.length > 0) || (vis.showInstructors && (people.instructors.length > 0 || people.assistants.length > 0))) && (
           <Reveal as="section" labelledBy="ekip" className="space-y-8">
-            <SectionTitle id="ekip" eyebrow="Ekip" title="Organizatörler ve eğitmenler" />
+            <SectionTitle id="ekip" title="Organizatörler ve eğitmenler" />
             {vis.showOrganizers && <PeopleGroup title="Organizatörler" names={people.organizers} />}
             {vis.showInstructors && <PeopleGroup title="Eğitmenler" names={people.instructors} />}
             {vis.showInstructors && <PeopleGroup title="Yardımcı eğitmenler" names={people.assistants} />}
@@ -112,14 +112,14 @@ export default async function EventPublicPage({ params, searchParams }: { params
 
         {vis.showSponsors && sponsors.length > 0 && (
           <Reveal as="section" labelledBy="sponsorlar">
-            <SectionTitle id="sponsorlar" eyebrow="Destekçiler" title="Sponsorlar" />
+            <SectionTitle id="sponsorlar" title="Sponsorlar" />
             <SponsorGroups groups={sponsors} />
           </Reveal>
         )}
 
         {vis.showFaq && faqs.length > 0 && (
           <Reveal as="section" labelledBy="sss">
-            <SectionTitle id="sss" eyebrow="SSS" title="Sık sorulan sorular" />
+            <SectionTitle id="sss" title="Sık sorulan sorular" />
             <FaqList items={faqs} />
           </Reveal>
         )}

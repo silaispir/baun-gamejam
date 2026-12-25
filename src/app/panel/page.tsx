@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { AlertTriangle, CheckCircle2, MailWarning, ArrowRight, CalendarDays, Sparkles } from "lucide-react";
+import { AlertTriangle, CheckCircle2, MailWarning, CalendarDays } from "lucide-react";
 import { requireUser } from "@/lib/auth";
 import { isAdmin } from "@/lib/authz";
 import { db } from "@/lib/db";
@@ -8,8 +8,8 @@ import { fmtDate, fmtDateTime } from "@/lib/format";
 import { eventPhase, PHASE_LABEL } from "@/lib/settings";
 import { Badge, EmptyState } from "@/components/ui";
 import { Countdown } from "@/components/ui/client";
-import { WordsIn, JamCube } from "@/components/home/sketch";
-import { CountUp } from "@/components/home/motion";
+import { CampusStrip } from "@/components/scene/Campus";
+import { istanbulHour } from "@/components/scene/campus-draw";
 import { loadTheme } from "@/components/events/data";
 import { expireInvitations } from "@/server/invitations";
 
@@ -50,33 +50,12 @@ export default async function PanelHome({ searchParams }: { searchParams: Promis
     : toApply ? { title: `${toApply.name} başvuruları açık`, text: `Son başvuru ${fmtDateTime(toApply.applicationEnd)}.`, href: `/etkinlik/${toApply.slug}/basvuru`, cta: "Başvur" }
     : null;
 
-  return (
-    <div className="mx-auto max-w-6xl">
-      {/* Karşılama */}
-      <section className="welcome px-6 py-8 sm:px-10 sm:py-10" aria-label="Karşılama">
-        <div className="relative z-10 grid items-center gap-8 lg:grid-cols-[1fr_auto]">
-          <div className="min-w-0">
-            <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-white/55">{now.toLocaleDateString("tr-TR", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</p>
-            <WordsIn as="h1" now text={`Hoş geldin, [[${first}]]`} className="mt-3 font-display text-[36px] font-semibold leading-[1.02] tracking-[-0.035em] sm:text-[52px]" />
-            <div className="mt-5 flex flex-wrap gap-2">
-              {(roleNames.length ? roleNames : ["Kullanıcı"]).map((r, i) => (
-                <span key={r} className="auth-chip" style={{ animationDelay: `${300 + i * 80}ms, ${-i * 1.5}s` }}><span className="h-1.5 w-1.5 rounded-full bg-[rgb(var(--coral))]" aria-hidden />{r}</span>
-              ))}
-            </div>
-            <dl className="mt-8 flex flex-wrap gap-x-8 gap-y-4">
-              {[{ l: "Etkinlik", v: events.length }, { l: "Başvuru", v: myApps.length }, { l: "Okunmamış bildirim", v: unread }].map((s, i) => (
-                <div key={s.l} className="welcome-stat" style={{ animationDelay: `${420 + i * 90}ms` }}>
-                  <dd className="font-display text-[34px] font-semibold leading-none tabular-nums"><CountUp value={s.v} duration={1100} /></dd>
-                  <dt className="mt-1.5 font-mono text-[10.5px] uppercase tracking-[0.14em] text-white/55">{s.l}</dt>
-                </div>
-              ))}
-            </dl>
-          </div>
-          <div className="hidden lg:block" aria-hidden><JamCube className="cube-sm" scroll={false} /></div>
-        </div>
-      </section>
+  const hour = istanbulHour(now);
+  const greeting = hour < 5 ? "İyi geceler" : hour < 11 ? "Günaydın" : hour < 18 ? "İyi günler" : "İyi akşamlar";
 
-      <div className="mt-4 space-y-3">
+  return (
+    <div>
+      <div className="space-y-3 [&:not(:empty)]:mb-6">
         {sp.sifre && (
           <p role="status" className="flex items-start gap-2 alert alert-success text-sm text-success">
             <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" /> Şifreniz başarıyla güncellendi.
@@ -95,80 +74,79 @@ export default async function PanelHome({ searchParams }: { searchParams: Promis
           <div key={inv.id} className="flex flex-wrap items-center gap-3 alert alert-brand text-sm">
             <AlertTriangle className="h-4 w-4 shrink-0 text-brand" />
             <div className="min-w-0 flex-1">
-              <p className="font-semibold">{inv.application.event.name} — başvurunuz kabul edildi!</p>
+              <p className="font-semibold">{inv.application.event.name} başvurunuz kabul edildi</p>
               <p className="text-muted">Katılımınızı <strong>{fmtDateTime(inv.deadline)}</strong> tarihine kadar onaylamazsanız hakkınız sona erer.</p>
             </div>
-            <Link href="/panel/basvurularim" className="btn-primary btn-sm">Katılımı onayla <ArrowRight className="h-3.5 w-3.5" /></Link>
+            <Link href="/panel/basvurularim" className="btn-primary btn-sm">Katılımı onayla</Link>
           </div>
         ))}
       </div>
 
-      <div className="mt-8 grid items-start gap-6 lg:grid-cols-[1.55fr_1fr]">
-        <section aria-labelledby="ws-baslik">
-          <h2 id="ws-baslik" className="eyebrow mb-3">Etkinlik çalışma alanlarım</h2>
-          {events.length === 0 ? (
-            <EmptyState title="Henüz bir etkinlikte rolün yok" description="Bir etkinliğe başvurup kabul edildiğinde ve katılımını onayladığında etkinlik çalışma alanın burada görünür." icon={<CalendarDays className="h-5 w-5" />} />
-          ) : (
-            <ul className="grid gap-3">
-              {events.map((e) => {
-                const roles = user.eventRoles.filter((r) => r.eventId === e.id).map((r) => r.role);
-                const ph = eventPhase(e);
-                const step = Math.max(0, Math.min(5, ORDER.indexOf(ph)));
-                return (
-                  <li key={e.id}>
-                    <Link href={`/panel/e/${e.id}`} className="ws-card card lift group block p-5 pl-7" style={{ ["--ev" as string]: themes.get(e.id) }}>
-                      <div className="flex flex-wrap items-start justify-between gap-3">
-                        <div className="min-w-0">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <h3 className="truncate font-display text-[19px] font-semibold tracking-tight">{e.name}</h3>
-                            <Badge dot tone={ph === "DRAFT" || ph === "ARCHIVED" || ph === "COMPLETED" ? "gray" : ph === "JAM" || ph === "APPLICATION" ? "green" : "brand"}>{PHASE_LABEL[ph]}</Badge>
-                          </div>
-                          <p className="mt-1 font-mono text-[11px] text-muted">Jam {fmtDate(e.jamStart)} – {fmtDate(e.jamEnd)}</p>
-                        </div>
-                        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-fg/15 transition-all duration-300 group-hover:border-transparent group-hover:bg-[rgb(var(--coral))] group-hover:text-[rgb(var(--mark-ink))]"><ArrowRight className="nudge h-4 w-4" aria-hidden /></span>
-                      </div>
-                      <div className="mt-5" aria-label={`Aşama: ${PHASE_LABEL[ph]}`}>
-                        <div className="flex gap-1.5">{STEPS.map((l, i) => <span key={l} className="ws-step">{i < step && <i style={{ animationDelay: `${250 + i * 110}ms` }} />}</span>)}</div>
-                        <div className="mt-2 grid grid-cols-5 gap-1.5 font-mono text-[9.5px] uppercase tracking-wider text-muted">{STEPS.map((l, i) => <span key={l} className={i === step - 1 ? "font-semibold text-fg" : ""}>{l}</span>)}</div>
-                      </div>
-                      <div className="mt-4 flex flex-wrap gap-1.5">{(roles.length ? [...new Set(roles)].map((r) => ROLE_LABEL[r] ?? r) : ["Sistem yöneticisi"]).map((r) => <Badge key={r}>{r}</Badge>)}</div>
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </section>
-
-        <div className="grid gap-6">
-          {next && (
-            <section className="next-card p-6" aria-labelledby="next-baslik">
-              <p className="inline-flex items-center gap-1.5 font-mono text-[10.5px] font-semibold uppercase tracking-[0.14em]"><Sparkles className="h-3.5 w-3.5" aria-hidden /> Sıradaki adım</p>
-              <h2 id="next-baslik" className="mt-3 font-display text-[24px] font-semibold leading-[1.1] tracking-tight">{next.title}</h2>
-              <p className="mt-2 text-[14px] font-medium leading-relaxed opacity-80">{next.text}</p>
-              <Link href={next.href} className="btn group mt-5 rounded-full bg-[rgb(var(--mark-ink))] px-5 py-2.5 text-[#fffdf9] hover:bg-[rgb(var(--mark-ink)/0.88)]">{next.cta} <ArrowRight className="nudge h-4 w-4" aria-hidden /></Link>
-            </section>
-          )}
-          <section aria-labelledby="open-baslik">
-            <h2 id="open-baslik" className="eyebrow mb-3">Başvuruya açık etkinlikler</h2>
-            {openEvents.length === 0 ? (
-              <p className="card p-5 text-sm text-muted">Şu anda başvuruya açık etkinlik bulunmuyor.</p>
+      <div className="frame">
+        <CampusStrip hour={hour} label="Karşılama">
+          <div className="px-6 pb-[190px] pt-7 sm:px-9 sm:pt-9 lg:pb-20">
+            <h1 className="font-display text-[48px] leading-[0.9] sm:text-[76px]">{greeting} {first}</h1>
+            <p className="mt-3 text-[16px] font-medium">{(roleNames.length ? roleNames : ["Kullanıcı"]).join(", ")}</p>
+          </div>
+        </CampusStrip>
+        <div className="grid border-t-4 border-night dark:border-border lg:grid-cols-[1.6fr_1fr]">
+          <section aria-labelledby="ws-baslik" className="p-5 sm:p-8">
+            <h2 id="ws-baslik" className="mb-4 text-[34px] leading-none">Etkinliklerin</h2>
+            {events.length === 0 ? (
+              <EmptyState title="Henüz bir etkinlikte rolün yok" description="Bir etkinliğe başvurup kabul edildiğinde ve katılımını onayladığında etkinlik çalışma alanın burada görünür." icon={<CalendarDays className="h-5 w-5" />} />
             ) : (
               <ul className="grid gap-3">
-                {openEvents.map((e) => (
-                  <li key={e.id} className="card p-5">
-                    <div className="flex items-center gap-2"><span className="live-dot" aria-hidden /><p className="font-display text-[17px] font-semibold tracking-tight">{e.name}</p></div>
-                    <Countdown to={e.applicationEnd.toISOString()} label="Başvuruların kapanmasına" className="mt-4 [&_.text-3xl]:!text-[26px]" />
-                    <div className="mt-4">
-                      {applied.has(e.id)
-                        ? <Link href="/panel/basvurularim" className="btn-secondary btn-sm w-full">Başvurun alındı · Takip et</Link>
-                        : <Link href={`/etkinlik/${e.slug}/basvuru`} className="btn-primary btn-sm w-full">Başvur <ArrowRight className="h-3.5 w-3.5" aria-hidden /></Link>}
-                    </div>
-                  </li>
-                ))}
+                {events.map((e) => {
+                  const roles = user.eventRoles.filter((r) => r.eventId === e.id).map((r) => r.role);
+                  const ph = eventPhase(e);
+                  const step = Math.max(0, Math.min(5, ORDER.indexOf(ph)));
+                  return (
+                    <li key={e.id}>
+                      <Link href={`/panel/e/${e.id}`} className="ws-card card group block p-4 sm:p-5" style={{ ["--ev" as string]: themes.get(e.id) }}>
+                        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+                          <h3 className="font-display text-[30px] leading-none group-hover:underline group-hover:decoration-2 group-hover:underline-offset-4">{e.name}</h3>
+                          <Badge dot tone={ph === "DRAFT" || ph === "ARCHIVED" || ph === "COMPLETED" ? "gray" : ph === "JAM" || ph === "APPLICATION" ? "green" : "brand"}>{PHASE_LABEL[ph]}</Badge>
+                        </div>
+                        <p className="mt-1.5 text-[14.5px] text-muted">{(roles.length ? [...new Set(roles)].map((r) => ROLE_LABEL[r] ?? r) : ["Sistem yöneticisi"]).join(", ")}. Jam {fmtDate(e.jamStart)} – {fmtDate(e.jamEnd)}</p>
+                        <div className="mt-4 flex gap-1.5" role="img" aria-label={`Aşama: ${PHASE_LABEL[ph]}`}>{STEPS.map((l, i) => <span key={l} className="ws-step">{i < step && <i style={{ animationDelay: `${150 + i * 90}ms` }} />}</span>)}</div>
+                        <div className="mt-1.5 grid grid-cols-5 gap-1.5 text-[12.5px] text-muted" aria-hidden>{STEPS.map((l, i) => <span key={l} className={i === step - 1 ? "font-bold text-fg" : ""}>{l}</span>)}</div>
+                      </Link>
+                    </li>
+                  );
+                })}
               </ul>
             )}
           </section>
+          <div className="border-t-4 border-night dark:border-border lg:border-l-4 lg:border-t-0">
+            {next && (
+              <section className="next-card p-6 sm:p-8" aria-labelledby="next-baslik">
+                <p className="text-[15px] font-semibold">Sıradaki adım</p>
+                <h2 id="next-baslik" className="mt-2 text-[40px] leading-[0.92]">{next.title}</h2>
+                <p className="mt-3 text-[15.5px] leading-relaxed">{next.text}</p>
+                <Link href={next.href} className="btn-primary mt-5">{next.cta}</Link>
+              </section>
+            )}
+            <section aria-labelledby="open-baslik" className={`p-6 sm:p-8 ${next ? "border-t-4 border-night dark:border-border" : ""}`}>
+              <h2 id="open-baslik" className="mb-4 text-[34px] leading-none">Başvuruya açık etkinlikler</h2>
+              {openEvents.length === 0 ? (
+                <p className="text-[15px] text-muted">Şu anda başvuruya açık etkinlik bulunmuyor.</p>
+              ) : (
+                <ul className="grid gap-3">
+                  {openEvents.map((e) => (
+                    <li key={e.id}>
+                      <p className="text-[18px] font-semibold">{e.name}</p>
+                      <Countdown to={e.applicationEnd.toISOString()} label="Başvuruların kapanmasına" className="mt-3" />
+                      <div className="mt-4">
+                        {applied.has(e.id)
+                          ? <Link href="/panel/basvurularim" className="btn-secondary btn-sm w-full">Başvurunu takip et</Link>
+                          : <Link href={`/etkinlik/${e.slug}/basvuru`} className="btn-primary btn-sm w-full">Başvur</Link>}
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          </div>
         </div>
       </div>
     </div>

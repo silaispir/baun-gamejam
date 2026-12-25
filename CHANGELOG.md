@@ -3,6 +3,16 @@
 Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) esinlidir; sürümler [Anlamsal Sürümleme](https://semver.org/lang/tr/) ile numaralanır.
 Her sürüm git'te `vX.Y.Z` etiketiyle işaretlidir.
 
+## [Yayınlanmadı]
+
+### Değişenler
+- **Piksel kampüs tasarımı**: ana sayfa, etkinlik, oyunlar, arşiv, giriş/kayıt ve bütün panel sayfaları tek bir piksel dünyada. Ana sayfada
+  jam'in 48 saati sarılabilir; panelde kampüs o anki saate göre aydınlanır. Ayrıntı: docs/DESIGN.md.
+- Etkinlik temalarına "Jersey 15" yazı tipi eklendi; yeni etkinliklerin varsayılan teması kampüs renkleridir.
+
+### Kaldırılanlar
+- three.js bağımlılığı ve 3B jam dünyası.
+
 ## [1.7.0] — 2026-12-14
 
 ### Güvenlik

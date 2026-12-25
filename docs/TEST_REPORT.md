@@ -1,11 +1,11 @@
 # Test Raporu
 
-Tarih: 2026-12-10 · Sonuç: **57 / 57 birim+entegrasyon**, **27 / 27 uçtan uca**, **performans eşiği karşılandı**
+Tarih: 2026-12-25 · Sonuç: **57 / 57 birim+entegrasyon**, **27 / 27 uçtan uca**, **performans eşiği karşılandı**
 
 | Katman | Komut | Araç | Sonuç | Makine okunur çıktı |
 |---|---|---|---|---|
 | Birim + entegrasyon | `npm test` | Vitest, her çalıştırmada sıfırlanan ayrı `prisma/test.db` | 57 / 57 | `tests/report.json` |
-| Uçtan uca (tarayıcı) | `npm run build && npm run test:e2e` | Playwright + kurulu Chrome, ayrı `prisma/e2e.db` (her çalıştırmada sıfırdan sentetik seed, port 3100) | 26 / 26 | `e2e/report.json` |
+| Uçtan uca (tarayıcı) | `npm run build && npm run test:e2e` | Playwright + kurulu Chrome, ayrı `prisma/e2e.db` (her çalıştırmada sıfırdan sentetik seed, port 3100) | 27 / 27 | `e2e/report.json` |
 | Performans | `npm start` açıkken `npm run test:perf` | `scripts/perf.mjs` (10 uç nokta × 200 istek, 20 eş zamanlı) | Hata 0, tümü p95 ≤ 1000 ms | `tests/perf-report.json`, ayrıntı: [PERFORMANCE.md](PERFORMANCE.md) |
 
 Testler gerçek öğrenci verisi kullanmaz: transkript testleri PDF'i test içinde sentetik olarak üretir, seed tamamen sentetiktir.

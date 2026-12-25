@@ -54,26 +54,26 @@ export default async function Page({ params }: { params: Promise<{ eventId: stri
         <div className="grid gap-8 lg:grid-cols-[1.2fr_1fr] lg:items-center">
           <div className="min-w-0">
             <div className="flex items-start gap-3">
-              <span className={`pop-in grid h-11 w-11 shrink-0 place-items-center rounded-full ${locked ? "bg-danger text-white" : "bg-[rgb(var(--coral))] text-[rgb(var(--mark-ink))]"}`}>{locked ? <Lock className="h-5 w-5" aria-hidden /> : <Clock className="h-5 w-5" aria-hidden />}</span>
+              <span className={`pop-in grid h-11 w-11 shrink-0 place-items-center ${locked ? "bg-danger text-white" : "bg-[rgb(var(--lamp))] text-[rgb(var(--night))]"}`}>{locked ? <Lock className="h-5 w-5" aria-hidden /> : <Clock className="h-5 w-5" aria-hidden />}</span>
               <div className="min-w-0">
-                <p className="font-display text-[22px] font-semibold leading-[1.1] tracking-tight sm:text-[26px]">{locked ? "Teslim süresi doldu — değişiklik yapılamaz" : "Son teslim zamanı"}</p>
-                <p className="mt-1.5 font-mono text-[12px] ink-muted">{fmtDateTime(deadline)}{privileged && isPastDeadline(ctx.event) ? " • Organizatör olarak düzenleyebilirsiniz" : ""}</p>
+                <p className="font-display text-[31px] leading-[1.1] sm:text-[35px]">{locked ? "Teslim süresi doldu — değişiklik yapılamaz" : "Son teslim zamanı"}</p>
+                <p className="mt-1.5 text-[13px] ink-muted">{fmtDateTime(deadline)}{privileged && isPastDeadline(ctx.event) ? " • Organizatör olarak düzenleyebilirsiniz" : ""}</p>
               </div>
             </div>
             {!isPastDeadline(ctx.event) && <Countdown to={deadline.toISOString()} className="mt-6" />}
           </div>
           <div className="min-w-0">
-            <p className="break-words font-display text-[20px] font-semibold tracking-tight">{game?.title ?? "Oyun henüz kaydedilmedi"}</p>
-            <div className="stagger mt-3 flex flex-wrap gap-2">
-              {game && <span className="ink-chip" style={{ ["--i" as string]: 0 }}><span className={`h-1.5 w-1.5 rounded-full ${game.published ? "bg-success" : "bg-white/40"}`} aria-hidden />{game.published ? "Yayında" : "Yayınlanmadı"}</span>}
-              <span className="ink-chip" style={{ ["--i" as string]: 1 }}>{game?.submissions.length ?? 0} sürüm</span>
-              {final && <span className="ink-chip" style={{ ["--i" as string]: 2 }}><CheckCircle2 className="h-3.5 w-3.5 text-[rgb(var(--coral))]" aria-hidden />Kesin: v{final}</span>}
+            <p className="break-words font-display text-[28px]">{game?.title ?? "Oyun henüz kaydedilmedi"}</p>
+            <div className=" mt-3 flex flex-wrap gap-2">
+              {game && <span className="ink-chip"><span className={`h-1.5 w-1.5 ${game.published ? "bg-success" : "bg-white/40"}`} aria-hidden />{game.published ? "Yayında" : "Yayınlanmadı"}</span>}
+              <span className="ink-chip">{game?.submissions.length ?? 0} sürüm</span>
+              {final && <span className="ink-chip"><CheckCircle2 className="h-3.5 w-3.5 text-[rgb(var(--lamp))]" aria-hidden />Kesin: v{final}</span>}
             </div>
             <ol className="mt-6 grid grid-cols-3 gap-2" aria-label="Teslim adımları">
               {track.map((t, i) => (
                 <li key={t.l}>
-                  <span className="block h-1.5 overflow-hidden rounded-full bg-white/15">{t.on && <i className="bar-fill block h-full rounded-full bg-[rgb(var(--coral))]" style={{ animationDelay: `${300 + i * 140}ms` }} />}</span>
-                  <span className={`mt-2 block font-mono text-[10px] uppercase tracking-[0.12em] ${t.on ? "" : "ink-muted"}`}>{t.l}<span className="sr-only">{t.on ? " (tamam)" : " (bekliyor)"}</span></span>
+                  <span className="block h-1.5 overflow-hidden bg-white/15">{t.on && <i className="bar-fill block h-full bg-[rgb(var(--lamp))]" style={{ animationDelay: `${300 + i * 140}ms` }} />}</span>
+                  <span className={`mt-2 block text-[13px] ${t.on ? "": "ink-muted"}`}>{t.l}<span className="sr-only">{t.on ? " (tamam)" : " (bekliyor)"}</span></span>
                 </li>
               ))}
             </ol>
@@ -84,7 +84,7 @@ export default async function Page({ params }: { params: Promise<{ eventId: stri
       <div className="grid items-start gap-8 lg:grid-cols-[1.6fr_1fr]">
         <div className="min-w-0 space-y-10">
           <section aria-labelledby="sec-bilgi">
-            <div className="sec-head"><span className="sec-no">01</span><h2 id="sec-bilgi">Oyun bilgileri</h2>{game && <Badge tone={game.published ? "green" : "gray"}>{game.published ? "Yayında" : "Yayınlanmadı"}</Badge>}</div>
+            <div className="sec-head"><h2 id="sec-bilgi">Oyun bilgileri</h2>{game && <Badge tone={game.published ? "green" : "gray"}>{game.published ? "Yayında" : "Yayınlanmadı"}</Badge>}</div>
             <p className="-mt-1 mb-4 break-all text-[13px] text-muted">{game ? `Kalıcı adres: /oyun/${game.slug}` : "Önce oyununuzu kaydedin; ardından sürüm yükleyebilirsiniz."}</p>
             <Card>
               <CardBody>
@@ -105,29 +105,29 @@ export default async function Page({ params }: { params: Promise<{ eventId: stri
                       <Field label="İndirme bağlantısı" htmlFor="downloadUrl"><input id="downloadUrl" name="downloadUrl" type="url" className="input" placeholder="https://…" defaultValue={game?.downloadUrl ?? ""} /></Field>
                     </div>
                     <div className="grid gap-4 sm:grid-cols-2">
-                      <Field label="Kapak görseli" htmlFor="cover" hint="PNG/JPG/WebP, en çok 5 MB." className="min-w-0 rounded-[14px] border border-dashed border-fg/20 bg-surface-2/40 p-4">
+                      <Field label="Kapak görseli" htmlFor="cover" hint="PNG/JPG/WebP, en çok 5 MB." className="min-w-0 border border-dashed border-fg/20 bg-surface-2/40 p-4">
                         {game?.coverUrl && (
                           <div className="mb-2 flex items-center gap-3">
                             {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img src={game.coverUrl} alt="Mevcut kapak" className="h-16 w-28 rounded-lg object-cover" />
+                            <img src={game.coverUrl} alt="Mevcut kapak" className="h-16 w-28 object-cover" />
                             <label className="flex items-center gap-2 text-xs text-muted"><input type="checkbox" name="removeCover" value="1" /> Kaldır</label>
                           </div>
                         )}
                         <FileInput id="cover" name="cover" accept="image/png,image/jpeg,image/webp" maxMb={5} />
                       </Field>
-                      <Field label={`Ekran görüntüleri (${shots.length}/6)`} htmlFor="screenshots" hint="En fazla 6 görsel; her biri en çok 5 MB. Toplam yükleme boyutuna dikkat edin." className="min-w-0 rounded-[14px] border border-dashed border-fg/20 bg-surface-2/40 p-4">
+                      <Field label={`Ekran görüntüleri (${shots.length}/6)`} htmlFor="screenshots" hint="En fazla 6 görsel; her biri en çok 5 MB. Toplam yükleme boyutuna dikkat edin." className="min-w-0 border border-dashed border-fg/20 bg-surface-2/40 p-4">
                         {shots.length > 0 && (
                           <ul className="mb-2 grid grid-cols-3 gap-2">
                             {shots.map((s) => (
                               <li key={s} className="text-xs text-muted">
                                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                                <img src={s} alt="Ekran görüntüsü" className="h-14 w-full rounded-lg object-cover" />
+                                <img src={s} alt="Ekran görüntüsü" className="h-14 w-full object-cover" />
                                 <label className="mt-1 flex items-center gap-1"><input type="checkbox" name="removeShot" value={s} /> Kaldır</label>
                               </li>
                             ))}
                           </ul>
                         )}
-                        <input id="screenshots" name="screenshots" type="file" multiple accept="image/png,image/jpeg,image/webp" className="block w-full text-sm text-muted file:mr-3 file:rounded-full file:border-0 file:bg-[rgb(var(--coral)/0.14)] file:px-3 file:py-2 file:text-sm file:font-semibold file:text-[rgb(var(--coral-deep))]" />
+                        <input id="screenshots" name="screenshots" type="file" multiple accept="image/png,image/jpeg,image/webp" className="block w-full text-sm text-muted file:mr-3 file:file:border-0 file:bg-[rgb(var(--lamp)/0.14)] file:px-3 file:py-2 file:text-sm file:font-semibold file:text-[rgb(var(--lamp-deep))]" />
                       </Field>
                     </div>
                     {!dis && <SubmitButton pendingText="Kaydediliyor…">{game ? "Bilgileri güncelle" : "Oyunu kaydet"}</SubmitButton>}
@@ -139,8 +139,8 @@ export default async function Page({ params }: { params: Promise<{ eventId: stri
 
           {game && (
             <section aria-labelledby="sec-yukle">
-              <div className="sec-head"><span className="sec-no">02</span><h2 id="sec-yukle">Sürüm yükle</h2></div>
-              <div className="rounded-[22px] border-2 border-dashed border-[rgb(var(--coral)/0.55)] bg-[rgb(var(--coral)/0.06)] p-5 sm:p-7">
+              <div className="sec-head"><h2 id="sec-yukle">Sürüm yükle</h2></div>
+              <div className="border-2 border-dashed border-[rgb(var(--lamp)/0.55)] bg-[rgb(var(--lamp)/0.06)] p-5 sm:p-7">
                 <div className="mb-5 flex items-start gap-4">
                   <span className="kit-ico h-12 w-12 [&_svg]:h-5 [&_svg]:w-5"><UploadCloud aria-hidden /></span>
                   <p className="min-w-0 text-[14px] leading-relaxed text-muted">ZIP yükleyin. Kökünde (veya tek alt klasörde) index.html varsa oyun tarayıcıda oynanabilir hale gelir.</p>
@@ -161,7 +161,7 @@ export default async function Page({ params }: { params: Promise<{ eventId: stri
 
           {game && (
             <section aria-labelledby="sec-gecmis">
-              <div className="sec-head"><span className="sec-no">03</span><h2 id="sec-gecmis">Sürüm geçmişi</h2></div>
+              <div className="sec-head"><h2 id="sec-gecmis">Sürüm geçmişi</h2></div>
               <p className="-mt-1 mb-5 text-[13px] text-muted">{final ? `Jüriye sunulacak kesin sürüm: v${final}${game.finalVersion == null ? " (son tarih geçtiği için en son sürüm otomatik kabul edildi)" : ""}` : "Henüz kesin sürüm belirlenmedi. Son tarihte seçim yapılmamışsa en son sürüm kesin kabul edilir."}</p>
               {game.submissions.length === 0 ? (
                 <EmptyState title="Henüz sürüm yüklenmedi" description="İlk ZIP sürümünüzü yukarıdan yükleyin." />
@@ -169,9 +169,9 @@ export default async function Page({ params }: { params: Promise<{ eventId: stri
                 <ol className="tl">
                   {game.submissions.map((s, i) => (
                     <li key={s.id} data-on={final === s.version ? "" : undefined} className="min-w-0" style={{ ["--i" as string]: Math.min(i, 8) }}>
-                      <div className={`tile ${final === s.version ? "border-[rgb(var(--coral)/0.55)]" : ""}`}>
+                      <div className={`tile ${final === s.version ? "border-[rgb(var(--lamp)/0.55)]" : ""}`}>
                         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                          <span className="big-num text-[26px]">v{s.version}</span>
+                          <span className="big-num text-[35px]">v{s.version}</span>
                           {final === s.version && <Badge tone="green"><CheckCircle2 className="h-3 w-3" /> Kesin</Badge>}
                           {s.html5Dir ? <Badge tone="brand">HTML5</Badge> : <Badge>ZIP</Badge>}
                           <div className="ml-auto flex flex-wrap items-center gap-1.5">
@@ -185,9 +185,9 @@ export default async function Page({ params }: { params: Promise<{ eventId: stri
                           </div>
                         </div>
                         <dl className="mt-3 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[auto_auto_1fr]">
-                          <div><dt className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted">Zaman</dt><dd>{fmtDateTime(s.createdAt)}</dd></div>
-                          <div><dt className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted">Yükleyen</dt><dd>{uname.get(s.createdById) ?? "—"}</dd></div>
-                          <div className="min-w-0"><dt className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted">Not</dt><dd className="break-words text-muted">{s.note ?? "—"}</dd></div>
+                          <div><dt className="text-[13px] text-muted">Zaman</dt><dd>{fmtDateTime(s.createdAt)}</dd></div>
+                          <div><dt className="text-[13px] text-muted">Yükleyen</dt><dd>{uname.get(s.createdById) ?? "—"}</dd></div>
+                          <div className="min-w-0"><dt className="text-[13px] text-muted">Not</dt><dd className="break-words text-muted">{s.note ?? "—"}</dd></div>
                         </dl>
                       </div>
                     </li>

@@ -31,16 +31,16 @@ export function UploadForm({ eventId, albums, users, teams }: {
         </Field>
       </div>
       {(users.length > 0 || teams.length > 0) && (
-        <details className="rounded-xl border border-border p-3">
+        <details className="border border-border p-3">
           <summary className="cursor-pointer text-sm font-medium">Kişi / takım etiketle (isteğe bağlı)</summary>
           <div className="mt-3 grid max-h-56 gap-4 overflow-y-auto sm:grid-cols-2">
             {teams.length > 0 && (
-              <fieldset><legend className="mb-1 text-xs font-semibold uppercase tracking-wider text-muted">Takımlar</legend>
+              <fieldset><legend className="mb-1 text-[13px] font-semibold r text-muted">Takımlar</legend>
                 {teams.map((t) => <label key={t.id} className="flex items-center gap-2 py-0.5 text-sm"><input type="checkbox" name="tags" value={`team:${t.id}`} className="h-4 w-4" />{t.name}</label>)}
               </fieldset>
             )}
             {users.length > 0 && (
-              <fieldset><legend className="mb-1 text-xs font-semibold uppercase tracking-wider text-muted">Kişiler</legend>
+              <fieldset><legend className="mb-1 text-[13px] font-semibold r text-muted">Kişiler</legend>
                 {users.map((u) => <label key={u.id} className="flex items-center gap-2 py-0.5 text-sm"><input type="checkbox" name="tags" value={`user:${u.id}`} className="h-4 w-4" />{u.name}</label>)}
               </fieldset>
             )}

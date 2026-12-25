@@ -76,22 +76,22 @@ async function ListTab({ eventId, sp }: { eventId: string; sp: SP }) {
       <section className="ink-panel p-6 sm:p-8" aria-label="Başvuru hunisi">
         <div className="grid gap-8 lg:grid-cols-[auto_1fr] lg:items-end lg:gap-12">
           <div>
-            <p className="ink-muted font-mono text-[11px] uppercase tracking-[0.16em]">Toplam başvuru</p>
-            <p className="big-num mt-3 text-[68px] sm:text-[88px]"><CountUp value={all} duration={1200} /></p>
+            <p className="ink-muted text-[13px]">Toplam başvuru</p>
+            <p className="big-num mt-3 text-[88px] sm:text-[114px]"><CountUp value={all} duration={1200} /></p>
             <Link href={`${base}?tab=liste`} className="ink-chip mt-4 transition-colors hover:bg-white/15">Tümünü göster <ArrowRight className="h-3.5 w-3.5" aria-hidden /></Link>
           </div>
-          <ol className="stagger grid grid-cols-2 gap-x-5 gap-y-6 sm:grid-cols-3 xl:grid-cols-5">
+          <ol className=" grid grid-cols-2 gap-x-5 gap-y-6 sm:grid-cols-3 xl:grid-cols-5">
             {APP_STATUS.map((s, i) => {
               const n = statusN.get(s) ?? 0;
               const pct = all ? Math.round((n / all) * 100) : 0;
               const on = sp.status === s;
               return (
-                <li key={s} className="ink-stat" style={{ ["--i" as string]: i }}>
+                <li key={s} className="ink-stat">
                   <Link href={`${base}?tab=liste&status=${s}`} aria-current={on ? "true" : undefined} className="group block">
-                    <span className={`big-num block text-[34px] transition-colors group-hover:text-[rgb(var(--coral))] ${on ? "text-[rgb(var(--coral))]" : ""}`}><CountUp value={n} duration={1100} /></span>
-                    <span className="ink-muted mt-1.5 block font-mono text-[10.5px] uppercase tracking-[0.14em]">{APP_STATUS_LABEL[s]}</span>
-                    <span className="mt-3 block h-1 overflow-hidden rounded-full bg-white/15" aria-hidden><span className="bar-fill block h-full rounded-full bg-[rgb(var(--coral))]" style={{ width: `${pct}%`, animationDelay: `${300 + i * 90}ms` }} /></span>
-                    <span className="ink-muted mt-1.5 block text-[11px] tabular-nums">%{pct}</span>
+                    <span className={`big-num block text-[44px] transition-colors group-hover:text-[rgb(var(--lamp))] ${on ? "text-[rgb(var(--lamp))]": ""}`}><CountUp value={n} duration={1100} /></span>
+                    <span className="ink-muted mt-1.5 block text-[13px]">{APP_STATUS_LABEL[s]}</span>
+                    <span className="mt-3 block h-1 overflow-hidden bg-white/15" aria-hidden><span className="bar-fill block h-full bg-[rgb(var(--lamp))]" style={{ width: `${pct}%`, animationDelay: `${300 + i * 90}ms` }} /></span>
+                    <span className="ink-muted mt-1.5 block text-[13px] tabular-nums">%{pct}</span>
                   </Link>
                 </li>
               );
@@ -104,7 +104,7 @@ async function ListTab({ eventId, sp }: { eventId: string; sp: SP }) {
       <form method="get" className="card p-4 sm:p-5" aria-label="Başvuru filtresi">
         <input type="hidden" name="tab" value="liste" />
         <div className="grid gap-3 lg:grid-cols-[1fr_220px_auto] lg:items-end">
-          <Field label="Ara" htmlFor="q"><div className="relative"><Search className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-muted" /><input id="q" name="q" defaultValue={q} placeholder="Ad veya öğrenci no" className="input !rounded-full pl-10" /></div></Field>
+          <Field label="Ara" htmlFor="q"><div className="relative"><Search className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-muted" /><input id="q" name="q" defaultValue={q} placeholder="Ad veya öğrenci no" className="input !pl-10" /></div></Field>
           <Field label="Sıralama" htmlFor="sort"><select id="sort" name="sort" defaultValue={sp.sort ?? ""} className="input !rounded-full"><option value="">Yeni → eski</option><option value="old">Eski → yeni</option><option value="gpa">GNO (yüksek)</option><option value="score">Puan (yüksek)</option></select></Field>
           <div className="flex items-center gap-2">
             <SubmitButton className="btn-primary">Filtrele</SubmitButton>
@@ -112,8 +112,8 @@ async function ListTab({ eventId, sp }: { eventId: string; sp: SP }) {
           </div>
         </div>
         <div className="mt-4 border-t border-dashed border-fg/15 pt-4">
-          <p className="eyebrow mb-3 flex items-center gap-2"><SlidersHorizontal className="h-3.5 w-3.5" aria-hidden /> Filtreler{activeFilters > 0 && <span className="pop-in rounded-full bg-[rgb(var(--coral))] px-1.5 py-px text-[10px] font-semibold tracking-normal text-[rgb(var(--mark-ink))]">{activeFilters}</span>}<span className="ml-auto normal-case tracking-normal">{total} başvuru</span></p>
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6 [&_.input]:!rounded-full [&_.label]:text-xs [&_.label]:text-muted">
+          <p className="eyebrow mb-3 flex items-center gap-2"><SlidersHorizontal className="h-3.5 w-3.5" aria-hidden /> Filtreler{activeFilters > 0 && <span className="pop-in bg-[rgb(var(--lamp))] px-1.5 py-px text-[13px] font-semibold text-[rgb(var(--night))]">{activeFilters}</span>}<span className="ml-auto">{total} başvuru</span></p>
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6 [&_.input]:![&_.label]:text-xs [&_.label]:text-muted">
             <Field label="Durum" htmlFor="status"><select id="status" name="status" defaultValue={sp.status ?? ""} className="input"><option value="">Tümü</option>{APP_STATUS.map((s) => <option key={s} value={s}>{APP_STATUS_LABEL[s]}</option>)}</select></Field>
             <Field label="Kategori" htmlFor="category"><select id="category" name="category" defaultValue={sp.category ?? ""} className="input"><option value="">Tümü</option><option value="PROGRAMMER">Programcı</option><option value="DESIGNER">Tasarımcı</option></select></Field>
             <Field label="Fakülte" htmlFor="faculty"><select id="faculty" name="faculty" defaultValue={sp.faculty ?? ""} className="input"><option value="">Tümü</option>{faculties.map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}</select></Field>
@@ -137,16 +137,16 @@ async function ListTab({ eventId, sp }: { eventId: string; sp: SP }) {
                     <td>
                       <div className="flex items-center gap-3">
                         <Avatar name={a.fullName} size={34} />
-                        <div className="min-w-0"><div className="whitespace-nowrap font-medium">{a.fullName}</div><div className="font-mono text-[11px] text-muted">{a.studentNo}</div></div>
+                        <div className="min-w-0"><div className="whitespace-nowrap font-medium">{a.fullName}</div><div className="text-[13px] text-muted">{a.studentNo}</div></div>
                       </div>
                     </td>
                     <td>{CATEGORY_LABEL[a.category]}</td>
                     <td className="max-w-[200px]"><div className="truncate" title={a.department.name}>{a.department.name}</div><div className="truncate text-xs text-muted" title={a.faculty.name}>{a.faculty.name}</div></td>
                     <td>{a.classYear}</td>
-                    <td className="font-mono tabular-nums">{a.gpa.toFixed(2)}</td>
+                    <td className="tabular-nums">{a.gpa.toFixed(2)}</td>
                     <td className="tabular-nums">
                       {a.computedScore == null ? "—" : (
-                        <div className="flex items-center gap-2"><strong className="font-mono text-[14px]">{a.computedScore.toFixed(1)}</strong><span className="hidden h-1.5 w-12 overflow-hidden rounded-full bg-surface-2 sm:block" aria-hidden><span className="bar-fill block h-full rounded-full bg-[rgb(var(--coral))]" style={{ width: `${Math.max(0, Math.min(100, a.computedScore))}%` }} /></span></div>
+                        <div className="flex items-center gap-2"><strong className="text-[14px]">{a.computedScore.toFixed(1)}</strong><span className="hidden h-1.5 w-12 overflow-hidden bg-surface-2 sm:block" aria-hidden><span className="bar-fill block h-full bg-[rgb(var(--lamp))]" style={{ width: `${Math.max(0, Math.min(100, a.computedScore))}%` }} /></span></div>
                       )}
                     </td>
                     <td><div className="flex flex-wrap gap-1"><StatusBadge status={a.status} labels={APP_STATUS_LABEL} />{a.studentVerified && <Badge tone="green">Doğrulandı</Badge>}{a.previouslyRejected && <Badge tone="orange">Önceki ret</Badge>}</div></td>
@@ -172,13 +172,13 @@ async function FormTab({ eventId, archived }: { eventId: string; archived: boole
     <div className="grid items-start gap-8 lg:grid-cols-[1fr_380px]">
       <div className="min-w-0 space-y-10">
         <section aria-labelledby="sabit-baslik">
-          <div className="sec-head"><span className="sec-no">01</span><h2 id="sabit-baslik">Sabit alanlar</h2></div>
+          <div className="sec-head"><h2 id="sabit-baslik">Sabit alanlar</h2></div>
           <p className="mb-4 max-w-2xl text-sm leading-relaxed text-muted">Ad, öğrenci no, telefon, e-posta, fakülte, bölüm, sınıf, GNO, kategori ve transkript her zaman zorunludur. Aşağıdaki alanların zorunluluğunu ayarlayabilirsiniz.</p>
-          <ul className="stagger grid gap-2.5">
+          <ul className=" grid gap-2.5">
             {FIXED_OPTIONAL_FIELDS.map((f, i) => {
               const req = fixedMap.get(f.key)?.required ?? false;
               return (
-                <li key={f.key} className="tile flex flex-wrap items-center justify-between gap-3 !py-3 text-sm" style={{ ["--i" as string]: i }}>
+                <li key={f.key} className="tile flex flex-wrap items-center justify-between gap-3 !py-3 text-sm">
                   <div className="min-w-0"><div className="font-medium">{f.label}</div><div className="text-xs text-muted">{f.hint}</div></div>
                   <div className="flex items-center gap-2">
                     <Badge dot tone={req ? "red" : "gray"}>{req ? "Zorunlu" : "İsteğe bağlı"}</Badge>
@@ -191,15 +191,15 @@ async function FormTab({ eventId, archived }: { eventId: string; archived: boole
         </section>
 
         <section aria-labelledby="ozel-baslik">
-          <div className="sec-head"><span className="sec-no">02</span><h2 id="ozel-baslik">Etkinliğe özel alanlar</h2></div>
+          <div className="sec-head"><h2 id="ozel-baslik">Etkinliğe özel alanlar</h2></div>
           <p className="mb-4 text-sm text-muted">Başvuru formunun sonunda “Ek sorular” olarak görünür.</p>
           {custom.length === 0 ? (
             <EmptyState title="Özel alan yok" description="Aşağıdaki formla yeni bir alan ekleyin." />
           ) : (
-            <ol className="stagger grid gap-2.5">
+            <ol className=" grid gap-2.5">
               {custom.map((f, i) => (
-                <li key={f.id} className="tile grid gap-3 text-sm sm:grid-cols-[auto_1fr]" style={{ ["--i" as string]: i }}>
-                  <span className="big-num text-[26px] text-fg/20" aria-hidden>{String(i + 1).padStart(2, "0")}</span>
+                <li key={f.id} className="tile grid gap-3 text-sm sm:grid-cols-[auto_1fr]">
+                  <span className="big-num text-[35px] text-fg/20" aria-hidden>{String(i + 1).padStart(2, "0")}</span>
                   <div className="min-w-0 space-y-2.5">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div><span className="font-medium">{f.label}</span> <span className="text-xs text-muted">· {FIELD_TYPE_LABEL[f.type] ?? f.type}</span></div>
@@ -227,7 +227,7 @@ async function FormTab({ eventId, archived }: { eventId: string; archived: boole
         <aside className="card p-5 sm:p-6 lg:sticky lg:top-24" aria-labelledby="yeni-alan-baslik">
           <div className="mb-5 flex items-center gap-3">
             <span className="kit-ico h-10 w-10"><ListPlus className="h-4 w-4" aria-hidden /></span>
-            <h2 id="yeni-alan-baslik" className="font-display text-[19px] font-semibold tracking-tight">Yeni alan ekle</h2>
+            <h2 id="yeni-alan-baslik" className="font-display text-[37px]">Yeni alan ekle</h2>
           </div>
           <ActionForm action={createFormField} resetOnSuccess className="space-y-4">
             <input type="hidden" name="eventId" value={eventId} />
