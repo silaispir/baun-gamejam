@@ -88,6 +88,61 @@ test.describe("Arayüz (madde 25)", () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
   });
 
+  test("jam masasında çizilen bölüm prototipte ve oyunda oynanır", async ({ page }) => {
+    await page.goto("/");
+    const lab = page.locator("#jam-masasi");
+    const stage = lab.getByRole("group", { name: "Oyunun aşaması" });
+    await lab.scrollIntoViewIfNeeded();
+    // eskiz: ışık aracıyla ikinci kareye ışık as (5 ışık olur), klavyeyle geri sil
+    const paper = lab.getByRole("application", { name: "Çizim alanı" });
+    await lab.getByRole("button", { name: "Işık", exact: true }).click();
+    const box = (await paper.boundingBox())!;
+    await paper.click({ position: { x: (box.width * 2.5) / 20, y: (box.height * 9.5) / 11 } });
+    await expect(lab.getByRole("button", { name: "Hazır bölüme dön" })).toBeVisible();
+    await lab.getByRole("button", { name: "Prototipi dene" }).click();
+    await expect(stage.getByRole("button", { name: /Prototip/ })).toHaveAttribute("aria-pressed", "true");
+    await expect(lab.getByText("0 / 5 ışık")).toBeVisible();
+    // elle oyna: sağa yürüyünce ilk ışık toplanır
+    const field = lab.getByRole("application", { name: "Oyun alanı" });
+    await expect(field).toBeFocused();
+    await page.keyboard.down("ArrowRight");
+    await expect(lab.getByText("1 / 5 ışık")).toBeVisible();
+    await page.keyboard.up("ArrowRight");
+    // sıçrama kısılınca test oyuncusu bitiremez
+    await lab.getByRole("slider", { name: /Sıçrama/ }).focus();
+    await page.keyboard.press("Home");
+    await lab.getByRole("button", { name: "Test oyuncusu denesin" }).click();
+    await expect(lab.getByRole("status")).toContainText("bitiremedi");
+    // yeterli sıçramayla bitmiş oyunu sonuna kadar oynar
+    await lab.getByRole("slider", { name: /Sıçrama/ }).fill("3.4");
+    await lab.getByRole("button", { name: "Oyunu aç" }).click();
+    await lab.getByRole("button", { name: "Test oyuncusu denesin" }).click();
+    await expect(lab.getByRole("heading", { name: /sn sürdü/ })).toBeVisible({ timeout: 20_000 });
+    await expect(lab.getByText("5 / 5 ışık")).toBeVisible();
+  });
+
+  test("dar ekranda jam masası ekrandaki düğmelerle oynanır", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" }); // sayfa kayarken basmamak için
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto("/");
+    const lab = page.locator("#jam-masasi");
+    await lab.getByRole("button", { name: "Prototipi dene" }).click();
+    await expect(lab.getByRole("application", { name: "Oyun alanı" })).toBeInViewport({ ratio: 0.6 });
+    await expect(lab.getByText("0,0 sn")).toBeVisible(); // süre ilk harekete kadar bekler
+    await lab.getByRole("button", { name: "Sağa yürü" }).click({ delay: 400 });
+    await expect(lab.getByText("0,0 sn")).toHaveCount(0);
+  });
+
+  test("üst menü dar masaüstü genişliklerinde tek satırda kalır", async ({ page }) => {
+    for (const width of [1024, 1200, 1280]) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto("/");
+      const heights = await page.getByRole("navigation", { name: "Ana menü" }).getByRole("link").evaluateAll((a) => a.map((x) => x.getBoundingClientRect().height));
+      expect(Math.max(...heights), `${width}px`).toBeLessThan(32);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), `${width}px taşma`).toBeLessThanOrEqual(0);
+    }
+  });
+
   test("binadaki odalara basınca ışık yanar ve o odanın işi anlatılır", async ({ page }) => {
     await page.goto("/");
     const rooms = page.getByRole("group", { name: "Binadaki odalar" });

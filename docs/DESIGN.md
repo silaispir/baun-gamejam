@@ -34,6 +34,7 @@
 ## Sayfa bölümleri
 | Bölüm | Ne yapar | Dosya |
 |---|---|---|
+| Jam masası | Ziyaretçi bölümü kareli kâğıda çizer, gri kutu prototipte sıçrama ve hızı ayarlar, bitmiş oyunda oynar. Üç aşama aynı bölümü ve aynı fiziği kullanır; "Test oyuncusu" bölümün bitirilip bitirilemediğini dener. | `home/JamLab.tsx`, `home/jam-draw.ts`, `home/jam-game.ts` |
 | Süreç yolu | Geniş ekranda sabitlenir; kaydırdıkça beş durak yana akar, öğrenci çimde yürür. Dar ekranda dikey liste olur. | `home/StageTrack.tsx` |
 | Bina kesiti | Altı oda birer düğmedir; basılan odanın ışığı yanar ve platformdaki işi anlatılır. | `home/Rooms.tsx` |
 | Roller | Dört rolün panelinden küçük birer kesit; ok tuşlarıyla gezilir. | `home/RoleShowcase.tsx` |
