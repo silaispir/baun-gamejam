@@ -23,7 +23,7 @@ export async function PublicHeader() {
       <ScrollFx />
       <div className="relative mx-auto flex h-[70px] max-w-[88rem] items-center justify-between gap-3 px-4 sm:gap-6 sm:px-6 lg:px-[clamp(16px,4vw,56px)]">
         <Logo />
-        <nav className="hidden items-center gap-6 text-[15.5px] font-medium lg:flex" aria-label="Ana menü">
+        <nav className="hidden items-center gap-4 whitespace-nowrap text-[15px] font-medium lg:flex xl:gap-6 xl:text-[15.5px]" aria-label="Ana menü">
           {NAV.map((n) => <Link key={n.href} href={n.href} className="nav-link">{n.label}</Link>)}
         </nav>
         <div className="flex items-center gap-1.5">
@@ -38,8 +38,8 @@ export async function PublicHeader() {
           </details>
           {user ? <Link href="/panel" className="btn-primary btn-sm">Panelim</Link> : (
             <>
-              <Link href="/kayit" className="btn hidden px-3 hover:underline lg:inline-flex">Hesap oluştur</Link>
-              <Link href="/giris" className="btn-primary btn-sm">Giriş yap</Link>
+              <Link href="/kayit" className="btn hidden whitespace-nowrap px-3 hover:underline xl:inline-flex">Hesap oluştur</Link>
+              <Link href="/giris" className="btn-primary btn-sm whitespace-nowrap">Giriş yap</Link>
             </>
           )}
         </div>

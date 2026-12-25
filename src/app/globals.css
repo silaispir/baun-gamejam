@@ -201,6 +201,15 @@ html:has([data-hero]):not([data-scrolled]) .site-header { background: transparen
 .room[aria-pressed="true"] .px-scan { animation: px-scan 1.6s steps(10) infinite alternate; }
 .room[aria-pressed="true"] .px-print, .room[aria-pressed="true"] .px-card { animation: px-hop 1.4s steps(3) infinite; }
 
+/* ───────── Jam masası ───────── */
+.lab-canvas { display: block; scroll-margin-top: 88px; width: 100%; aspect-ratio: 160 / 88; image-rendering: pixelated; background: #fdfefe; }
+.lab-canvas:focus-visible { outline: 4px solid rgb(var(--focus)); outline-offset: -4px; }
+.lab-pad { display: grid; place-items: center; min-width: 72px; height: 56px; background: #333d78; color: #fff; --focus: var(--lamp); }
+.lab-pad:active { background: rgb(var(--lamp)); color: rgb(var(--night)); }
+.px-range { width: 100%; height: 32px; appearance: none; background: linear-gradient(rgb(var(--field)), rgb(var(--field))) center / 100% 6px no-repeat; cursor: grab; }
+.px-range::-webkit-slider-thumb { appearance: none; width: 24px; height: 24px; background: #ffe08a; box-shadow: inset -4px -4px 0 #e2a83c, inset 4px 4px 0 #fff3c4, 0 0 0 2px #1d2347; }
+.px-range::-moz-range-thumb { width: 24px; height: 24px; border: 0; border-radius: 0; background: #ffe08a; box-shadow: inset -4px -4px 0 #e2a83c, inset 4px 4px 0 #fff3c4, 0 0 0 2px #1d2347; }
+
 /* ───────── Roller ve sorular ───────── */
 .role-screen, .role-copy { animation: fade-in var(--dur-3) ease backwards; }
 .mock-bar { transform-origin: left; animation: bar-fill 900ms steps(12) backwards; }

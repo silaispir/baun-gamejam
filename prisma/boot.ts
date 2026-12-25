@@ -29,6 +29,28 @@ function fromStored(t: StoredTranscript): SynthTranscript {
     classYear: t.classYear, semester: t.semester ?? undefined, gpa: t.gpa, credits: t.credits ?? undefined, terms: [...terms.values()] };
 }
 
+/**
+ * Demo etkinliklerinin ilk (elle değiştirilmemiş) teması yeni tasarımın yazı tipi ve renkleriyle yenilenir.
+ * Kural aynen geçerlidir: eski sürüm durur, yenisi eklenir. Organizatör temayı bir kez bile kaydettiyse dokunulmaz.
+ */
+async function refreshDemoThemes() {
+  const fresh = [
+    { slug: "bahar-jam-2027", was: "#2540c8", data: { primaryColor: "#3a49a8", accentColor: "#c2452d", bgColor: "#e9f3f7", textColor: "#1d2347", font: "Jersey 15" } },
+    { slug: "kis-kampi-2026", was: "#4f6bff", data: { font: "Jersey 15" } },
+  ];
+  for (const f of fresh) {
+    const themes = await db.eventTheme.findMany({ where: { event: { slug: f.slug, status: { not: "ARCHIVED" } } } });
+    const t = themes[0];
+    if (themes.length !== 1 || !t || !t.isActive || t.primaryColor !== f.was || t.font !== "Space Grotesk") continue;
+    const { id, createdAt: _createdAt, ...rest } = t;
+    await db.$transaction([
+      db.eventTheme.update({ where: { id }, data: { isActive: false } }),
+      db.eventTheme.create({ data: { ...rest, ...f.data, version: t.version + 1, isActive: true } }),
+    ]);
+    console.log(`[boot] ${f.slug}: demo teması v${t.version + 1} olarak yenilendi.`);
+  }
+}
+
 async function main() {
   if ((await db.user.count()) === 0) {
     console.log("[boot] Veritabanı boş — sentetik demo verisi yükleniyor…");
@@ -36,6 +58,7 @@ async function main() {
     if (r.status !== 0) throw new Error("seed başarısız");
     return;
   }
+  await refreshDemoThemes();
   mkdirSync(PRIVATE_DIR, { recursive: true });
   const files = await db.storedFile.findMany({ where: { kind: "TRANSCRIPT", storageKey: { startsWith: "seed-" } }, select: { id: true, storageKey: true } });
   let repaired = 0;

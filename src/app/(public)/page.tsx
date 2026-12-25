@@ -9,6 +9,7 @@ import { GameCard } from "@/components/games/GameCard";
 import { resultsVisible } from "@/server/game-utils";
 import { CampusHero } from "@/components/scene/Campus";
 import { StageTrack, type Stage } from "@/components/home/StageTrack";
+import { JamLab } from "@/components/home/JamLab";
 import { Rooms } from "@/components/home/Rooms";
 import { RoleShowcase } from "@/components/home/RoleShowcase";
 import { Faq, RollingCountdown } from "@/components/home/interactive";
@@ -82,7 +83,7 @@ export default async function HomePage() {
         </p>
         <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
           {cta ? <Link href={cta.href} className="btn-primary px-6 py-3.5 text-[17px]">{cta.label}</Link> : <Link href="/arsiv" className="btn-primary px-6 py-3.5 text-[17px]">Geçmiş jam&apos;lere bak</Link>}
-          <Link href="#surec" className="nav-link font-semibold">Nasıl işliyor?</Link>
+          <Link href="#jam-masasi" className="nav-link font-semibold">Küçük bir oyun yap</Link>
         </div>
       </CampusHero>
 
@@ -109,6 +110,11 @@ export default async function HomePage() {
             )}
           </>
         )}
+      </section>
+
+      <section id="jam-masasi" className="mx-auto max-w-7xl scroll-mt-20 px-4 pt-28 sm:px-6">
+        <Head title="Eskizden oyuna, sen yap" sub="Bölümü çiz, gri kutularla dene, sonra bitmiş oyunu oyna." />
+        <JamLab />
       </section>
 
       <StageTrack stages={steps} current={level} eventName={featured?.e.name} />

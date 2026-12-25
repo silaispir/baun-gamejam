@@ -5,6 +5,14 @@ Her sürüm git'te `vX.Y.Z` etiketiyle işaretlidir.
 
 ## [Yayınlanmadı]
 
+### Eklenenler
+- **Jam masası**: ana sayfada eskiz, prototip ve oyun aşamalarından geçen, çizilip oynanabilen küçük bir oyun (klavye, fare ve dokunmatik).
+- Sekme simgesi.
+
+### Düzeltilenler
+- Üst menü 1024–1280 piksel genişlikte iki satıra düşmüyor.
+- Elle değiştirilmemiş demo etkinlik temaları açılışta yeni bir sürümle kampüs yazı tipine geçer; eski sürüm korunur.
+
 ### Değişenler
 - **Piksel kampüs tasarımı**: ana sayfa, etkinlik, oyunlar, arşiv, giriş/kayıt ve bütün panel sayfaları tek bir piksel dünyada. Ana sayfada
   jam'in 48 saati sarılabilir; panelde kampüs o anki saate göre aydınlanır. Ayrıntı: docs/DESIGN.md.
