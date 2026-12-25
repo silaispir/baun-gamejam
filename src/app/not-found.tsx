@@ -1,19 +1,19 @@
 import Link from "next/link";
-import { LogoMark } from "@/components/layout/Logo";
+import { CampusStrip } from "@/components/scene/Campus";
 
 export default function NotFound() {
   return (
-    <main className="grid min-h-screen place-items-center px-6">
-      <div className="max-w-md text-center">
-        <LogoMark className="mx-auto h-12 w-12" />
-        <p className="mt-6 font-mono text-xs uppercase tracking-[0.2em] text-muted">Hata 404</p>
-        <h1 className="mt-2 font-display text-3xl font-semibold tracking-tight">Sayfa bulunamadı</h1>
-        <p className="mt-3 text-sm text-muted">Aradığınız sayfa taşınmış, kaldırılmış ya da erişim izniniz olmayabilir.</p>
-        <div className="mt-7 flex justify-center gap-2">
-          <Link href="/" className="btn-ink btn-sm">Ana sayfa</Link>
-          <Link href="/panel" className="btn-secondary btn-sm">Panelim</Link>
+    <main id="main">
+      <CampusStrip hour={1.5} px={4} label="Sayfa bulunamadı">
+        <div className="mx-auto flex min-h-screen max-w-7xl flex-col items-start px-5 pt-[14vh] sm:px-8">
+          <h1 className="max-w-[9ch] font-display text-[clamp(60px,9vw,130px)] leading-[0.82]">Sayfa bulunamadı</h1>
+          <p className="mt-6 max-w-[42ch] text-[18px] font-medium">Bu adreste ışık yanmıyor. Sayfa taşınmış, kaldırılmış ya da erişim iznin olmayabilir.</p>
+          <div className="mt-7 flex flex-wrap gap-3 text-fg">
+            <Link href="/" className="btn-primary">Ana sayfaya dön</Link>
+            <Link href="/panel" className="btn-secondary">Panelim</Link>
+          </div>
         </div>
-      </div>
+      </CampusStrip>
     </main>
   );
 }

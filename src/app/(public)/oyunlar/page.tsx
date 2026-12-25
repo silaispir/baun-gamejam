@@ -3,7 +3,7 @@ import { Gamepad2 } from "lucide-react";
 import { db } from "@/lib/db";
 import { EmptyState, Pagination } from "@/components/ui";
 import { GameCard } from "@/components/games/GameCard";
-import { Reveal, Tilt } from "@/components/home/motion";
+import { Reveal } from "@/components/home/motion";
 import { resultsVisible } from "@/server/game-utils";
 import type { Prisma } from "@prisma/client";
 
@@ -47,8 +47,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
       <div className="mb-8">
-        <div className="mb-1 text-xs font-semibold uppercase tracking-[0.14em] text-brand">Galeri</div>
-        <h1 className="text-3xl font-semibold sm:text-4xl">Oyunlar</h1>
+        <h1 className="font-display text-[56px] leading-[0.95] sm:text-[80px]">Oyunlar</h1>
         <p className="mt-2 max-w-2xl text-muted">Game Jam sürecinde takımlarımızın geliştirdiği ve yayınlanan oyunlar.</p>
       </div>
 
@@ -88,7 +87,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {games.map((g, i) => (
               <Reveal key={g.id} delay={(i % 4) * 70}>
-                <Tilt><GameCard slug={g.slug} title={g.title} cover={g.coverUrl} genre={g.genre} engine={g.engine} team={g.team.name} eventName={g.event.name} awards={resultsVisible(g.event) ? g.awards.map((a) => a.name) : []} /></Tilt>
+                <GameCard slug={g.slug} title={g.title} cover={g.coverUrl} genre={g.genre} engine={g.engine} team={g.team.name} eventName={g.event.name} awards={resultsVisible(g.event) ? g.awards.map((a) => a.name) : []} />
               </Reveal>
             ))}
           </div>

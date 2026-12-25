@@ -32,11 +32,11 @@ export default async function Page({ params }: { params: Promise<{ eventId: stri
   const withGame = teams.filter((t) => t.game).length;
   const submitted = teams.filter((t) => t.game?.submissions[0]).length;
   const published = teams.filter((t) => t.game?.published).length;
-  const label = "ink-muted font-mono text-[10.5px] uppercase tracking-[0.14em]";
+  const label = "ink-muted text-[13px]";
 
   return (
     <>
-      <PageHeader eyebrow="Game Jam" title="Jam yönetimi" description="Yarışma teması, kurallar, teslim süresi ve takım ilerleme izleme." />
+      <PageHeader title="Jam yönetimi" description="Yarışma teması, kurallar, teslim süresi ve takım ilerleme izleme." />
 
       {/* Geri sayım + tema */}
       <section className="ink-panel mb-10 p-6 sm:p-8" aria-label="Jam durumu">
@@ -49,21 +49,21 @@ export default async function Page({ params }: { params: Promise<{ eventId: stri
             <p className={label}>Yarışma teması</p>
             {theme.revealed ? (
               <>
-                <p className="pop-in mt-3 break-words font-display text-[30px] font-semibold leading-[1.08] tracking-[-0.03em] text-[rgb(var(--coral))] sm:text-[40px]">{e.jamTheme || "—"}</p>
+                <p className="pop-in mt-3 break-words font-display text-[41px] leading-[1.08] text-[rgb(var(--lamp))] sm:text-[52px]">{e.jamTheme || "—"}</p>
                 <span className="ink-chip mt-4"><Eye className="h-3.5 w-3.5" aria-hidden /> Tema açıklandı</span>
               </>
             ) : (
               <>
-                <p className="mt-3 select-none font-display text-[30px] font-semibold leading-[1.08] tracking-[0.2em] text-white/25 sm:text-[40px]" aria-hidden>● ● ● ● ●</p>
-                <span className="ink-chip mt-4"><EyeOff className="h-3.5 w-3.5 text-[rgb(var(--coral))]" aria-hidden /> Tema gizli · {fmtDateTime(theme.revealAt)}</span>
+                <p className="mt-3 select-none font-display text-[41px] leading-[1.08] text-white/25 sm:text-[52px]" aria-hidden>● ● ● ● ●</p>
+                <span className="ink-chip mt-4"><EyeOff className="h-3.5 w-3.5 text-[rgb(var(--lamp))]" aria-hidden /> Tema gizli · {fmtDateTime(theme.revealAt)}</span>
               </>
             )}
           </div>
         </div>
-        <dl className="stagger mt-8 grid grid-cols-2 gap-x-6 gap-y-5 border-t border-white/10 pt-6 sm:grid-cols-4">
+        <dl className=" mt-8 grid grid-cols-2 gap-x-6 gap-y-5 border-t border-white/10 pt-6 sm:grid-cols-4">
           {[{ l: "Takım", v: teams.length }, { l: "Oyun oluşturan", v: withGame }, { l: "Teslim yapan", v: submitted }, { l: "Yayında", v: published }].map((s, i) => (
-            <div key={s.l} className="ink-stat" style={{ ["--i" as string]: i }}>
-              <dd className="big-num text-[34px]"><CountUp value={s.v} duration={1100} /></dd>
+            <div key={s.l} className="ink-stat">
+              <dd className="big-num text-[44px]"><CountUp value={s.v} duration={1100} /></dd>
               <dt className={`${label} mt-1.5`}>{s.l}</dt>
             </div>
           ))}
@@ -72,7 +72,7 @@ export default async function Page({ params }: { params: Promise<{ eventId: stri
 
       <div className="mb-10 grid items-start gap-8 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
         <section aria-labelledby="jam-ayar-baslik">
-          <div className="sec-head"><span className="sec-no">01</span><h2 id="jam-ayar-baslik">Jam ayarları</h2></div>
+          <div className="sec-head"><h2 id="jam-ayar-baslik">Jam ayarları</h2></div>
           <div className="card p-5 sm:p-6">
             <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
               <span className="kit-ico h-9 w-9"><Timer className="h-4 w-4" aria-hidden /></span>
@@ -92,7 +92,7 @@ export default async function Page({ params }: { params: Promise<{ eventId: stri
         </section>
 
         <section aria-labelledby="sure-baslik" className="lg:sticky lg:top-24">
-          <div className="sec-head"><span className="sec-no">02</span><h2 id="sure-baslik">Süre uzat</h2></div>
+          <div className="sec-head"><h2 id="sure-baslik">Süre uzat</h2></div>
           <div className="card border-dashed !border-danger/30 p-5 sm:p-6">
             <p className="mb-5 flex items-center gap-3 text-sm text-muted"><span className="kit-ico kit-ico-danger h-9 w-9"><Hourglass className="h-4 w-4" aria-hidden /></span>{`Geçerli teslim: ${fmtDateTime(deadline)}`}</p>
             <ActionForm action={extendDeadline} className="space-y-3" resetOnSuccess confirm="Teslim süresi uzatılacak ve tüm katılımcılara bildirim gönderilecek. Onaylıyor musunuz?">
@@ -106,8 +106,8 @@ export default async function Page({ params }: { params: Promise<{ eventId: stri
       </div>
 
       <section aria-labelledby="izleme-baslik">
-        <div className="sec-head"><span className="sec-no">03</span><h2 id="izleme-baslik">Takım izleme</h2></div>
-        <p className="-mt-1 mb-4 flex items-center gap-2.5 text-sm text-muted"><Activity className="h-4 w-4 shrink-0 text-[rgb(var(--coral-text))]" aria-hidden />Oyun kayıtları yalnızca okunur; teslim işlemleri oyun modülündedir.</p>
+        <div className="sec-head"><h2 id="izleme-baslik">Takım izleme</h2></div>
+        <p className="-mt-1 mb-4 flex items-center gap-2.5 text-sm text-muted"><Activity className="h-4 w-4 shrink-0 text-[rgb(var(--lamp-deep))]" aria-hidden />Oyun kayıtları yalnızca okunur; teslim işlemleri oyun modülündedir.</p>
         {teams.length === 0 ? <EmptyState title="Takım yok" description="Takımlar oluşturulduğunda ilerleme burada izlenir." /> : (
           <Card>
             <TableWrap>
@@ -120,10 +120,10 @@ export default async function Page({ params }: { params: Promise<{ eventId: stri
                     const open = ticketN.get(t.id) ?? 0;
                     return (
                       <tr key={t.id}>
-                        <td className="whitespace-nowrap font-display text-[15px] font-semibold tracking-tight">{t.name}</td>
-                        <td className="font-mono tabular-nums">{memberN.get(t.id) ?? 0}</td>
+                        <td className="whitespace-nowrap font-sans text-[15px] font-semibold">{t.name}</td>
+                        <td className="tabular-nums">{memberN.get(t.id) ?? 0}</td>
                         <td className="whitespace-nowrap text-muted">{fmtDateTime(logAt.get(t.id))}</td>
-                        <td><div className="space-y-1"><span className="font-mono text-xs text-muted">{done} / {total}</span><ProgressBar value={total ? (done / total) * 100 : 0} tone="success" /></div></td>
+                        <td><div className="space-y-1"><span className="text-xs text-muted">{done} / {total}</span><ProgressBar value={total ? (done / total) * 100 : 0} tone="success" /></div></td>
                         <td>{open ? <Badge tone="yellow">{open}</Badge> : <span className="text-muted">0</span>}</td>
                         <td>{t.game ? <Badge dot tone="green">Var</Badge> : <Badge>Yok</Badge>}</td>
                         <td className="whitespace-nowrap">{sub ? <><span className="font-mono">v{sub.version}</span> <span className="text-xs text-muted">{fmtDateTime(sub.createdAt)}</span></> : "—"}</td>

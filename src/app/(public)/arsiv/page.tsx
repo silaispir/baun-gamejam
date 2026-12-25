@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Reveal } from "@/components/home/motion";
+import { CampusStrip } from "@/components/scene/Campus";
 import type { Metadata } from "next";
 import { Archive, CalendarDays, MapPin, Search } from "lucide-react";
 import { db } from "@/lib/db";
@@ -31,9 +32,8 @@ export default async function ArchivePage({ searchParams }: { searchParams: Prom
   return (
     <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
       <div className="mb-8">
-        <div className="mb-1 text-xs font-semibold uppercase tracking-[0.16em] text-brand">Arşiv</div>
-        <h1 className="text-3xl font-semibold sm:text-4xl">Geçmiş etkinlikler</h1>
-        <p className="mt-2 max-w-2xl text-sm text-muted">Tamamlanan kamp ve Game Jam etkinlikleri; takımlar, oyunlar ve ödüller kendi görsel temalarıyla saklanır.</p>
+        <h1 className="font-display text-[56px] leading-[0.95] sm:text-[80px]">Geçmiş etkinlikler</h1>
+        <p className="mt-3 max-w-[60ch] text-[17px] text-muted">Tamamlanan kamp ve Game Jam etkinlikleri; takımlar, oyunlar ve ödüller kendi görsel temalarıyla saklanır.</p>
       </div>
       <form method="get" className="card mb-8 flex flex-wrap items-end gap-3 p-4" role="search">
         <div className="min-w-[200px] flex-1">
@@ -63,20 +63,16 @@ export default async function ArchivePage({ searchParams }: { searchParams: Prom
             return (
               <Reveal as="li" key={e.id} delay={(i % 3) * 80}>
                 <Link href={href} className="lift card group flex h-full flex-col overflow-hidden transition hover:border-fg/25 hover:shadow-pop">
-                  <div className="relative h-32 overflow-hidden text-white" style={{ background: t.primaryColor }}>
+                  <div className="relative h-40 overflow-hidden" style={{ background: t.primaryColor }}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    {cover ? <img src={cover} alt="" className="absolute inset-0 h-full w-full object-cover" /> : <div className="absolute inset-0 opacity-25 [background-image:radial-gradient(#fff_1.2px,transparent_1.2px)] [background-size:16px_16px]" aria-hidden />}
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/45 to-transparent" aria-hidden />
-                    <span className="absolute right-4 top-4 h-3 w-3 rounded-sm" style={{ background: t.accentColor }} aria-hidden />
-                    <div className="absolute bottom-3 left-4 flex items-end gap-2">
-                      <span className="font-display text-4xl font-semibold leading-none tracking-tight">{e.year}</span>
-                      {e.status !== "ARCHIVED" && <Badge tone="green" className="mb-0.5">Tamamlandı</Badge>}
-                    </div>
+                    {cover ? <img src={cover} alt="" className="absolute inset-0 h-full w-full object-cover" /> : <CampusStrip hour={8 + ((i * 5) % 15)} roof={t.primaryColor} className="h-full" />}
+                    <span className="absolute left-0 top-0 bg-night px-3 py-1.5 font-display text-[30px] leading-none text-white">{e.year}</span>
+                      {e.status !== "ARCHIVED" && <Badge tone="green" className="absolute right-3 top-3 bg-surface">Tamamlandı</Badge>}
                   </div>
                   <div className="flex flex-1 flex-col p-5">
-                    <h2 className="text-lg font-semibold group-hover:text-brand">{e.name}</h2>
-                    <p className="mt-1 line-clamp-2 text-sm text-muted">{e.description}</p>
-                    <div className="mt-auto space-y-1 pt-4 text-xs text-muted">
+                    <h2 className="font-display text-[34px] leading-[0.95] group-hover:underline group-hover:decoration-2 group-hover:underline-offset-4">{e.name}</h2>
+                    <p className="mt-1 line-clamp-2 text-[15px] text-muted">{e.description}</p>
+                    <div className="mt-auto space-y-1 pt-4 text-[14px] text-muted">
                       <div className="flex items-center gap-1.5"><CalendarDays className="h-3.5 w-3.5" aria-hidden /> {fmtDate(e.jamStart)}</div>
                       <div className="flex items-center gap-1.5"><MapPin className="h-3.5 w-3.5" aria-hidden /> {e.location}</div>
                       <div>{counts.get(e.id)} yayınlanmış oyun</div>

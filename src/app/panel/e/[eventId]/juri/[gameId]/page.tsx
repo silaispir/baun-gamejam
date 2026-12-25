@@ -34,13 +34,13 @@ export default async function Page({ params }: { params: Promise<{ eventId: stri
 
   return (
     <>
-      <Link href={`/panel/e/${eventId}/juri`} className="group mb-5 inline-flex items-center gap-2 rounded-full border border-fg/12 bg-surface px-3.5 py-1.5 text-sm font-medium transition-colors hover:border-[rgb(var(--coral)/0.6)]">← Oyun listesi</Link>
+      <Link href={`/panel/e/${eventId}/juri`} className="group mb-5 inline-flex items-center gap-2 border border-fg/12 bg-surface px-3.5 py-1.5 text-sm font-medium transition-colors hover:border-[rgb(var(--lamp)/0.6)]">← Oyun listesi</Link>
       <PageHeader title={game.title} eyebrow={`${game.team.name} • kesin sürüm v${fv}`}
         actions={<Badge dot tone={review?.status === "SUBMITTED" ? "green" : review ? "yellow" : "gray"}>{state}</Badge>} />
       <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_400px]">
         <div className="min-w-0 space-y-8">
           <section aria-label="Oyun">
-            <div className="overflow-hidden rounded-[20px] border-[2.5px] border-[rgb(var(--mark-ink))] shadow-[0_24px_50px_-30px_rgb(18_18_28/0.6)] dark:border-white/10 [&>div]:rounded-none [&>div]:border-0">
+            <div className="overflow-hidden border-2 border-[rgb(var(--night))] dark:border-white/10 [&>div]:rounded-none [&>div]:border-0">
               {sub.html5Dir ? <GamePlayer src={gamePlayUrl(sub.id)} title={game.title} /> : (
                 <div className="bg-surface p-6"><p className="text-sm text-muted">Bu sürüm tarayıcıda oynanabilir bir HTML5 paketi içermiyor. Oyunu indirerek değerlendirin.</p></div>
               )}
@@ -53,7 +53,7 @@ export default async function Page({ params }: { params: Promise<{ eventId: stri
           </section>
 
           <section aria-labelledby="ozet-baslik">
-            <div className="sec-head"><span className="sec-no">01</span><h2 id="ozet-baslik">Oyun özeti</h2></div>
+            <div className="sec-head"><h2 id="ozet-baslik">Oyun özeti</h2></div>
             <div className="mb-4 flex flex-wrap gap-1.5">
               <Badge tone="orange">{game.genre}</Badge><Badge>{game.engine}</Badge>{game.technologies && <Badge>{game.technologies}</Badge>}
             </div>
@@ -61,23 +61,23 @@ export default async function Page({ params }: { params: Promise<{ eventId: stri
           </section>
 
           {(game.instructions || sub.note) && (
-            <div className="stagger grid gap-4 sm:grid-cols-2">
-              {game.instructions && <div className="tile" style={{ ["--i" as string]: 0 }}><h3 className="mb-2 flex items-center gap-2 font-display text-[16px] font-semibold tracking-tight"><span className="kit-ico h-7 w-7"><Gamepad2 className="h-3.5 w-3.5" aria-hidden /></span>Nasıl oynanır?</h3><p className="whitespace-pre-line text-sm leading-relaxed text-muted">{game.instructions}</p></div>}
-              {sub.note && <div className="tile" style={{ ["--i" as string]: 1 }}><h3 className="mb-2 flex items-center gap-2 font-display text-[16px] font-semibold tracking-tight"><span className="kit-ico h-7 w-7"><StickyNote className="h-3.5 w-3.5" aria-hidden /></span>Sürüm notu</h3><p className="text-sm leading-relaxed text-muted">{sub.note}</p></div>}
+            <div className=" grid gap-4 sm:grid-cols-2">
+              {game.instructions && <div className="tile"><h3 className="mb-2 flex items-center gap-2 font-sans text-[16px] font-semibold"><span className="kit-ico h-7 w-7"><Gamepad2 className="h-3.5 w-3.5" aria-hidden /></span>Nasıl oynanır?</h3><p className="whitespace-pre-line text-sm leading-relaxed text-muted">{game.instructions}</p></div>}
+              {sub.note && <div className="tile"><h3 className="mb-2 flex items-center gap-2 font-sans text-[16px] font-semibold"><span className="kit-ico h-7 w-7"><StickyNote className="h-3.5 w-3.5" aria-hidden /></span>Sürüm notu</h3><p className="text-sm leading-relaxed text-muted">{sub.note}</p></div>}
             </div>
           )}
 
           {(yt || game.videoUrl || shots.length > 0) && (
             <section aria-labelledby="gorsel-baslik">
-              <div className="sec-head"><span className="sec-no">02</span><h2 id="gorsel-baslik">Görseller</h2></div>
+              <div className="sec-head"><h2 id="gorsel-baslik">Görseller</h2></div>
               <div className="space-y-4 text-sm">
                 {yt ? (
-                  <div className="aspect-video overflow-hidden rounded-2xl border border-border"><iframe src={`https://www.youtube-nocookie.com/embed/${yt}`} title="Tanıtım videosu" className="h-full w-full border-0" loading="lazy" sandbox="allow-scripts allow-same-origin allow-presentation" allowFullScreen /></div>
+                  <div className="aspect-video overflow-hidden border border-border"><iframe src={`https://www.youtube-nocookie.com/embed/${yt}`} title="Tanıtım videosu" className="h-full w-full border-0" loading="lazy" sandbox="allow-scripts allow-same-origin allow-presentation" allowFullScreen /></div>
                 ) : game.videoUrl ? <a href={game.videoUrl} target="_blank" rel="noopener noreferrer nofollow" className="link break-all">{game.videoUrl}</a> : null}
                 {shots.length > 0 && (
                   <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
                     {shots.map((s, i) => (
-                      <li key={s}><a href={s} target="_blank" rel="noopener noreferrer" className="lift block overflow-hidden rounded-xl border border-border">{/* eslint-disable-next-line @next/next/no-img-element */}<img src={s} alt={`Ekran görüntüsü ${i + 1}`} loading="lazy" className="aspect-video w-full object-cover" /></a></li>
+                      <li key={s}><a href={s} target="_blank" rel="noopener noreferrer" className="lift block overflow-hidden border border-border">{/* eslint-disable-next-line @next/next/no-img-element */}<img src={s} alt={`Ekran görüntüsü ${i + 1}`} loading="lazy" className="aspect-video w-full object-cover" /></a></li>
                     ))}
                   </ul>
                 )}
@@ -87,19 +87,19 @@ export default async function Page({ params }: { params: Promise<{ eventId: stri
         </div>
 
         <aside className="min-w-0 lg:sticky lg:top-20">
-          <div className="overflow-hidden rounded-[22px] border border-fg/10 bg-surface shadow-[0_18px_40px_-32px_rgb(18_18_28/0.35)]">
+          <div className="overflow-hidden border border-fg/10 bg-surface">
             <div className="ink-panel !rounded-none p-5">
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <h2 className="font-display text-[20px] font-semibold tracking-tight">Değerlendirme</h2>
+                  <h2 className="font-display text-[38px]">Değerlendirme</h2>
                   <p className="ink-muted mt-0.5 text-[13px]">Puanlar yalnızca size görünür.</p>
                 </div>
-                <span className="ink-chip shrink-0"><Gavel className="h-3.5 w-3.5 text-[rgb(var(--coral))]" aria-hidden /> {state}</span>
+                <span className="ink-chip shrink-0"><Gavel className="h-3.5 w-3.5 text-[rgb(var(--lamp))]" aria-hidden /> {state}</span>
               </div>
               {criteria.length > 0 && (
                 <>
-                  <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-white/10" aria-hidden><div className="bar-fill h-full rounded-full bg-[rgb(var(--coral))]" style={{ width: `${(scored / criteria.length) * 100}%` }} /></div>
-                  <p className="ink-muted mt-2 font-mono text-[10.5px] uppercase tracking-[0.12em]">{scored} / {criteria.length} kriter kayıtlı</p>
+                  <div className="mt-4 h-1.5 overflow-hidden bg-white/10" aria-hidden><div className="bar-fill h-full bg-[rgb(var(--lamp))]" style={{ width: `${(scored / criteria.length) * 100}%` }} /></div>
+                  <p className="ink-muted mt-2 text-[13px]">{scored} / {criteria.length} kriter kayıtlı</p>
                 </>
               )}
             </div>

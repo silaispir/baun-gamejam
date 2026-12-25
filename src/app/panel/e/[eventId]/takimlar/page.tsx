@@ -15,15 +15,15 @@ import { saveTeamConfig, saveCreativeConfig, createPreview, applyGeneration, pla
 const TABS = ["olustur", "takimlar", "girdiler", "gecmis"] as const;
 type Tab = (typeof TABS)[number];
 const KIND_LABEL: Record<string, string> = { CONCEPT: "Kavram", COLOR: "Renk", SENTENCE: "Cümle" };
-const INK_LABEL = "ink-muted font-mono text-[10.5px] uppercase tracking-[0.14em]";
+const INK_LABEL = "ink-muted text-[13px]";
 
 /** Rol dengesi: mürekkep = programcı, mercan = tasarımcı. */
 function RoleBar({ p, d }: { p: number; d: number }) {
   const t = p + d;
   return (
-    <div className="flex h-1.5 gap-0.5 overflow-hidden rounded-full bg-surface-2" role="img" aria-label={`${p} programcı, ${d} tasarımcı`}>
-      {t > 0 && <span className="bar-fill h-full rounded-full bg-fg" style={{ width: `${(p / t) * 100}%` }} />}
-      {t > 0 && d > 0 && <span className="bar-fill h-full flex-1 rounded-full bg-[rgb(var(--coral))]" style={{ animationDelay: "320ms" }} />}
+    <div className="flex h-1.5 gap-0.5 overflow-hidden bg-surface-2" role="img" aria-label={`${p} programcı, ${d} tasarımcı`}>
+      {t > 0 && <span className="bar-fill h-full bg-fg" style={{ width: `${(p / t) * 100}%` }} />}
+      {t > 0 && d > 0 && <span className="bar-fill h-full flex-1 bg-[rgb(var(--lamp))]" style={{ animationDelay: "320ms" }} />}
     </div>
   );
 }
@@ -42,7 +42,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   ];
   return (
     <>
-      <PageHeader eyebrow="Game Jam" title="Takım oluşturma" description="Katılımcı havuzundan dengeli takımlar oluşturun, önizleyin, gerekçeli olarak uygulayın ve gerektiğinde elle düzenleyin." />
+      <PageHeader title="Takım oluşturma" description="Katılımcı havuzundan dengeli takımlar oluşturun, önizleyin, gerekçeli olarak uygulayın ve gerektiğinde elle düzenleyin." />
       <Tabs items={tabs} active={tab} />
       {tab === "olustur" && <CreateTab eventId={eventId} event={ctx.event} cfg={cfg} />}
       {tab === "takimlar" && <TeamsTab eventId={eventId} cfg={cfg} />}
@@ -90,15 +90,15 @@ async function CreateTab({ eventId, event, cfg }: { eventId: string; event: Even
             return (
               <div key={p.label} className={i ? "lg:border-l lg:border-white/15 lg:pl-8" : ""}>
                 <p className={`${INK_LABEL} flex items-center gap-2`}><Users className="h-3.5 w-3.5" aria-hidden />{p.label}</p>
-                <p className={`big-num mt-3 text-[60px] ${short ? "text-[rgb(var(--coral))]" : ""}`}><CountUp value={p.have} duration={1100} /></p>
-                <div className="mt-4 h-2.5 overflow-hidden rounded-full bg-white/15" aria-hidden><div className="bar-fill h-full rounded-full bg-[rgb(var(--coral))]" style={{ width: `${pct}%`, animationDelay: `${300 + i * 150}ms` }} /></div>
-                <p className="ink-muted mt-2 flex flex-wrap items-center gap-2 text-xs">{`Gerekli: ${p.need}`}{short && <span className="ink-chip !py-0.5 text-[11px]"><AlertTriangle className="h-3 w-3 text-[rgb(var(--coral))]" aria-hidden />{p.need - p.have} eksik</span>}</p>
+                <p className={`big-num mt-3 text-[78px] ${short ? "text-[rgb(var(--lamp))]": ""}`}><CountUp value={p.have} duration={1100} /></p>
+                <div className="mt-4 h-2.5 overflow-hidden bg-white/15" aria-hidden><div className="bar-fill h-full bg-[rgb(var(--lamp))]" style={{ width: `${pct}%`, animationDelay: `${300 + i * 150}ms` }} /></div>
+                <p className="ink-muted mt-2 flex flex-wrap items-center gap-2 text-xs">{`Gerekli: ${p.need}`}{short && <span className="ink-chip !py-0.5 text-[13px]"><AlertTriangle className="h-3 w-3 text-[rgb(var(--lamp))]" aria-hidden />{p.need - p.have} eksik</span>}</p>
               </div>
             );
           })}
           <div className="lg:border-l lg:border-white/15 lg:pl-8">
             <p className={`${INK_LABEL} flex items-center gap-2`}><AlertTriangle className="h-3.5 w-3.5" aria-hidden />Kategorisiz katılımcı</p>
-            <p className="big-num mt-3 text-[60px]"><CountUp value={pool.uncategorized.length} duration={1100} /></p>
+            <p className="big-num mt-3 text-[78px]"><CountUp value={pool.uncategorized.length} duration={1100} /></p>
             <p className="ink-muted mt-4 text-xs leading-relaxed">Kabul edilmiş başvurusu olmayanlar havuza girmez</p>
             <p className="ink-chip mt-4">{cfg.teamCount} takım × ({cfg.programmersPerTeam} programcı + {cfg.designersPerTeam} tasarımcı)</p>
           </div>
@@ -107,7 +107,7 @@ async function CreateTab({ eventId, event, cfg }: { eventId: string; event: Even
 
       <div className="grid items-start gap-8 lg:grid-cols-2">
         <section aria-labelledby="yapi-baslik">
-          <div className="sec-head"><span className="sec-no">01</span><h2 id="yapi-baslik">Takım yapılandırması</h2></div>
+          <div className="sec-head"><h2 id="yapi-baslik">Takım yapılandırması</h2></div>
           <div className="card p-5 sm:p-6">
             <p className="mb-5 flex items-start gap-3 text-sm text-muted"><span className="kit-ico h-9 w-9"><Settings2 className="h-4 w-4" aria-hidden /></span><span className="pt-2">Takım sayısı ve takım başına rol kontenjanı.</span></p>
             <ActionForm action={saveTeamConfig} className="space-y-4">
@@ -122,7 +122,7 @@ async function CreateTab({ eventId, event, cfg }: { eventId: string; event: Even
           </div>
         </section>
         <section aria-labelledby="girdi-baslik">
-          <div className="sec-head"><span className="sec-no">02</span><h2 id="girdi-baslik">Yaratıcı girdi ayarları</h2></div>
+          <div className="sec-head"><h2 id="girdi-baslik">Yaratıcı girdi ayarları</h2></div>
           <div className="card p-5 sm:p-6">
             <p className="mb-5 flex items-start gap-3 text-sm text-muted"><span className="kit-ico h-9 w-9"><Palette className="h-4 w-4" aria-hidden /></span><span className="pt-2">Katılımcıların dolduracağı alan türleri, sayıları ve son tarih.</span></p>
             <ActionForm action={saveCreativeConfig} className="space-y-4">
@@ -143,9 +143,9 @@ async function CreateTab({ eventId, event, cfg }: { eventId: string; event: Even
       </div>
 
       <section aria-labelledby="onizleme-baslik">
-        <div className="sec-head"><span className="sec-no">03</span><h2 id="onizleme-baslik">Takım önizlemesi</h2></div>
+        <div className="sec-head"><h2 id="onizleme-baslik">Takım önizlemesi</h2></div>
         <div className="-mt-1 mb-5 flex flex-wrap items-center justify-between gap-3">
-          <p className="flex items-center gap-2.5 text-sm text-muted"><Shuffle className="h-4 w-4 shrink-0 text-[rgb(var(--coral-text))]" aria-hidden />Önizleme veritabanına takım yazmaz; yalnızca “Uygula” ile kalıcı olur.</p>
+          <p className="flex items-center gap-2.5 text-sm text-muted"><Shuffle className="h-4 w-4 shrink-0 text-[rgb(var(--lamp-deep))]" aria-hidden />Önizleme veritabanına takım yazmaz; yalnızca “Uygula” ile kalıcı olur.</p>
           <ActionForm action={createPreview}>
             <input type="hidden" name="eventId" value={eventId} />
             <SubmitButton className="btn-primary btn-sm" pendingText="Oluşturuluyor…">{gen ? <><RefreshCw className="h-3.5 w-3.5" /> Yeniden oluştur</> : "Önizleme oluştur"}</SubmitButton>
@@ -156,13 +156,13 @@ async function CreateTab({ eventId, event, cfg }: { eventId: string; event: Even
           <EmptyState title="Önizleme yok" description="“Önizleme oluştur” ile rastgele (tohumlu) dengeli bir dağıtım üretin." />
         ) : (
           <div className="space-y-5">
-            <p className="font-mono text-[11px] text-muted">Tohum: <span className="font-mono text-fg">{gen.seed}</span> · {fmtDateTime(gen.createdAt)} · {snapshot.length} takım</p>
-            <div className="stagger grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            <p className="text-[13px] text-muted">Tohum: <span className="text-fg">{gen.seed}</span> · {fmtDateTime(gen.createdAt)} · {snapshot.length} takım</p>
+            <div className=" grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
               {snapshot.map((t, i) => {
                 const p = t.members.filter((m) => m.role === "PROGRAMMER").length;
                 return (
                   <div key={t.name} className="tile tile-hover" style={{ ["--i" as string]: Math.min(i, 10) }}>
-                    <div className="mb-3 flex items-center justify-between gap-2"><span className="font-display text-[17px] font-semibold tracking-tight">{t.name}</span><Badge>{t.members.length} kişi</Badge></div>
+                    <div className="mb-3 flex items-center justify-between gap-2"><span className="font-sans text-[17px] font-semibold">{t.name}</span><Badge>{t.members.length} kişi</Badge></div>
                     <RoleBar p={p} d={t.members.length - p} />
                     <ul className="mt-3.5 space-y-2 text-sm">
                       {t.members.map((m) => (
@@ -176,7 +176,7 @@ async function CreateTab({ eventId, event, cfg }: { eventId: string; event: Even
             {hasGame ? (
               <p role="alert" className="alert alert-danger text-sm text-danger">Oyun kaydı olan takımlar bulunduğundan takımlar yeniden uygulanamaz.</p>
             ) : (
-              <ActionForm action={applyGeneration} className="next-card space-y-3 p-5 sm:p-6 [&_.label]:text-[rgb(var(--mark-ink))] [&_p]:!text-[rgb(var(--mark-ink))]"
+              <ActionForm action={applyGeneration} className="next-card space-y-3 p-5 sm:p-6 [&_.label]:text-[rgb(var(--night))] [&_p]:!text-[rgb(var(--night))]"
                 confirm={existing.length ? `Mevcut ${existing.length} takım ve tüm çalışma verileri (görev, devlog, talep) SİLİNECEK. Devam edilsin mi?` : "Takımlar oluşturulacak ve tüm üyelere bildirim gönderilecek. Devam edilsin mi?"}>
                 <input type="hidden" name="eventId" value={eventId} />
                 <input type="hidden" name="generationId" value={gen.id} />
@@ -185,7 +185,7 @@ async function CreateTab({ eventId, event, cfg }: { eventId: string; event: Even
                     <input id="reason" name="reason" required minLength={5} maxLength={300} className="input" placeholder="Örn. Yeni katılımcılar eklendi, takımlar yeniden dağıtılıyor" />
                   </Field>
                 )}
-                <SubmitButton className="btn rounded-full bg-[rgb(var(--mark-ink))] px-5 py-2.5 text-[#fffdf9] hover:bg-[rgb(var(--mark-ink)/0.88)]" pendingText="Uygulanıyor…"><Check className="h-4 w-4" /> Uygula ve bildirim gönder</SubmitButton>
+                <SubmitButton className="btn bg-[rgb(var(--night))] px-5 py-2.5 text-white hover:bg-[rgb(var(--night)/0.88)]" pendingText="Uygulanıyor…"><Check className="h-4 w-4" /> Uygula ve bildirim gönder</SubmitButton>
               </ActionForm>
             )}
           </div>
@@ -228,10 +228,10 @@ async function TeamsTab({ eventId, cfg }: { eventId: string; cfg: Cfg }) {
   return (
     <div className="space-y-10">
       <section className="ink-panel p-6 sm:p-8" aria-label="Takım özeti">
-        <dl className="stagger flex flex-wrap gap-x-10 gap-y-6">
+        <dl className=" flex flex-wrap gap-x-10 gap-y-6">
           {[{ l: "Takım", v: teams.length }, { l: "Aktif üye", v: active.size }, { l: "Takımsız katılımcı", v: reserve.length }, { l: "Eksik rol uyarısı", v: suggestions.length }].map((s, i) => (
-            <div key={s.l} className={i ? "ink-stat" : ""} style={{ ["--i" as string]: i }}>
-              <dd className={`big-num ${i ? "text-[40px]" : "text-[64px]"} ${i > 1 && s.v > 0 ? "text-[rgb(var(--coral))]" : ""}`}><CountUp value={s.v} duration={1100} /></dd>
+            <div key={s.l} className={i ? "ink-stat" : ""}>
+              <dd className={`big-num ${i ? "text-[52px]": "text-[83px]"} ${i > 1 && s.v > 0 ? "text-[rgb(var(--lamp))]" : ""}`}><CountUp value={s.v} duration={1100} /></dd>
               <dt className={`${INK_LABEL} mt-2`}>{s.l}</dt>
             </div>
           ))}
@@ -240,11 +240,11 @@ async function TeamsTab({ eventId, cfg }: { eventId: string; cfg: Cfg }) {
 
       {suggestions.length > 0 && (
         <section aria-labelledby="oneri-baslik">
-          <div className="sec-head"><span className="sec-no">!</span><h2 id="oneri-baslik">Yeniden düzenleme önerileri</h2></div>
+          <div className="sec-head"><h2 id="oneri-baslik">Yeniden düzenleme önerileri</h2></div>
           <p className="-mt-1 mb-4 text-sm text-muted">Eksik kalan roller için yedek havuz veya fazla üyesi olan takımlar.</p>
-          <div className="stagger grid gap-3 md:grid-cols-2">
+          <div className=" grid gap-3 md:grid-cols-2">
             {suggestions.map((s, i) => (
-              <div key={`${s.teamId}-${s.role}`} className="flex gap-3 rounded-2xl border border-warning/30 bg-warning/5 p-4 text-sm" style={{ ["--i" as string]: Math.min(i, 8) }}>
+              <div key={`${s.teamId}-${s.role}`} className="flex gap-3 border border-warning/30 bg-warning/5 p-4 text-sm" style={{ ["--i" as string]: Math.min(i, 8) }}>
                 <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-warning" aria-hidden />
                 <div>
                   <p className="font-semibold">{s.teamName}: {s.missing} {CATEGORY_LABEL[s.role].toLowerCase()} eksik</p>
@@ -261,9 +261,9 @@ async function TeamsTab({ eventId, cfg }: { eventId: string; cfg: Cfg }) {
 
       {reserve.length > 0 && (
         <section aria-labelledby="takimsiz-baslik">
-          <div className="sec-head"><span className="sec-no">01</span><h2 id="takimsiz-baslik">Takımsız katılımcılar</h2></div>
+          <div className="sec-head"><h2 id="takimsiz-baslik">Takımsız katılımcılar</h2></div>
           <p className="-mt-1 mb-4 text-sm text-muted">Aktif ve kategorisi belli, ancak takımı olmayanlar.</p>
-          <div className="stagger grid gap-3">
+          <div className=" grid gap-3">
             {reserve.map((r, i) => (
               <div key={r.userId} className="tile grid gap-3 lg:grid-cols-[240px_1fr] lg:items-center" style={{ ["--i" as string]: Math.min(i, 8) }}>
                 <div className="flex items-center gap-2.5 text-sm font-medium"><Avatar name={r.name} size={30} /><span className="min-w-0 truncate">{r.name}</span> <Badge tone={r.role === "PROGRAMMER" ? "brand" : "orange"}>{CATEGORY_LABEL[r.role]}</Badge></div>
@@ -275,7 +275,7 @@ async function TeamsTab({ eventId, cfg }: { eventId: string; cfg: Cfg }) {
       )}
 
       <section aria-labelledby="takimlar-baslik">
-        <div className="sec-head"><span className="sec-no">{reserve.length > 0 ? "02" : "01"}</span><h2 id="takimlar-baslik">Takımlar</h2></div>
+        <div className="sec-head"><h2 id="takimlar-baslik">Takımlar</h2></div>
         <div className="grid items-start gap-5 lg:grid-cols-2">
           {teams.map((t) => {
             const act = t.members.filter((m) => !m.leftAt), left = t.members.filter((m) => m.leftAt);
@@ -284,14 +284,14 @@ async function TeamsTab({ eventId, cfg }: { eventId: string; cfg: Cfg }) {
               <Card key={t.id} className="overflow-hidden">
                 <div className="border-b border-border p-5">
                   <div className="flex flex-wrap items-center justify-between gap-3">
-                    <h3 className="font-display text-[20px] font-semibold tracking-tight">{t.name}</h3>
+                    <h3 className="font-display text-[38px]">{t.name}</h3>
                     <div className="flex items-center gap-3">
-                      <span className="flex -space-x-2" aria-hidden>{act.slice(0, 6).map((m) => <span key={m.id} className="rounded-full ring-2 ring-[rgb(var(--surface))]"><Avatar name={m.user.name} size={28} /></span>)}</span>
+                      <span className="flex -space-x-2" aria-hidden>{act.slice(0, 6).map((m) => <span key={m.id} className="ring-2 ring-[rgb(var(--surface))]"><Avatar name={m.user.name} size={28} /></span>)}</span>
                       <Badge>{act.length} üye</Badge>
                     </div>
                   </div>
                   <div className="mt-4"><RoleBar p={p} d={act.length - p} /></div>
-                  <p className="mt-2 flex gap-4 font-mono text-[10.5px] uppercase tracking-[0.1em] text-muted"><span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-fg" aria-hidden />{p} programcı</span><span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-[rgb(var(--coral))]" aria-hidden />{act.length - p} tasarımcı</span></p>
+                  <p className="mt-2 flex gap-4 text-[13px] text-muted"><span className="flex items-center gap-1.5"><span className="h-2 w-2 bg-fg" aria-hidden />{p} programcı</span><span className="flex items-center gap-1.5"><span className="h-2 w-2 bg-[rgb(var(--lamp))]" aria-hidden />{act.length - p} tasarımcı</span></p>
                 </div>
                 <div className="space-y-3 p-5">
                   <ActionForm action={saveWorkspace} className="flex items-center gap-2">
@@ -301,13 +301,13 @@ async function TeamsTab({ eventId, cfg }: { eventId: string; cfg: Cfg }) {
                     <SubmitButton className="btn-secondary btn-sm shrink-0">Kaydet</SubmitButton>
                   </ActionForm>
                   {act.map((m) => (
-                    <details key={m.id} className="group rounded-2xl border border-fg/10 bg-surface-2/40 px-3 py-2.5 transition-colors open:border-[rgb(var(--coral)/0.5)] open:bg-surface">
+                    <details key={m.id} className="group border border-fg/10 bg-surface-2/40 px-3 py-2.5 transition-colors open:border-[rgb(var(--lamp)/0.5)] open:bg-surface">
                       <summary className="flex cursor-pointer list-none flex-wrap items-center gap-2 text-sm">
                         <Avatar name={m.user.name} size={26} />
                         <span className="font-medium">{m.user.name}</span>
                         <Badge tone={m.role === "PROGRAMMER" ? "brand" : "orange"}>{CATEGORY_LABEL[m.role]}</Badge>
                         {m.task && <span className="text-xs text-muted">{m.task}</span>}
-                        <span className="ml-auto text-xs font-medium text-[rgb(var(--coral-text))] group-open:hidden">Düzenle</span>
+                        <span className="ml-auto text-xs font-medium text-[rgb(var(--lamp-deep))] group-open:hidden">Düzenle</span>
                       </summary>
                       <div className="mt-3 space-y-4 border-t border-border pt-3">
                         <div><p className="mb-1.5 text-xs font-semibold text-muted">Başka takıma taşı</p><MoveForm userId={m.userId} label="Taşı" exclude={t.id} /></div>
@@ -356,10 +356,10 @@ async function InputsTab({ eventId, creativeConfig }: { eventId: string; creativ
         <div className="grid gap-6 sm:grid-cols-[auto_1fr] sm:items-end sm:gap-10">
           <div>
             <h2 id="girdi-takip-baslik" className={INK_LABEL}>Yaratıcı girdi takibi</h2>
-            <p className="big-num mt-3 text-[64px]"><CountUp value={complete} duration={1100} /> <span className="ink-muted text-[28px]">/ {rows.length}</span></p>
+            <p className="big-num mt-3 text-[83px]"><CountUp value={complete} duration={1100} /> <span className="ink-muted text-[28px]">/ {rows.length}</span></p>
           </div>
           <div>
-            <div className="h-2.5 overflow-hidden rounded-full bg-white/15" aria-hidden><div className="bar-fill h-full rounded-full bg-[rgb(var(--coral))]" style={{ width: `${pct}%` }} /></div>
+            <div className="h-2.5 overflow-hidden bg-white/15" aria-hidden><div className="bar-fill h-full bg-[rgb(var(--lamp))]" style={{ width: `${pct}%` }} /></div>
             <p className="ink-muted mt-3 text-sm">{`${complete} / ${rows.length} katılımcı tüm ${total} alanı doldurdu.`}</p>
           </div>
         </div>
@@ -372,7 +372,7 @@ async function InputsTab({ eventId, creativeConfig }: { eventId: string; creativ
               {rows.map((r) => (
                 <tr key={r.id}>
                   <td className="font-medium"><span className="flex items-center gap-3"><Avatar name={r.name} size={28} /><span className="whitespace-nowrap">{r.name}</span></span></td>
-                  <td className="font-mono tabular-nums">{r.filled} / {total}</td>
+                  <td className="tabular-nums">{r.filled} / {total}</td>
                   <td>{r.filled >= total ? <Badge dot tone="green">Tamam</Badge> : <Badge dot tone={r.filled === 0 ? "red" : "yellow"}>{total - r.filled} alan eksik</Badge>}</td>
                   <td><ProgressBar value={(r.filled / total) * 100} tone={r.filled >= total ? "success" : "brand"} /></td>
                 </tr>
@@ -401,11 +401,11 @@ async function HistoryTab({ eventId }: { eventId: string }) {
               const who = names.get(g.createdById);
               return (
                 <tr key={g.id}>
-                  <td className="whitespace-nowrap font-mono text-xs">{fmtDateTime(g.createdAt)}</td>
+                  <td className="whitespace-nowrap text-xs">{fmtDateTime(g.createdAt)}</td>
                   <td>{who ? <span className="flex items-center gap-2.5"><Avatar name={who} size={26} /><span className="whitespace-nowrap">{who}</span></span> : "—"}</td>
                   <td>{manual ? <Badge tone="orange">Elle değişiklik</Badge> : <Badge tone="brand">Otomatik</Badge>}</td>
-                  <td className="font-mono tabular-nums">{n}</td>
-                  <td className="font-mono text-xs">{manual ? "—" : g.seed}</td>
+                  <td className="tabular-nums">{n}</td>
+                  <td className="text-xs">{manual ? "—" : g.seed}</td>
                   <td>{g.applied ? <Badge dot tone="green">Uygulandı</Badge> : <Badge>Önizleme</Badge>}</td>
                   <td className="max-w-xs truncate text-muted" title={g.reason ?? ""}>{g.reason ?? "—"}</td>
                 </tr>

@@ -19,7 +19,7 @@ function Notice({ icon, title, children, action }: { icon: React.ReactNode; titl
   return (
     <Card><CardBody className="flex flex-col items-center gap-3 py-12 text-center">
       <div className="icon-chip h-12 w-12">{icon}</div>
-      <h2 className="text-lg font-semibold">{title}</h2>
+      <h2 className="font-display text-[35px]">{title}</h2>
       <div className="max-w-md text-sm text-muted">{children}</div>
       {action}
     </CardBody></Card>
@@ -41,7 +41,7 @@ export default async function ApplyPage({ params }: { params: Promise<{ slug: st
   const head = (
     <div className="mb-8">
       <Link href={`/etkinlik/${slug}`} className="text-sm text-muted hover:text-fg">← {event.name}</Link>
-      <h1 className="mt-2 text-3xl font-semibold">Başvuru formu</h1>
+      <h1 className="font-display mt-2 text-[53px]">Başvuru formu</h1>
       <p className="mt-1 text-sm text-muted">Başvuru dönemi: {fmtDateTime(event.applicationStart)} – {fmtDateTime(event.applicationEnd)}</p>
     </div>
   );

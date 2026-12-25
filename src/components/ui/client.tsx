@@ -98,14 +98,13 @@ export function Countdown({ to, className, label }: { to: string; className?: st
   ];
   return (
     <div className={className} aria-live="off">
-      {label && <div className="eyebrow mb-2 !text-current opacity-70">{label}</div>}
-      <div className="flex items-end gap-1 font-mono tabular-nums">
-        {parts.map((p, i) => (
-          <div key={p.l} className="flex items-end gap-1">
-            {i > 0 && <span className="pb-4 text-xl opacity-30">:</span>}
-            <div className="text-center">
-              <div className="text-3xl font-semibold leading-none tracking-tight sm:text-4xl" suppressHydrationWarning>{now === null ? "--" : String(p.v).padStart(2, "0")}</div>
-              <div className="mt-1.5 text-[10px] uppercase tracking-[0.16em] opacity-60">{p.l}</div>
+      {label && <div className="mb-2.5 text-[15px] font-semibold">{label}</div>}
+      <div className="flex items-end gap-4 tabular-nums">
+        {parts.map((p) => (
+          <div key={p.l}>
+                        <div className="min-w-[1.4em]">
+              <div className="count-num font-display text-[42px] leading-[0.85] sm:text-[52px]" suppressHydrationWarning>{now === null ? "--" : String(p.v).padStart(2, "0")}</div>
+              <div className="mt-1.5 text-[13.5px] opacity-80">{p.l}</div>
             </div>
           </div>
         ))}
@@ -130,7 +129,7 @@ export function FileInput({ name, accept, maxMb, required, id }: { name: string;
   return (
     <div>
       <input id={id} type="file" name={name} accept={accept} required={required}
-        className="block w-full text-sm text-muted file:mr-3 file:rounded-lg file:border-0 file:bg-brand/10 file:px-3 file:py-2 file:text-sm file:font-semibold file:text-brand hover:file:bg-brand/20"
+        className="block w-full text-sm text-muted file:mr-3 file:border-0 file:bg-brand/10 file:px-3 file:py-2 file:text-sm file:font-semibold file:text-brand hover:file:bg-brand/20"
         onChange={(e) => {
           const f = e.target.files?.[0];
           if (!f) return setInfo(null);

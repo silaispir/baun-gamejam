@@ -13,7 +13,7 @@ test.describe("Kimlik doğrulama", () => {
 
   test("giriş ve çıkış; çıkıştan sonra panel kapanır", async ({ page }) => {
     await login(page, USERS.participant);
-    await expect(page.getByRole("heading", { name: /Hoş geldin/ })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /Günaydın|İyi (günler|akşamlar|geceler)/ })).toBeVisible();
     await page.getByRole("button", { name: "Çıkış yap" }).click();
     await page.waitForURL((u) => !u.pathname.startsWith("/panel"));
     await page.goto("/panel");

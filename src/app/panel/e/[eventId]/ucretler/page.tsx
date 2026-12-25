@@ -55,33 +55,33 @@ export default async function PayoutsPage({ params, searchParams }: { params: Pr
 
   // Özet: tüm sekmelerde görünen mürekkep panel
   const parts = [
-    { key: "PAID", label: "Ödenen", value: sum("PAID"), bar: "bg-[rgb(var(--coral))]", icon: <Wallet className="h-3.5 w-3.5" aria-hidden /> },
+    { key: "PAID", label: "Ödenen", value: sum("PAID"), bar: "bg-[rgb(var(--lamp))]", icon: <Wallet className="h-3.5 w-3.5" aria-hidden /> },
     { key: "APPROVED", label: "Onaylı, ödenmemiş", value: sum("APPROVED"), bar: "bg-white/70", icon: <Banknote className="h-3.5 w-3.5" aria-hidden /> },
     { key: "PENDING", label: "Onay bekleyen", value: sum("PENDING"), bar: "bg-white/25", icon: <Clock className="h-3.5 w-3.5" aria-hidden /> },
   ];
 
   return (
     <>
-      <PageHeader eyebrow="Eğitim kampı" title="Eğitmen ücretleri" description="Saatlik tarifeleri tanımlayın, gerçekleşen süreye göre oluşan hakedişleri onaylayın, ödeyin ve raporlayın."
+      <PageHeader title="Eğitmen ücretleri" description="Saatlik tarifeleri tanımlayın, gerçekleşen süreye göre oluşan hakedişleri onaylayın, ödeyin ve raporlayın."
         actions={<a href={`/api/events/${eventId}/payouts/export`} className="btn-secondary"><Download className="h-4 w-4" /> CSV dışa aktar</a>} />
       <Tabs active={tab} items={[{ key: "tarifeler", label: "Tarifeler", href: `${base}?tab=tarifeler` }, { key: "hakedisler", label: "Hakedişler", href: `${base}?tab=hakedisler` }, { key: "rapor", label: "Rapor", href: `${base}?tab=rapor` }]} />
 
       <section className="ink-panel mb-8 p-6 sm:p-8" aria-label="Maliyet özeti">
         <div className="grid items-end gap-8 lg:grid-cols-[auto_1fr]">
           <div>
-            <p className="ink-chip"><TrendingUp className="h-3.5 w-3.5 text-[rgb(var(--coral))]" aria-hidden /> Toplam eğitim maliyeti</p>
-            <p className="big-num mt-4 break-words text-[44px] sm:text-[64px]">{fmtMoney(totalCost)}</p>
-            <p className="ink-muted mt-2 font-mono text-[11px] uppercase tracking-[0.12em]">{payouts.length} hakediş · {cards.length} tarife · {staff.length} eğitmen</p>
+            <p className="ink-chip"><TrendingUp className="h-3.5 w-3.5 text-[rgb(var(--lamp))]" aria-hidden /> Toplam eğitim maliyeti</p>
+            <p className="big-num mt-4 break-words text-[57px] sm:text-[83px]">{fmtMoney(totalCost)}</p>
+            <p className="ink-muted mt-2 text-[13px]">{payouts.length} hakediş · {cards.length} tarife · {staff.length} eğitmen</p>
           </div>
           <div className="min-w-0">
-            <div className="flex h-3 gap-0.5 overflow-hidden rounded-full bg-white/10" aria-hidden>
+            <div className="flex h-3 gap-0.5 overflow-hidden bg-white/10" aria-hidden>
               {parts.map((p, i) => p.value > 0 && <div key={p.key} className={`bar-fill h-full ${p.bar}`} style={{ width: `${pctOf(p.value, totalCost)}%`, animationDelay: `${200 + i * 120}ms` }} />)}
             </div>
-            <dl className="stagger mt-5 grid gap-x-4 gap-y-4 sm:grid-cols-3">
+            <dl className=" mt-5 grid gap-x-4 gap-y-4 sm:grid-cols-3">
               {parts.map((p, i) => (
-                <div key={p.key} className="ink-stat" style={{ ["--i" as string]: i }}>
-                  <dt className="ink-muted flex items-center gap-1.5 font-mono text-[10.5px] uppercase tracking-[0.12em]"><span className={`h-2 w-2 rounded-full ${p.bar}`} aria-hidden />{p.label}</dt>
-                  <dd className="mt-1.5 font-display text-[22px] font-semibold tabular-nums tracking-tight">{fmtMoney(p.value)}</dd>
+                <div key={p.key} className="ink-stat">
+                  <dt className="ink-muted flex items-center gap-1.5 text-[13px]"><span className={`h-2 w-2 ${p.bar}`} aria-hidden />{p.label}</dt>
+                  <dd className="mt-1.5 font-display text-[31px] tabular-nums">{fmtMoney(p.value)}</dd>
                   <dd className="ink-muted text-xs tabular-nums">%{Math.round(pctOf(p.value, totalCost))}</dd>
                 </div>
               ))}
@@ -93,12 +93,12 @@ export default async function PayoutsPage({ params, searchParams }: { params: Pr
       {tab === "tarifeler" && (
         <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_380px]">
           <section aria-labelledby="tarife-liste" className="min-w-0">
-            <div className="sec-head"><span className="sec-no">01</span><h2 id="tarife-liste">Tanımlı tarifeler</h2></div>
+            <div className="sec-head"><h2 id="tarife-liste">Tanımlı tarifeler</h2></div>
             <div className="mb-4 flex justify-end">
               <ActionButton action={recalcPending} fields={{ eventId }} confirm="Bekleyen (onaylanmamış) hakedişler güncel tarifelerle yeniden hesaplanacak. Onaylı/ödenmiş hakedişlere dokunulmaz. Devam?"><RefreshCw className="h-3.5 w-3.5" /> Bekleyenleri yeniden hesapla</ActionButton>
             </div>
             {cards.length === 0 ? <EmptyState icon={<Wallet className="h-5 w-5" />} title="Henüz tarife yok" description="Önce her rol için bir varsayılan saatlik ücret tanımlayın." /> : (
-              <ul className="stagger grid gap-3">
+              <ul className=" grid gap-3">
                 {cards.map((c, i) => (
                   <li key={c.id} className="tile tile-hover !p-0" style={{ ["--i" as string]: Math.min(i, 10) }}>
                     <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
@@ -106,21 +106,21 @@ export default async function PayoutsPage({ params, searchParams }: { params: Pr
                         <span className="kit-ico h-10 w-10"><Banknote className="h-4 w-4" aria-hidden /></span>
                         <div className="min-w-0">
                           <div className="font-medium">{ROLE_LABEL[c.role]} · {c.userId ? nameOf(c.userId) : "Varsayılan"}{c.sessionId && <span className="text-muted"> · {sessOf(c.sessionId)}</span>}</div>
-                          <div className="mt-0.5 font-mono text-[10.5px] uppercase tracking-wider text-muted">{c.sessionId ? "Oturum + kişi (en yüksek öncelik)" : c.userId ? "Kişiye özel" : "Rol varsayılanı"}</div>
+                          <div className="mt-0.5 text-[13px] r text-muted">{c.sessionId ? "Oturum + kişi (en yüksek öncelik)" : c.userId ? "Kişiye özel" : "Rol varsayılanı"}</div>
                         </div>
                       </div>
-                      <div className="flex items-center gap-3"><span className="big-num text-[26px]">{fmtMoney(c.hourlyRate)}<span className="font-sans text-xs font-normal tracking-normal text-muted"> /saat</span></span>
+                      <div className="flex items-center gap-3"><span className="big-num text-[35px]">{fmtMoney(c.hourlyRate)}<span className="font-sans text-xs font-normal text-muted"> /saat</span></span>
                         <ActionButton action={deleteRateCard} fields={{ eventId, id: c.id }} className="btn-ghost btn-sm text-danger" confirm="Tarife silinsin mi? Mevcut hakedişler değişmez."><Trash2 className="h-4 w-4" /></ActionButton>
                       </div>
                     </div>
-                    <details className="rounded-b-[18px] border-t border-border/60 bg-surface-2/30"><summary className="flex cursor-pointer list-none items-center gap-2 px-5 py-2.5 text-sm font-medium text-[rgb(var(--coral-text))] [&::-webkit-details-marker]:hidden"><Pencil className="h-3.5 w-3.5" /> Düzenle</summary><div className="p-5 pt-2"><RateForm eventId={eventId} staff={staff} sessions={sessions} card={c} /></div></details>
+                    <details className="border-t border-border/60 bg-surface-2/30"><summary className="flex cursor-pointer list-none items-center gap-2 px-5 py-2.5 text-sm font-medium text-[rgb(var(--lamp-deep))] [&::-webkit-details-marker]:hidden"><Pencil className="h-3.5 w-3.5" /> Düzenle</summary><div className="p-5 pt-2"><RateForm eventId={eventId} staff={staff} sessions={sessions} card={c} /></div></details>
                   </li>
                 ))}
               </ul>
             )}
           </section>
           <aside className="lg:sticky lg:top-20" aria-labelledby="tarife-yeni">
-            <div className="sec-head"><span className="sec-no">02</span><h2 id="tarife-yeni">Yeni tarife</h2></div>
+            <div className="sec-head"><h2 id="tarife-yeni">Yeni tarife</h2></div>
             <Card>
               <CardBody>
                 <div className="mb-5 flex items-start gap-3">
@@ -143,7 +143,7 @@ export default async function PayoutsPage({ params, searchParams }: { params: Pr
             </div>
           )}
           <section aria-labelledby="hakedis-baslik">
-            <div className="sec-head"><span className="sec-no">01</span><h2 id="hakedis-baslik">Hakedişler</h2></div>
+            <div className="sec-head"><h2 id="hakedis-baslik">Hakedişler</h2></div>
             <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
               <p className="max-w-2xl text-[13px] leading-relaxed text-muted">Bekliyor → Onaylandı → Ödendi. Onaylı hakedişler yalnızca gerekçeli düzeltme ile değişir; ödenmiş olanlar değişmez.</p>
               <ActionButton action={approveAllPending} fields={{ eventId }} confirm="Bekleyen TÜM hakedişler onaylanacak. Devam edilsin mi?"><CheckCheck className="h-3.5 w-3.5" /> Bekleyenlerin tümünü onayla</ActionButton>
@@ -156,7 +156,7 @@ export default async function PayoutsPage({ params, searchParams }: { params: Pr
                     <div key={st} className="kan-col min-w-0">
                       <header><span>{PAYOUT_STATUS_LABEL[st] ?? st} · {col.length}</span><span className="tabular-nums">{fmtMoney(sum(st))}</span></header>
                       {col.length === 0 ? <p className="px-2 pb-3 pt-1 text-xs text-muted">Bu aşamada hakediş yok.</p> : (
-                        <ul className="stagger grid gap-2.5">
+                        <ul className=" grid gap-2.5">
                           {col.map((p, i) => (
                             <li key={p.id} className="tile tile-hover !p-4" style={{ ["--i" as string]: Math.min(i, 8) }}>
                               <div className="flex items-start justify-between gap-3">
@@ -169,10 +169,10 @@ export default async function PayoutsPage({ params, searchParams }: { params: Pr
                               <div className="mt-3 text-sm"><Link href={`/panel/e/${eventId}/egitimler/${p.session.id}`} className="link">{p.session.title}</Link><div className="text-xs text-muted">{fmtDate(p.session.startsAt)}</div></div>
                               <div className="mt-3 flex items-end justify-between gap-3 border-t border-border/70 pt-3">
                                 <dl className="flex gap-4 text-xs">
-                                  <div><dt className="font-mono text-[10px] uppercase tracking-wider text-muted">Süre</dt><dd className="whitespace-nowrap tabular-nums">{fmtMinutes(p.minutes)}</dd></div>
-                                  <div><dt className="font-mono text-[10px] uppercase tracking-wider text-muted">Tarife</dt><dd className="whitespace-nowrap tabular-nums">{fmtMoney(p.hourlyRate)}/sa</dd></div>
+                                  <div><dt className="text-[13px] r text-muted">Süre</dt><dd className="whitespace-nowrap tabular-nums">{fmtMinutes(p.minutes)}</dd></div>
+                                  <div><dt className="text-[13px] r text-muted">Tarife</dt><dd className="whitespace-nowrap tabular-nums">{fmtMoney(p.hourlyRate)}/sa</dd></div>
                                 </dl>
-                                <div className="text-right"><div className="big-num whitespace-nowrap text-[22px]">{fmtMoney(p.amount)}</div>{p.hourlyRate === 0 && <div className="text-xs font-normal text-danger">Tarife yok</div>}</div>
+                                <div className="text-right"><div className="big-num whitespace-nowrap text-[31px]">{fmtMoney(p.amount)}</div>{p.hourlyRate === 0 && <div className="text-xs font-normal text-danger">Tarife yok</div>}</div>
                               </div>
                               {p.paidAt && <div className="mt-2 text-xs text-muted">{fmtDate(p.paidAt)}{p.paymentNote && ` · ${p.paymentNote}`}</div>}
                               <div className="mt-3 space-y-2">
@@ -180,14 +180,14 @@ export default async function PayoutsPage({ params, searchParams }: { params: Pr
                                 {p.status === "APPROVED" && (
                                   <>
                                     <details><summary className="btn-secondary btn-sm cursor-pointer list-none [&::-webkit-details-marker]:hidden">Ödendi işaretle</summary>
-                                      <ActionForm action={markPaid} className="mt-2 space-y-2 rounded-xl border border-border bg-surface-2/40 p-3" confirm={`${fmtMoney(p.amount)} ödeme yapıldı olarak işaretlenecek ve artık değiştirilemeyecek. Onaylıyor musunuz?`}>
+                                      <ActionForm action={markPaid} className="mt-2 space-y-2 border border-border bg-surface-2/40 p-3" confirm={`${fmtMoney(p.amount)} ödeme yapıldı olarak işaretlenecek ve artık değiştirilemeyecek. Onaylıyor musunuz?`}>
                                         <input type="hidden" name="eventId" value={eventId} /><input type="hidden" name="payoutId" value={p.id} />
                                         <Field label="Ödeme tarihi" required><input name="paidAt" type="date" required className="input" max={new Date().toISOString().slice(0, 10)} /></Field>
                                         <Field label="Açıklama" required><input name="paymentNote" required minLength={3} maxLength={300} className="input" placeholder="Örn. IBAN havale, dekont no" /></Field>
                                         <SubmitButton className="btn-primary btn-sm" pendingText="Kaydediliyor…">Ödendi olarak kaydet</SubmitButton>
                                       </ActionForm></details>
                                     <details><summary className="btn-ghost btn-sm cursor-pointer list-none text-warning [&::-webkit-details-marker]:hidden">Düzeltme yap</summary>
-                                      <ActionForm action={correctPayout} className="mt-2 space-y-2 rounded-xl border border-border bg-surface-2/40 p-3" confirm="Onaylı hakediş düzeltilecek; eski ve yeni değer denetim kaydına yazılır, kişi bilgilendirilir. Devam?">
+                                      <ActionForm action={correctPayout} className="mt-2 space-y-2 border border-border bg-surface-2/40 p-3" confirm="Onaylı hakediş düzeltilecek; eski ve yeni değer denetim kaydına yazılır, kişi bilgilendirilir. Devam?">
                                         <input type="hidden" name="eventId" value={eventId} /><input type="hidden" name="payoutId" value={p.id} />
                                         <div className="grid grid-cols-2 gap-2">
                                           <Field label="Süre (dk)" required><input name="minutes" type="number" min={0} max={1440} required defaultValue={p.minutes} className="input" /></Field>
@@ -198,7 +198,7 @@ export default async function PayoutsPage({ params, searchParams }: { params: Pr
                                       </ActionForm></details>
                                   </>
                                 )}
-                                {p.status === "PAID" && <span className="font-mono text-[10.5px] uppercase tracking-wider text-muted">Kilitli</span>}
+                                {p.status === "PAID" && <span className="text-[13px] r text-muted">Kilitli</span>}
                               </div>
                             </li>
                           ))}
@@ -230,26 +230,26 @@ export default async function PayoutsPage({ params, searchParams }: { params: Pr
         return (
           <div className="grid items-start gap-8 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
             <section aria-labelledby="rapor-kisi" className="min-w-0">
-              <div className="sec-head"><span className="sec-no">01</span><h2 id="rapor-kisi">Kişi bazında toplam süre ve hakediş</h2></div>
+              <div className="sec-head"><h2 id="rapor-kisi">Kişi bazında toplam süre ve hakediş</h2></div>
               {list.length === 0 ? <EmptyState title="Henüz hakediş yok" /> : (
-                <ul className="stagger grid gap-3">
+                <ul className=" grid gap-3">
                   {list.map((r, i) => (
                     <li key={r.name} className="tile tile-hover" style={{ ["--i" as string]: Math.min(i, 10) }}>
                       <div className="flex flex-wrap items-center justify-between gap-3">
                         <div className="flex min-w-0 items-center gap-3"><Avatar name={r.name} size={36} /><div className="min-w-0"><div className="truncate font-medium">{r.name}</div><div className="text-xs text-muted">Toplam süre <span className="tabular-nums text-fg">{fmtMinutes(r.minutes)}</span></div></div></div>
-                        <div className="text-right"><div className="big-num text-[24px]">{fmtMoney(r.total)}</div><div className="font-mono text-[10px] uppercase tracking-wider text-muted">Toplam</div></div>
+                        <div className="text-right"><div className="big-num text-[33px]">{fmtMoney(r.total)}</div><div className="text-[13px] r text-muted">Toplam</div></div>
                       </div>
-                      <div className="mt-4 h-2.5 overflow-hidden rounded-full bg-surface-2" aria-hidden>
-                        <div className="bar-fill flex h-full gap-px overflow-hidden rounded-full" style={{ width: `${(r.total / maxTotal) * 100}%`, animationDelay: `${150 + Math.min(i, 10) * 70}ms` }}>
-                          <span className="h-full bg-[rgb(var(--coral))]" style={{ width: `${pctOf(r.paid, r.total)}%` }} />
+                      <div className="mt-4 h-2.5 overflow-hidden bg-surface-2" aria-hidden>
+                        <div className="bar-fill flex h-full gap-px overflow-hidden" style={{ width: `${(r.total / maxTotal) * 100}%`, animationDelay: `${150 + Math.min(i, 10) * 70}ms` }}>
+                          <span className="h-full bg-[rgb(var(--lamp))]" style={{ width: `${pctOf(r.paid, r.total)}%` }} />
                           <span className="h-full bg-fg/60" style={{ width: `${pctOf(r.approved, r.total)}%` }} />
                           <span className="h-full bg-fg/20" style={{ width: `${pctOf(r.pending, r.total)}%` }} />
                         </div>
                       </div>
                       <dl className="mt-3 grid grid-cols-3 gap-2 text-sm">
-                        <div><dt className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-muted"><span className="h-1.5 w-1.5 rounded-full bg-fg/20" aria-hidden />Bekleyen</dt><dd className="tabular-nums">{fmtMoney(r.pending)}</dd></div>
-                        <div><dt className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-muted"><span className="h-1.5 w-1.5 rounded-full bg-fg/60" aria-hidden />Onaylı</dt><dd className="tabular-nums">{fmtMoney(r.approved)}</dd></div>
-                        <div><dt className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-muted"><span className="h-1.5 w-1.5 rounded-full bg-[rgb(var(--coral))]" aria-hidden />Ödenen</dt><dd className="tabular-nums">{fmtMoney(r.paid)}</dd></div>
+                        <div><dt className="flex items-center gap-1.5 text-[13px] r text-muted"><span className="h-1.5 w-1.5 bg-fg/20" aria-hidden />Bekleyen</dt><dd className="tabular-nums">{fmtMoney(r.pending)}</dd></div>
+                        <div><dt className="flex items-center gap-1.5 text-[13px] r text-muted"><span className="h-1.5 w-1.5 bg-fg/60" aria-hidden />Onaylı</dt><dd className="tabular-nums">{fmtMoney(r.approved)}</dd></div>
+                        <div><dt className="flex items-center gap-1.5 text-[13px] r text-muted"><span className="h-1.5 w-1.5 bg-[rgb(var(--lamp))]" aria-hidden />Ödenen</dt><dd className="tabular-nums">{fmtMoney(r.paid)}</dd></div>
                       </dl>
                     </li>
                   ))}
@@ -257,14 +257,14 @@ export default async function PayoutsPage({ params, searchParams }: { params: Pr
               )}
             </section>
             <section aria-labelledby="rapor-sure" className="min-w-0">
-              <div className="sec-head"><span className="sec-no">02</span><h2 id="rapor-sure">Planlanan ve gerçekleşen süre</h2></div>
+              <div className="sec-head"><h2 id="rapor-sure">Planlanan ve gerçekleşen süre</h2></div>
               <Card>
                 <CardBody className="border-b border-border">
                   <ul className="space-y-3 text-sm">
-                    {[{ l: "Planlanan", v: planned, c: "bg-fg/30" }, { l: "Gerçekleşen", v: actual, c: "bg-[rgb(var(--coral))]" }].map((b, i) => (
+                    {[{ l: "Planlanan", v: planned, c: "bg-fg/30" }, { l: "Gerçekleşen", v: actual, c: "bg-[rgb(var(--lamp))]" }].map((b, i) => (
                       <li key={b.l} className="grid grid-cols-[96px_1fr_auto] items-center gap-3">
-                        <span className="font-mono text-[10.5px] uppercase tracking-wider text-muted">{b.l}</span>
-                        <div className="h-2.5 overflow-hidden rounded-full bg-surface-2"><div className={`bar-fill h-full rounded-full ${b.c}`} style={{ width: `${(b.v / maxMin) * 100}%`, animationDelay: `${150 + i * 120}ms` }} /></div>
+                        <span className="text-[13px] r text-muted">{b.l}</span>
+                        <div className="h-2.5 overflow-hidden bg-surface-2"><div className={`bar-fill h-full ${b.c}`} style={{ width: `${(b.v / maxMin) * 100}%`, animationDelay: `${150 + i * 120}ms` }} /></div>
                         <span className="font-display font-semibold tabular-nums">{fmtMinutes(b.v)}</span>
                       </li>
                     ))}

@@ -9,10 +9,10 @@ import { Card, CardBody, CardHeader, EmptyState, Stat } from "@/components/ui";
 import { Countdown } from "@/components/ui/client";
 import { Timeline } from "@/components/events/sections";
 import { loadTheme, nextMilestone } from "@/components/events/data";
-import { EventStage } from "@/components/events/EventStage";
+import { CampusStrip } from "@/components/scene/Campus";
+import { istanbulHour } from "@/components/scene/campus-draw";
 import { resultsVisible } from "@/server/game-utils";
 import { Achievements, type Achievement } from "@/components/panel/Achievements";
-import { CalendarDays, MapPin } from "lucide-react";
 import { Icon } from "@/components/layout/Icon";
 import { attendanceStats, getAttendanceConfig } from "@/server/attendance";
 import { creativeFieldsOf } from "@/server/teams";
@@ -110,27 +110,19 @@ export default async function EventOverview({ params, searchParams }: { params: 
 
   return (
     <>
-      <section className="relative mb-8 overflow-hidden rounded-2xl border border-white/10 bg-[#14110f] text-white shadow-pop" aria-label="Etkinlik özeti">
-        <EventStage seed={event.id} primary={theme.primaryColor} accent={theme.accentColor} />
-        <div className="pointer-events-none absolute inset-y-0 left-0 w-full bg-gradient-to-r from-[#14110f] via-[#14110f]/80 to-transparent sm:w-3/4" aria-hidden />
-        <div className="relative grid items-end gap-6 px-6 pb-14 pt-7 sm:px-8 lg:grid-cols-[minmax(0,1fr)_auto]">
-          <div className="min-w-0">
-            <span className="inline-flex items-center gap-2 rounded-md border border-white/15 bg-white/[0.06] px-2.5 py-1 font-mono text-[10.5px] uppercase tracking-[0.16em] text-white/80 backdrop-blur">
-              <span className="h-1.5 w-1.5 animate-pulse rounded-full" style={{ background: theme.accentColor }} />{PHASE_LABEL[eventPhase(event)]}
-            </span>
-            <h1 className="mt-4 font-display text-3xl font-semibold leading-[1.05] tracking-tight sm:text-[42px]">{event.name}</h1>
-            <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm text-white/65">
-              <span className="inline-flex items-center gap-1.5"><CalendarDays className="h-3.5 w-3.5" aria-hidden /> Jam {fmtDate(event.jamStart)} – {fmtDate(event.jamEnd)}</span>
-              {event.location && <span className="inline-flex items-center gap-1.5"><MapPin className="h-3.5 w-3.5" aria-hidden /> {event.location}</span>}
-            </div>
+      <section className="frame mb-8" aria-label="Etkinlik özeti">
+        <CampusStrip hour={istanbulHour(now)} roof={theme.primaryColor}>
+          <div className="px-6 pb-[190px] pt-7 sm:px-9 sm:pt-9 lg:pb-36">
+            <h1 className="max-w-[16ch] font-display text-[46px] leading-[0.9] sm:text-[72px]">{event.name}</h1>
+            <p className="mt-3 text-[16px] font-medium lg:max-w-[44%]">{PHASE_LABEL[eventPhase(event)]}. Jam {fmtDate(event.jamStart)} – {fmtDate(event.jamEnd)}{event.location && <span className="block">{event.location}</span>}</p>
           </div>
-          {next && (
-            <div className="rounded-xl border border-white/10 bg-black/30 px-5 py-4 backdrop-blur-sm">
-              <p className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-white/55">Sıradaki · {next.label}</p>
-              <Countdown to={next.at.toISOString()} className="mt-2" />
-            </div>
-          )}
-        </div>
+        </CampusStrip>
+        {next && (
+          <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-3 border-t-4 border-night bg-lamp px-6 py-5 text-night dark:border-border sm:px-9">
+            <p className="font-display text-[32px] leading-none">{next.label}</p>
+            <Countdown to={next.at.toISOString()} />
+          </div>
+        )}
       </section>
       {sp.yetkisiz === "1" && (
         <p role="alert" className="mb-6 flex items-start gap-2 alert alert-warning text-sm text-warning">
@@ -150,7 +142,7 @@ export default async function EventOverview({ params, searchParams }: { params: 
 
       {mine && (
         <section aria-label="Benim durumum" className="mb-8">
-          <h2 className="eyebrow mb-3">Benim durumum</h2>
+          <h2 className="mb-4 text-[34px] leading-none">Benim durumum</h2>
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
             <MyTile href={`/panel/e/${eventId}/yoklamam`} icon="CalendarCheck" label="Devam oranı"
               value={mine.me && mine.me.total > 0 ? `%${mine.me.rate}` : "—"}
@@ -174,7 +166,7 @@ export default async function EventOverview({ params, searchParams }: { params: 
 
       {jury && (
         <section aria-label="Benim durumum" className="mb-8">
-          <h2 className="eyebrow mb-3">Benim durumum</h2>
+          <h2 className="mb-4 text-[34px] leading-none">Benim durumum</h2>
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
             <MyTile href={`/panel/e/${eventId}/juri`} icon="Gavel" label="Değerlendirme"
               value={`${jury.done} / ${jury.total}`} note={jury.total === 0 ? "Henüz jüriye sunulan oyun yok" : jury.done === jury.total ? "Tüm değerlendirmeler gönderildi" : "Gönderilen değerlendirme"}
@@ -188,7 +180,7 @@ export default async function EventOverview({ params, searchParams }: { params: 
 
       {teach && (
         <section aria-label="Benim durumum" className="mb-8">
-          <h2 className="eyebrow mb-3">Benim durumum</h2>
+          <h2 className="mb-4 text-[34px] leading-none">Benim durumum</h2>
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
             <MyTile href={teach.upcoming ? `/panel/e/${eventId}/egitimler/${teach.upcoming.id}` : `/panel/e/${eventId}/egitimler`} icon="GraduationCap" label="Oturumlarım"
               value={`${teach.sessions} oturum`} note={teach.upcoming ? `Sıradaki: ${teach.upcoming.title} · ${fmtDateTime(teach.upcoming.startsAt)}` : "Yaklaşan oturumunuz yok"} tone={teach.upcoming ? "brand" : "muted"} />
@@ -212,7 +204,7 @@ export default async function EventOverview({ params, searchParams }: { params: 
             <CardHeader title="Son duyurular" icon={<Megaphone className="h-4 w-4" />} action={<Link href={`/panel/e/${eventId}/duyurular`} className="link text-sm">Tümü</Link>} />
             <CardBody>
               {announcements.length === 0 ? <EmptyState title="Duyuru yok" description="Yayınlanmış duyuru bulunmuyor." /> : (
-                <ul className="divide-y divide-border">
+                <ul className="divide-y-2 divide-border">
                   {announcements.map((a) => (
                     <li key={a.id} className="py-3 first:pt-0 last:pb-0">
                       <div className="flex items-baseline justify-between gap-3"><h4 className="font-semibold">{a.title}</h4><time className="shrink-0 text-xs text-muted">{fmtDateTime(a.publishAt)}</time></div>
@@ -229,13 +221,13 @@ export default async function EventOverview({ params, searchParams }: { params: 
           {org ? (
             <Card>
               <CardHeader title="Bekleyen işler" description="Bu etkinlikte sizi bekleyen işlemler" />
-              <ul className="divide-y divide-border">
+              <ul className="divide-y-2 divide-border">
                 {todo.map((t) => (
                   <li key={t.label}>
                     <Link href={`/panel/e/${eventId}/${t.href}`} className="group flex items-center gap-3 px-5 py-3 text-sm transition-colors hover:bg-surface-2/60">
                       <span className="icon-chip h-8 w-8"><Icon name={t.icon} className="h-4 w-4" /></span>
                       <span className="min-w-0 flex-1 leading-snug text-fg/85 group-hover:text-fg">{t.label}</span>
-                      <span className={`min-w-[2rem] rounded-md px-2 py-0.5 text-center font-mono text-xs font-semibold ${t.n > 0 ? "bg-accent/10 text-accent" : "bg-surface-2 text-muted"}`}>{t.n}</span>
+                      <span className={`min-w-[2rem] px-2 py-0.5 text-center text-[14px] font-bold tabular-nums ${t.n > 0 ? "bg-lamp text-night" : "bg-surface-2 text-muted"}`}>{t.n}</span>
                     </Link>
                   </li>
                 ))}
@@ -247,7 +239,7 @@ export default async function EventOverview({ params, searchParams }: { params: 
               <ul className="p-2">
                 {links.map((l) => (
                   <li key={l.key}>
-                    <Link href={`/panel/e/${eventId}/${l.key}`} className="group flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors hover:bg-surface-2/70">
+                    <Link href={`/panel/e/${eventId}/${l.key}`} className="group flex items-center gap-3 px-3 py-2 text-sm font-medium transition-colors hover:bg-surface-2/70">
                       <span className="icon-chip h-7 w-7"><Icon name={l.icon} className="h-3.5 w-3.5" /></span>{l.label}
                     </Link>
                   </li>
@@ -268,12 +260,12 @@ function MyTile({ href, icon, label, value, note, tone, progress }: { href: stri
   return (
     <Link href={href} className="lift card group flex flex-col p-4 transition-colors hover:border-fg/25">
       <div className="flex items-center justify-between">
-        <span className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-muted">{label}</span>
+        <span className="text-[15px] font-medium">{label}</span>
         <span className="icon-chip h-7 w-7 group-hover:text-fg"><Icon name={icon} className="h-3.5 w-3.5" /></span>
       </div>
-      <p className="mt-3 truncate font-display text-2xl font-semibold tracking-tight">{value}</p>
-      {progress !== undefined && <div className="mt-2 h-1 overflow-hidden rounded-full bg-surface-2"><div className={`bar-fill h-full rounded-full ${BAR[tone]}`} style={{ width: `${Math.max(2, Math.min(100, progress))}%` }} /></div>}
-      <p className={`mt-2 text-xs ${TONE[tone]}`}>{note}</p>
+      <p className="mt-2 truncate font-display text-[36px] leading-none">{value}</p>
+      {progress !== undefined && <div className="mt-3 h-2.5 overflow-hidden bg-surface-2"><div className={`bar-fill h-full ${BAR[tone]}`} style={{ width: `${Math.max(2, Math.min(100, progress))}%` }} /></div>}
+      <p className={`mt-2 text-[14px] ${TONE[tone]}`}>{note}</p>
     </Link>
   );
 }

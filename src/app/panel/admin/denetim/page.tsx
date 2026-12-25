@@ -33,13 +33,13 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
 
   return (
     <>
-      <PageHeader eyebrow="Sistem yönetimi" title="Denetim kayıtları" description={`${total} kayıt. Kritik işlemler değiştirilemez şekilde burada tutulur.`} />
+      <PageHeader title="Denetim kayıtları" description={`${total} kayıt. Kritik işlemler değiştirilemez şekilde burada tutulur.`} />
       <div className="grid items-start gap-8 lg:grid-cols-[300px_minmax(0,1fr)]">
         <aside className="space-y-4 lg:sticky lg:top-20">
           <section className="ink-panel p-6" aria-label="Kayıt özeti">
-            <p className="ink-chip"><ScrollText className="h-3.5 w-3.5 text-[rgb(var(--coral))]" aria-hidden /> {action || entity ? "Filtrelenmiş" : "Tüm kayıtlar"}</p>
-            <p className="big-num mt-4 text-[56px]"><CountUp value={total} duration={1000} /></p>
-            <p className="ink-muted mt-1 font-mono text-[10.5px] uppercase tracking-[0.14em]">kayıt · sayfa {page} / {pageCount}</p>
+            <p className="ink-chip"><ScrollText className="h-3.5 w-3.5 text-[rgb(var(--lamp))]" aria-hidden /> {action || entity ? "Filtrelenmiş" : "Tüm kayıtlar"}</p>
+            <p className="big-num mt-4 text-[73px]"><CountUp value={total} duration={1000} /></p>
+            <p className="ink-muted mt-1 text-[13px]">kayıt · sayfa {page} / {pageCount}</p>
           </section>
           <form method="get" role="search" className="card space-y-3 p-5">
             <p className="eyebrow flex items-center gap-1.5"><Filter className="h-3.5 w-3.5" aria-hidden /> Filtre</p>
@@ -51,27 +51,27 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
         </aside>
 
         <section aria-labelledby="akis-baslik" className="min-w-0">
-          <div className="sec-head"><span className="sec-no">01</span><h2 id="akis-baslik">Kayıt akışı</h2></div>
+          <div className="sec-head"><h2 id="akis-baslik">Kayıt akışı</h2></div>
           {logs.length === 0 ? <EmptyState title="Kayıt bulunamadı" /> : (
             <ol className="tl">
               {logs.map((l, i) => {
                 const tone = auditTone(l.action);
                 return (
                   <li key={l.id} data-on={tone === "red" ? "" : undefined} style={{ ["--i" as string]: Math.min(i, 10) }}>
-                    <p className="whitespace-nowrap font-mono text-[11px] text-muted">{fmtDateTime(l.createdAt)}</p>
+                    <p className="whitespace-nowrap text-[13px] text-muted">{fmtDateTime(l.createdAt)}</p>
                     <div className="tile tile-hover mt-1.5 !p-4">
                       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
                         <div className="flex min-w-0 items-center gap-2.5">
-                          {l.actorId && an.get(l.actorId) ? <Avatar name={an.get(l.actorId)!} size={28} /> : <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-surface-2 font-mono text-[10px] text-muted" aria-hidden>SYS</span>}
-                          <span className="min-w-0 truncate font-medium">{l.actorId ? an.get(l.actorId) ?? <span className="font-mono text-xs text-muted">{l.actorId.slice(0, 8)}</span> : <span className="text-muted">Sistem</span>}</span>
+                          {l.actorId && an.get(l.actorId) ? <Avatar name={an.get(l.actorId)!} size={28} /> : <span className="grid h-7 w-7 shrink-0 place-items-center bg-surface-2 text-[13px] text-muted" aria-hidden>S</span>}
+                          <span className="min-w-0 truncate font-medium">{l.actorId ? an.get(l.actorId) ?? <span className="text-xs text-muted">{l.actorId.slice(0, 8)}</span> : <span className="text-muted">Sistem</span>}</span>
                         </div>
-                        <div className="flex flex-wrap items-center gap-2"><Badge dot tone={tone}>{AUDIT_LABEL[l.action] ?? l.action}</Badge><code className="font-mono text-[10px] text-muted">{l.action}</code></div>
+                        <div className="flex flex-wrap items-center gap-2"><Badge dot tone={tone}>{AUDIT_LABEL[l.action] ?? l.action}</Badge><code className="text-[13px] text-muted">{l.action}</code></div>
                       </div>
                       <dl className="mt-3 flex flex-wrap gap-x-6 gap-y-1.5 border-t border-border/70 pt-3 text-xs">
-                        <div className="flex gap-2"><dt className="font-mono text-[10px] uppercase leading-4 tracking-wider text-muted">Varlık</dt><dd>{l.entity}{l.entityId && <span className="ml-1.5 font-mono text-muted">{l.entityId.slice(0, 10)}</span>}</dd></div>
-                        <div className="flex gap-2"><dt className="font-mono text-[10px] uppercase leading-4 tracking-wider text-muted">Etkinlik</dt><dd>{l.eventId ? en.get(l.eventId) ?? "—" : "—"}</dd></div>
+                        <div className="flex gap-2"><dt className="text-[13px] leading-4 r text-muted">Varlık</dt><dd>{l.entity}{l.entityId && <span className="ml-1.5 text-muted">{l.entityId.slice(0, 10)}</span>}</dd></div>
+                        <div className="flex gap-2"><dt className="text-[13px] leading-4 r text-muted">Etkinlik</dt><dd>{l.eventId ? en.get(l.eventId) ?? "—" : "—"}</dd></div>
                       </dl>
-                      {l.data && <p className="mt-2.5 break-all rounded-lg bg-surface-2/60 px-3 py-2 font-mono text-[11px] leading-relaxed text-muted">{l.data}</p>}
+                      {l.data && <p className="mt-2.5 break-all bg-surface-2/60 px-3 py-2 text-[13px] leading-relaxed text-muted">{l.data}</p>}
                     </div>
                   </li>
                 );

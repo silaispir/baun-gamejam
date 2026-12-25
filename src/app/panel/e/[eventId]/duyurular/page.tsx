@@ -34,25 +34,23 @@ export default async function Page({ params }: { params: Promise<{ eventId: stri
     take: 100,
   });
   const planned = isOrg ? await db.announcement.findMany({ where: { eventId, publishAt: { gt: now } }, orderBy: { publishAt: "asc" } }) : [];
-  const label = "ink-muted font-mono text-[10.5px] uppercase tracking-[0.14em]";
-  let sec = 0;
-  const no = () => String(++sec).padStart(2, "0");
+  const label = "ink-muted text-[13px]";
 
   return (
     <div className="space-y-10">
-      <PageHeader eyebrow="Etkinlik" title="Duyurular" description="Etkinlikle ilgili güncel duyurular." />
+      <PageHeader title="Duyurular" description="Etkinlikle ilgili güncel duyurular." />
 
       {/* Özet */}
       <section className="ink-panel !mt-0 p-6 sm:p-8" aria-label="Duyuru özeti">
         <div className="grid gap-6 sm:grid-cols-[auto_1fr] sm:items-end sm:gap-10">
           <div className="flex items-end gap-8">
             <div>
-              <p className="big-num text-[64px]"><CountUp value={published.length} duration={1100} /></p>
+              <p className="big-num text-[83px]"><CountUp value={published.length} duration={1100} /></p>
               <p className={`${label} mt-2`}>Yayında</p>
             </div>
             {isOrg && (
               <div className="ink-stat">
-                <p className="big-num text-[40px]"><CountUp value={planned.length} duration={1100} /></p>
+                <p className="big-num text-[52px]"><CountUp value={planned.length} duration={1100} /></p>
                 <p className={`${label} mt-2`}>Planlı</p>
               </div>
             )}
@@ -61,7 +59,7 @@ export default async function Page({ params }: { params: Promise<{ eventId: stri
             <p className={`${label} flex items-center gap-2`}><span className="live-dot" aria-hidden />Son duyuru</p>
             {published[0] ? (
               <>
-                <p className="mt-2 break-words font-display text-[22px] font-semibold leading-tight tracking-tight">{published[0].title}</p>
+                <p className="mt-2 break-words font-display text-[31px] leading-tight">{published[0].title}</p>
                 <p className="ink-muted mt-1 text-sm">{fmtDateTime(published[0].publishAt)}</p>
               </>
             ) : <p className="ink-muted mt-2 text-sm">Henüz duyuru yok</p>}
@@ -72,7 +70,7 @@ export default async function Page({ params }: { params: Promise<{ eventId: stri
       {isOrg && (
         <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
           <section aria-labelledby="yeni-duyuru-baslik">
-            <div className="sec-head"><span className="sec-no">{no()}</span><h2 id="yeni-duyuru-baslik">Yeni duyuru</h2></div>
+            <div className="sec-head"><h2 id="yeni-duyuru-baslik">Yeni duyuru</h2></div>
             <div className="card p-5 sm:p-6">
               <p className="mb-5 flex items-start gap-3 text-sm text-muted"><span className="kit-ico h-9 w-9"><Megaphone className="h-4 w-4" aria-hidden /></span><span className="pt-1">İleri bir tarih seçerseniz duyuru planlanır ve zamanı gelince otomatik yayınlanır.</span></p>
               <ActionForm action={createAnnouncement} resetOnSuccess className="space-y-4">
@@ -90,7 +88,7 @@ export default async function Page({ params }: { params: Promise<{ eventId: stri
                   </Field>
                 </div>
                 <div className="flex flex-wrap items-center justify-between gap-3 border-t border-dashed border-fg/15 pt-4">
-                  <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="sendEmail" className="h-4 w-4 rounded border-border accent-[rgb(var(--coral))]" /> Ayrıca e-posta olarak gönder</label>
+                  <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="sendEmail" className="h-4 w-4 rounded border-border accent-[rgb(var(--lamp))]" /> Ayrıca e-posta olarak gönder</label>
                   <SubmitButton pendingText="Kaydediliyor…">Duyuruyu kaydet</SubmitButton>
                 </div>
               </ActionForm>
@@ -98,11 +96,11 @@ export default async function Page({ params }: { params: Promise<{ eventId: stri
           </section>
 
           <section aria-labelledby="hatirlatma-baslik">
-            <div className="sec-head"><span className="sec-no">{no()}</span><h2 id="hatirlatma-baslik">Hatırlatmalar</h2></div>
-            <p className="-mt-1 mb-4 flex items-start gap-2.5 text-sm text-muted"><BellRing className="mt-0.5 h-4 w-4 shrink-0 text-[rgb(var(--coral-text))]" aria-hidden />İlgili kişilere bildirim ve e-posta gönderir. Aynı hatırlatma 12 saat içinde tekrarlanmaz.</p>
-            <div className="stagger grid gap-2.5">
+            <div className="sec-head"><h2 id="hatirlatma-baslik">Hatırlatmalar</h2></div>
+            <p className="-mt-1 mb-4 flex items-start gap-2.5 text-sm text-muted"><BellRing className="mt-0.5 h-4 w-4 shrink-0 text-[rgb(var(--lamp-deep))]" aria-hidden />İlgili kişilere bildirim ve e-posta gönderir. Aynı hatırlatma 12 saat içinde tekrarlanmaz.</p>
+            <div className=" grid gap-2.5">
               {REMINDERS.map((r, i) => (
-                <div key={r.kind} className="tile tile-hover flex items-center justify-between gap-3 !py-3" style={{ ["--i" as string]: i }}>
+                <div key={r.kind} className="tile tile-hover flex items-center justify-between gap-3 !py-3">
                   <div className="min-w-0"><div className="text-sm font-medium">{r.label}</div><div className="text-xs text-muted">{r.hint}</div></div>
                   <ActionButton action={sendReminder} fields={{ eventId, kind: r.kind }} confirm={`"${r.label}" hatırlatması ilgili kişilere gönderilsin mi?`}><Mail className="h-3.5 w-3.5" /> Gönder</ActionButton>
                 </div>
@@ -114,11 +112,11 @@ export default async function Page({ params }: { params: Promise<{ eventId: stri
 
       {isOrg && (
         <section aria-labelledby="planli-baslik">
-          <div className="sec-head"><span className="sec-no">{no()}</span><h2 id="planli-baslik">Planlanmış duyurular</h2></div>
+          <div className="sec-head"><h2 id="planli-baslik">Planlanmış duyurular</h2></div>
           {planned.length === 0 ? (
             <EmptyState title="Planlanmış duyuru yok" description="İleri bir yayın zamanıyla oluşturduğunuz duyurular burada görünür." icon={<CalendarClock className="h-5 w-5" />} />
           ) : (
-            <ul className="stagger grid gap-3 md:grid-cols-2">
+            <ul className=" grid gap-3 md:grid-cols-2">
               {planned.map((a, i) => (
                 <li key={a.id} className="tile flex flex-wrap items-start justify-between gap-3 border-dashed" style={{ ["--i" as string]: Math.min(i, 8) }}>
                   <div className="flex min-w-0 items-start gap-3">
@@ -139,19 +137,19 @@ export default async function Page({ params }: { params: Promise<{ eventId: stri
       )}
 
       <section aria-labelledby="yayin-baslik">
-        <div className="sec-head"><span className="sec-no">{no()}</span><h2 id="yayin-baslik">Yayınlanan duyurular</h2></div>
+        <div className="sec-head"><h2 id="yayin-baslik">Yayınlanan duyurular</h2></div>
         {published.length === 0 ? (
           <EmptyState title="Henüz duyuru yok" description="Yeni duyurular yayınlandığında burada görünecek." icon={<Megaphone className="h-5 w-5" />} />
         ) : (
           <ol className="tl max-w-4xl">
             {published.map((a, i) => (
               <li key={a.id} data-on={i === 0 ? "" : undefined} style={{ ["--i" as string]: Math.min(i, 8) }}>
-                <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] uppercase tracking-[0.1em] text-muted">
+                <div className="flex flex-wrap items-center gap-2 text-[13px] text-muted">
                   <span>{fmtDateTime(a.publishAt)}</span>
-                  {isOrg && <Badge className="font-sans normal-case tracking-normal">{AUDIENCE_LABEL[a.audience] ?? a.audience}</Badge>}
+                  {isOrg && <Badge className="font-sans">{AUDIENCE_LABEL[a.audience] ?? a.audience}</Badge>}
                 </div>
                 <article className="card mt-2 p-5">
-                  <h3 className="font-display text-[18px] font-semibold tracking-tight">{a.title}</h3>
+                  <h3 className="font-display text-[35px]">{a.title}</h3>
                   <p className="mt-2 whitespace-pre-line break-words text-sm leading-relaxed">{a.body}</p>
                   {isOrg && (
                     <div className="mt-3 flex justify-end">

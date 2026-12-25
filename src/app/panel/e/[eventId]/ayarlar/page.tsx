@@ -17,13 +17,12 @@ const TABS = [
   { key: "yapilandirma", label: "Yapılandırma" }, { key: "sss", label: "SSS" }, { key: "gorunurluk", label: "Görünürlük" },
 ];
 
-/** Ayar satırı: solda numara + başlık + açıklama, sağda denetimler. */
-function Row({ no, title, description, children }: { no: string; title: string; description?: React.ReactNode; children: React.ReactNode }) {
+/** Ayar satırı: solda başlık + açıklama, sağda denetimler. */
+function Row({ title, description, children }: { title: string; description?: React.ReactNode; children: React.ReactNode }) {
   return (
     <section className="grid gap-x-10 gap-y-4 border-t border-fg/10 pt-8 first:border-t-0 first:pt-0 lg:grid-cols-[260px_minmax(0,1fr)]">
       <div className="lg:sticky lg:top-24 lg:self-start">
-        <span className="font-mono text-[11px] text-[rgb(var(--coral-text))]">{no}</span>
-        <h2 className="mt-1 font-display text-[21px] font-semibold leading-tight tracking-[-0.02em]">{title}</h2>
+        <h2 className="mt-1 font-display text-[41px] leading-tight">{title}</h2>
         {description && <p className="mt-2 text-[13.5px] leading-relaxed text-muted">{description}</p>}
       </div>
       <div className="card min-w-0 p-5 sm:p-6">{children}</div>
@@ -53,16 +52,15 @@ export default async function SettingsPage({ params, searchParams }: { params: P
             <section className="ink-panel p-6 sm:p-8" aria-labelledby="yayin-baslik">
               <div className="grid gap-8 lg:grid-cols-[1fr_auto] lg:items-end">
                 <div>
-                  <h2 id="yayin-baslik" className="ink-muted font-mono text-[11px] uppercase tracking-[0.16em]">Yayın durumu</h2>
-                  <p className="big-num pop-in mt-3 text-[44px] sm:text-[60px]">{EVENT_STATUS_LABEL[e.status] ?? e.status}</p>
+                  <h2 id="yayin-baslik" className="ink-muted font-sans text-[15px] font-medium">Yayın durumu</h2>
+                  <p className="big-num pop-in mt-3 text-[57px] sm:text-[78px]">{EVENT_STATUS_LABEL[e.status] ?? e.status}</p>
                   <p className="ink-muted mt-3 max-w-xl text-sm leading-relaxed">Taslak → Yayında → Arşiv. Geri dönüş yoktur; her geçiş denetim kaydına işlenir.</p>
                 </div>
                 <div className="flex flex-wrap items-center gap-3">
-                  <StatusBadge status={e.status} labels={EVENT_STATUS_LABEL} />
                   {e.status === "DRAFT" && (
                     <>
-                      <ActionButton action={changeStatusAction} fields={{ eventId, to: "PUBLISHED" }} className="btn rounded-full bg-[rgb(var(--coral))] px-5 font-semibold text-[rgb(var(--mark-ink))] hover:brightness-105" confirm="Etkinlik herkese açık olarak yayınlanacak. Devam edilsin mi?">Yayınla</ActionButton>
-                      <Link href={`/etkinlik/${e.slug}?onizleme=1`} className="text-sm font-medium text-white underline decoration-[rgb(var(--coral))] underline-offset-4">Önizle</Link>
+                      <ActionButton action={changeStatusAction} fields={{ eventId, to: "PUBLISHED" }} className="btn bg-[rgb(var(--lamp))] px-5 font-semibold text-[rgb(var(--night))] hover:brightness-105" confirm="Etkinlik herkese açık olarak yayınlanacak. Devam edilsin mi?">Yayınla</ActionButton>
+                      <Link href={`/etkinlik/${e.slug}?onizleme=1`} className="text-sm font-medium text-white underline decoration-[rgb(var(--lamp))] underline-offset-4">Önizle</Link>
                     </>
                   )}
                   {e.status === "PUBLISHED" && (
@@ -73,8 +71,8 @@ export default async function SettingsPage({ params, searchParams }: { params: P
               <ol className="mt-8 grid grid-cols-3 gap-2" aria-label="Yayın aşamaları">
                 {STAGES.map((s, i) => (
                   <li key={s} aria-current={i === stage ? "step" : undefined}>
-                    <span className="block h-1.5 overflow-hidden rounded-full bg-white/15">{i <= stage && <span className="bar-fill block h-full rounded-full bg-[rgb(var(--coral))]" style={{ animationDelay: `${250 + i * 160}ms` }} />}</span>
-                    <span className={`mt-2.5 flex items-center gap-1.5 font-mono text-[10.5px] uppercase tracking-[0.14em] ${i === stage ? "text-white" : "ink-muted"}`}>{i < stage && <Check className="h-3 w-3 text-[rgb(var(--coral))]" aria-hidden />}{EVENT_STATUS_LABEL[s] ?? s}</span>
+                    <span className="block h-1.5 overflow-hidden bg-white/15">{i <= stage && <span className="bar-fill block h-full bg-[rgb(var(--lamp))]" style={{ animationDelay: `${250 + i * 160}ms` }} />}</span>
+                    <span className={`mt-2.5 flex items-center gap-1.5 text-[13px] ${i === stage ? "text-white": "ink-muted"}`}>{i < stage && <Check className="h-3 w-3 text-[rgb(var(--lamp))]" aria-hidden />}{EVENT_STATUS_LABEL[s] ?? s}</span>
                   </li>
                 ))}
               </ol>
@@ -82,21 +80,21 @@ export default async function SettingsPage({ params, searchParams }: { params: P
 
             <ActionForm action={updateGeneralAction} className="space-y-8">
               <H n={eventId} />
-              <Row no="01" title="Genel bilgiler" description="Etkinliğin adı, yılı ve herkese açık adresi.">
+              <Row title="Genel bilgiler" description="Etkinliğin adı, yılı ve herkese açık adresi.">
                 <div className="grid gap-4 sm:grid-cols-2">
                   <Field label="Etkinlik adı" htmlFor="name" required className="sm:col-span-2"><input id="name" name="name" defaultValue={e.name} required minLength={3} maxLength={120} className="input" /></Field>
                   <Field label="Yıl" htmlFor="year" required><input id="year" name="year" type="number" min={2000} max={2100} defaultValue={e.year} required className="input" /></Field>
-                  <Field label="Adres (slug)" htmlFor="slug" required hint={`/etkinlik/${e.slug}`}><input id="slug" name="slug" defaultValue={e.slug} required pattern="[a-z0-9]+(-[a-z0-9]+)*" className="input font-mono" /></Field>
+                  <Field label="Adres (slug)" htmlFor="slug" required hint={`/etkinlik/${e.slug}`}><input id="slug" name="slug" defaultValue={e.slug} required pattern="[a-z0-9]+(-[a-z0-9]+)*" className="input" /></Field>
                 </div>
               </Row>
-              <Row no="02" title="Tanıtım" description="Etkinlik sayfasında görünen açıklama, konum ve iletişim bilgisi.">
+              <Row title="Tanıtım" description="Etkinlik sayfasında görünen açıklama, konum ve iletişim bilgisi.">
                 <div className="grid gap-4 sm:grid-cols-2">
                   <Field label="Açıklama" htmlFor="description" required className="sm:col-span-2"><textarea id="description" name="description" rows={5} defaultValue={e.description} required minLength={10} maxLength={5000} className="input" /></Field>
                   <Field label="Konum" htmlFor="location" required><input id="location" name="location" defaultValue={e.location} required className="input" /></Field>
                   <Field label="İletişim" htmlFor="contact" required><input id="contact" name="contact" defaultValue={e.contact} required className="input" /></Field>
                 </div>
               </Row>
-              <Row no="03" title="Kurallar" description="Katılımcıların uyması gereken genel etkinlik kuralları.">
+              <Row title="Kurallar" description="Katılımcıların uyması gereken genel etkinlik kuralları.">
                 <Field label="Kurallar" htmlFor="rules"><textarea id="rules" name="rules" rows={6} defaultValue={e.rules} maxLength={10000} className="input" /></Field>
               </Row>
               <div className="flex justify-end border-t border-fg/10 pt-6"><SubmitButton pendingText="Kaydediliyor…">Kaydet</SubmitButton></div>
@@ -105,12 +103,12 @@ export default async function SettingsPage({ params, searchParams }: { params: P
         )}
 
         {tab === "takvim" && (
-          <Row no="01" title="Takvim" description="Saatler Türkiye saatidir. Sıra: başvuru başlangıcı < bitişi ≤ eğitim başlangıcı ≤ bitişi ≤ jam başlangıcı < bitişi ≤ sonuç ilanı.">
+          <Row title="Takvim" description="Saatler Türkiye saatidir. Sıra: başvuru başlangıcı < bitişi ≤ eğitim başlangıcı ≤ bitişi ≤ jam başlangıcı < bitişi ≤ sonuç ilanı.">
             <ActionForm action={updateScheduleAction} className="space-y-6">
               <H n={eventId} />
               <ol className="tl">
                 {SCHEDULE_FIELDS.map((f, i) => (
-                  <li key={f.key} data-on={e[f.key] && e[f.key] <= new Date() ? "" : undefined} style={{ ["--i" as string]: i }}>
+                  <li key={f.key} data-on={e[f.key] && e[f.key] <= new Date() ? "" : undefined}>
                     <Field label={f.label} htmlFor={f.key} required className="max-w-sm"><input id={f.key} name={f.key} type="datetime-local" defaultValue={toIstanbulInput(e[f.key])} required className="input" /></Field>
                   </li>
                 ))}
@@ -121,12 +119,12 @@ export default async function SettingsPage({ params, searchParams }: { params: P
         )}
 
         {tab === "kontenjan" && (
-          <Row no="01" title="Kontenjan ve onay süresi" description="Kategori başına kabul edilecek katılımcı sayısı ve kabul edilenlerin yanıt süresi.">
+          <Row title="Kontenjan ve onay süresi" description="Kategori başına kabul edilecek katılımcı sayısı ve kabul edilenlerin yanıt süresi.">
             <ActionForm action={updateQuotaAction} className="grid gap-4 sm:grid-cols-3">
               <H n={eventId} />
-              <Field label="Programcı kontenjanı" htmlFor="programmerQuota" required><input id="programmerQuota" name="programmerQuota" type="number" min={0} max={500} defaultValue={e.programmerQuota} required className="input font-mono text-[17px]" /></Field>
-              <Field label="Tasarımcı kontenjanı" htmlFor="designerQuota" required><input id="designerQuota" name="designerQuota" type="number" min={0} max={500} defaultValue={e.designerQuota} required className="input font-mono text-[17px]" /></Field>
-              <Field label="Katılım onay süresi (gün)" htmlFor="confirmDeadlineDays" required hint="Kabul edilenlerin yanıt verme süresi"><input id="confirmDeadlineDays" name="confirmDeadlineDays" type="number" min={1} max={30} defaultValue={e.confirmDeadlineDays} required className="input font-mono text-[17px]" /></Field>
+              <Field label="Programcı kontenjanı" htmlFor="programmerQuota" required><input id="programmerQuota" name="programmerQuota" type="number" min={0} max={500} defaultValue={e.programmerQuota} required className="input text-[17px]" /></Field>
+              <Field label="Tasarımcı kontenjanı" htmlFor="designerQuota" required><input id="designerQuota" name="designerQuota" type="number" min={0} max={500} defaultValue={e.designerQuota} required className="input text-[17px]" /></Field>
+              <Field label="Katılım onay süresi (gün)" htmlFor="confirmDeadlineDays" required hint="Kabul edilenlerin yanıt verme süresi"><input id="confirmDeadlineDays" name="confirmDeadlineDays" type="number" min={1} max={30} defaultValue={e.confirmDeadlineDays} required className="input text-[17px]" /></Field>
               <div className="sm:col-span-3"><SubmitButton pendingText="Kaydediliyor…">Kaydet</SubmitButton></div>
             </ActionForm>
           </Row>
@@ -135,16 +133,16 @@ export default async function SettingsPage({ params, searchParams }: { params: P
         {tab === "yapilandirma" && <ConfigTab eventId={eventId} e={e} />}
 
         {tab === "gorunurluk" && (
-          <Row no="01" title="Herkese açık sayfa görünürlüğü" description="Etkinlik sayfasında hangi bölümlerin gösterileceği.">
+          <Row title="Herkese açık sayfa görünürlüğü" description="Etkinlik sayfasında hangi bölümlerin gösterileceği.">
             {(() => {
               const v = parseCfg(visibilityConfigSchema, e.visibilityConfig);
               const items: [keyof typeof v, string][] = [["showOrganizers", "Organizatörleri göster"], ["showInstructors", "Eğitmenleri göster"], ["showSponsors", "Sponsorları göster"], ["showFaq", "SSS bölümünü göster"], ["showCountdown", "Geri sayımı göster"]];
               return (
                 <ActionForm action={updateConfigAction} className="space-y-5">
                   <H n={eventId} /><input type="hidden" name="kind" value="visibility" />
-                  <div className="stagger grid gap-2.5 sm:grid-cols-2">
+                  <div className=" grid gap-2.5 sm:grid-cols-2">
                     {items.map(([k, label], i) => (
-                      <label key={k} style={{ ["--i" as string]: i }} className="flex cursor-pointer items-center gap-3 rounded-2xl border border-fg/10 p-3.5 text-sm transition-colors hover:border-[rgb(var(--coral)/0.6)] has-[:checked]:border-[rgb(var(--coral)/0.6)] has-[:checked]:bg-[rgb(var(--coral)/0.07)]"><input type="checkbox" name={k} defaultChecked={v[k]} className="h-4 w-4 accent-[rgb(var(--coral))]" /> {label}</label>
+                      <label key={k} className="flex cursor-pointer items-center gap-3 border border-fg/10 p-3.5 text-sm transition-colors hover:border-[rgb(var(--lamp)/0.6)] has-[:checked]:border-[rgb(var(--lamp)/0.6)] has-[:checked]:bg-[rgb(var(--lamp)/0.07)]"><input type="checkbox" name={k} defaultChecked={v[k]} className="h-4 w-4 accent-[rgb(var(--lamp))]" /> {label}</label>
                     ))}
                   </div>
                   <SubmitButton pendingText="Kaydediliyor…">Kaydet</SubmitButton>
@@ -166,7 +164,7 @@ function ConfigTab({ eventId, e }: { eventId: string; e: { selectionConfig: stri
   const step = "any";
   return (
     <div className="space-y-8">
-      <Row no="01" title="Seçim puanlaması" description="Başvuru sıralamasında kullanılan bonuslar.">
+      <Row title="Seçim puanlaması" description="Başvuru sıralamasında kullanılan bonuslar.">
         <ActionForm action={updateConfigAction} className="space-y-4">
           {hid("selection")}
           <div className="grid gap-4 sm:grid-cols-3">
@@ -177,7 +175,7 @@ function ConfigTab({ eventId, e }: { eventId: string; e: { selectionConfig: stri
           <SubmitButton pendingText="Kaydediliyor…">Kaydet</SubmitButton>
         </ActionForm>
       </Row>
-      <Row no="02" title="Devam (yoklama) kuralları" description="Devam oranının nasıl hesaplanacağı ve kimlerin uyarılacağı.">
+      <Row title="Devam (yoklama) kuralları" description="Devam oranının nasıl hesaplanacağı ve kimlerin uyarılacağı.">
         <ActionForm action={updateConfigAction} className="space-y-4">
           {hid("attendance")}
           <div className="grid gap-4 sm:grid-cols-2">
@@ -190,11 +188,11 @@ function ConfigTab({ eventId, e }: { eventId: string; e: { selectionConfig: stri
           <SubmitButton pendingText="Kaydediliyor…">Kaydet</SubmitButton>
         </ActionForm>
       </Row>
-      <Row no="03" title="Belge (sertifika) koşulları" description="Katılım belgesi almak için gereken asgari koşullar.">
+      <Row title="Belge (sertifika) koşulları" description="Katılım belgesi almak için gereken asgari koşullar.">
         <ActionForm action={updateConfigAction} className="grid gap-4 sm:grid-cols-2">
           {hid("certificate")}
           <Field label="Katılım belgesi için en az devam (%)" htmlFor="participantMinAttendance"><input id="participantMinAttendance" name="participantMinAttendance" type="number" step={step} min={0} max={100} defaultValue={cert.participantMinAttendance} className="input" /></Field>
-          <label className="flex cursor-pointer items-center gap-3 self-end rounded-2xl border border-fg/10 p-3 text-sm transition-colors has-[:checked]:border-[rgb(var(--coral)/0.6)] has-[:checked]:bg-[rgb(var(--coral)/0.07)]"><input type="checkbox" name="requireSubmission" defaultChecked={cert.requireSubmission} className="h-4 w-4 accent-[rgb(var(--coral))]" /> Oyun teslimi şartı</label>
+          <label className="flex cursor-pointer items-center gap-3 self-end border border-fg/10 p-3 text-sm transition-colors has-[:checked]:border-[rgb(var(--lamp)/0.6)] has-[:checked]:bg-[rgb(var(--lamp)/0.07)]"><input type="checkbox" name="requireSubmission" defaultChecked={cert.requireSubmission} className="h-4 w-4 accent-[rgb(var(--lamp))]" /> Oyun teslimi şartı</label>
           <div className="sm:col-span-2"><SubmitButton pendingText="Kaydediliyor…">Kaydet</SubmitButton></div>
         </ActionForm>
       </Row>
@@ -207,12 +205,12 @@ async function FaqTab({ eventId }: { eventId: string }) {
   return (
     <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_380px]">
       <div className="min-w-0 lg:order-1">
-        <div className="sec-head"><span className="sec-no">01</span><h2>Sorular</h2></div>
+        <div className="sec-head"><h2>Sorular</h2></div>
         {faqs.length === 0 ? <EmptyState title="Henüz soru yok" description="Sık sorulan soruları ekleyin; etkinlik sayfasında akordeon olarak görünür." /> : (
-          <ul className="stagger space-y-3">
+          <ul className=" space-y-3">
             {faqs.map((f, i) => (
               <li key={f.id} className="card grid gap-4 p-4 sm:grid-cols-[auto_1fr] sm:p-5" style={{ ["--i" as string]: Math.min(i, 8) }}>
-                <span className="big-num text-[28px] text-fg/20" aria-hidden>{String(i + 1).padStart(2, "0")}</span>
+                <span className="big-num text-[38px] text-fg/20" aria-hidden>{String(i + 1).padStart(2, "0")}</span>
                 <div className="min-w-0">
                   <ActionForm action={saveFaqAction} className="space-y-3">
                     <input type="hidden" name="eventId" value={eventId} /><input type="hidden" name="id" value={f.id} />
@@ -233,7 +231,7 @@ async function FaqTab({ eventId }: { eventId: string }) {
         )}
       </div>
       <aside className="card p-5 sm:p-6 lg:sticky lg:top-24 lg:order-2" aria-labelledby="yeni-soru-baslik">
-        <h2 id="yeni-soru-baslik" className="mb-5 font-display text-[19px] font-semibold tracking-tight">Yeni soru ekle</h2>
+        <h2 id="yeni-soru-baslik" className="mb-5 font-display text-[37px]">Yeni soru ekle</h2>
         <ActionForm action={saveFaqAction} resetOnSuccess className="space-y-4">
           <input type="hidden" name="eventId" value={eventId} />
           <Field label="Soru" htmlFor="q-new" required><input id="q-new" name="question" required maxLength={300} className="input" /></Field>

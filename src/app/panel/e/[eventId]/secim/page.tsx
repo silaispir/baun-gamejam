@@ -52,10 +52,10 @@ async function RankingTab({ eventId, archived }: { eventId: string; archived: bo
               const pct = q.quota ? Math.min(100, (q.occupied / q.quota) * 100) : 0;
               return (
                 <div key={c} className={i ? "sm:border-l sm:border-white/15 sm:pl-8" : ""}>
-                  <p className="ink-muted font-mono text-[11px] uppercase tracking-[0.16em]">{`${CATEGORY_LABEL[c]} kontenjanı`}</p>
-                  <p className="big-num pop-in mt-3 text-[56px] sm:text-[64px]" style={{ animationDelay: `${i * 120}ms` }}>{q.occupied} <span className="ink-muted text-[28px]">/ {q.quota}</span></p>
-                  <div className="mt-4 h-2.5 overflow-hidden rounded-full bg-white/15" role="progressbar" aria-label={`${CATEGORY_LABEL[c]} kontenjan doluluğu`} aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100}>
-                    <div className="bar-fill h-full rounded-full bg-[rgb(var(--coral))]" style={{ width: `${pct}%`, animationDelay: `${300 + i * 150}ms` }} />
+                  <p className="ink-muted text-[13px]">{`${CATEGORY_LABEL[c]} kontenjanı`}</p>
+                  <p className="big-num pop-in mt-3 text-[73px] sm:text-[83px]" style={{ animationDelay: `${i * 120}ms` }}>{q.occupied} <span className="ink-muted text-[28px]">/ {q.quota}</span></p>
+                  <div className="mt-4 h-2.5 overflow-hidden bg-white/15" role="progressbar" aria-label={`${CATEGORY_LABEL[c]} kontenjan doluluğu`} aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100}>
+                    <div className="bar-fill h-full bg-[rgb(var(--lamp))]" style={{ width: `${pct}%`, animationDelay: `${300 + i * 150}ms` }} />
                   </div>
                   <p className="ink-muted mt-2 text-xs">{`${q.free} boş kontenjan`}</p>
                 </div>
@@ -78,11 +78,11 @@ async function RankingTab({ eventId, archived }: { eventId: string; archived: bo
 
         {!archived && (
           <section className="next-card flex flex-col p-6" aria-labelledby="oneri-baslik">
-            <p className="inline-flex items-center gap-1.5 font-mono text-[10.5px] font-semibold uppercase tracking-[0.14em]"><Sparkles className="h-3.5 w-3.5" aria-hidden /> Sıradaki adım</p>
-            <h2 id="oneri-baslik" className="mt-3 font-display text-[24px] font-semibold leading-[1.1] tracking-tight">Kontenjan önerisi hazır</h2>
+            <p className="inline-flex items-center gap-1.5 text-[13px] font-semibold"><Sparkles className="h-3.5 w-3.5" aria-hidden /> Sıradaki adım</p>
+            <h2 id="oneri-baslik" className="mt-3 font-display text-[45px] leading-[1.1]">Kontenjan önerisi hazır</h2>
             <p className="mt-2 flex-1 text-[14px] font-medium leading-relaxed opacity-80">Asil adaylar kabul edilip davet e-postası alır; diğerleri yedek olarak bilgilendirilir.</p>
             <ActionForm action={applyRecommendation} className="mt-5" confirm="Değerlendirmedeki tüm başvurulara öneri uygulanacak: Asil adaylar KABUL edilip davet e-postası, diğerleri YEDEK olarak bilgilendirme e-postası alacak. Onaylıyor musunuz?">
-              <input type="hidden" name="eventId" value={eventId} /><SubmitButton className="btn rounded-full bg-[rgb(var(--mark-ink))] px-5 py-2.5 text-[#fffdf9] hover:bg-[rgb(var(--mark-ink)/0.88)]" pendingText="Uygulanıyor…"><Wand2 className="h-4 w-4" /> Öneriyi uygula</SubmitButton>
+              <input type="hidden" name="eventId" value={eventId} /><SubmitButton className="btn bg-[rgb(var(--night))] px-5 py-2.5 text-white hover:bg-[rgb(var(--night)/0.88)]" pendingText="Uygulanıyor…"><Wand2 className="h-4 w-4" /> Öneriyi uygula</SubmitButton>
             </ActionForm>
           </section>
         )}
@@ -94,8 +94,8 @@ async function RankingTab({ eventId, archived }: { eventId: string; archived: bo
         const list = r.rows.filter((x) => x.category === cat);
         return (
           <section key={cat} aria-labelledby={`aday-${cat}`}>
-            <div className="sec-head"><span className="sec-no">{String(ci + 1).padStart(2, "0")}</span><h2 id={`aday-${cat}`}>{`${CATEGORY_LABEL[cat]} adayları`}</h2></div>
-            <p className="-mt-1 mb-4 font-mono text-[11px] uppercase tracking-[0.1em] text-muted">{`${list.length} başvuru · kontenjan ${r.quotas[cat]!.quota}`}</p>
+            <div className="sec-head"><h2 id={`aday-${cat}`}>{`${CATEGORY_LABEL[cat]} adayları`}</h2></div>
+            <p className="-mt-1 mb-4 text-[13px] text-muted">{`${list.length} başvuru · kontenjan ${r.quotas[cat]!.quota}`}</p>
             {list.length === 0 ? <EmptyState title="Bu kategoride aday yok" /> : (
               <Card>
                 <TableWrap>
@@ -106,25 +106,25 @@ async function RankingTab({ eventId, archived }: { eventId: string; archived: bo
                         <Fragment key={x.id}>
                         {x.suggestion === "YEDEK" && list[i - 1]?.suggestion === "ASIL" && (
                           <tr aria-label="Kontenjan sınırı"><td colSpan={7} className="!border-b-0 !p-0">
-                            <div className="flex items-center gap-3 bg-[rgb(var(--coral)/0.08)] px-4 py-2 font-mono text-[10.5px] uppercase tracking-[0.12em] text-[rgb(var(--coral-text))]">
-                              <span className="bar-fill h-px flex-1 bg-[rgb(var(--coral)/0.5)]" />Kontenjan sınırı · üstü asil, altı yedek önerisi<span className="h-px flex-1 bg-[rgb(var(--coral)/0.5)]" />
+                            <div className="flex items-center gap-3 bg-[rgb(var(--lamp)/0.08)] px-4 py-2 text-[13px] text-[rgb(var(--lamp-deep))]">
+                              <span className="bar-fill h-px flex-1 bg-[rgb(var(--lamp)/0.5)]" />Kontenjan sınırı · üstü asil, altı yedek önerisi<span className="h-px flex-1 bg-[rgb(var(--lamp)/0.5)]" />
                             </div>
                           </td></tr>
                         )}
                         <tr>
-                          <td className={`font-mono text-[22px] font-semibold leading-none tabular-nums tracking-tight ${x.suggestion === "ASIL" ? "text-[rgb(var(--coral-text))]" : "text-fg/30"}`}>{String(x.rank).padStart(2, "0")}</td>
+                          <td className={`text-[22px] font-semibold leading-none tabular-nums ${x.suggestion === "ASIL" ? "text-[rgb(var(--lamp-deep))]" : "text-fg/30"}`}>{String(x.rank).padStart(2, "0")}</td>
                           <td>
                             <div className="flex items-start gap-3">
                               <Avatar name={x.fullName} size={32} />
                               <div className="min-w-0">
-                                <Link href={`/panel/e/${eventId}/basvurular/${x.id}`} className="whitespace-nowrap font-medium underline-offset-4 hover:underline hover:decoration-[rgb(var(--coral))]">{x.fullName}</Link>
+                                <Link href={`/panel/e/${eventId}/basvurular/${x.id}`} className="whitespace-nowrap font-medium underline-offset-4 hover:underline hover:decoration-[rgb(var(--lamp))]">{x.fullName}</Link>
                                 <div className="flex flex-wrap gap-1 pt-0.5">{x.studentVerified && <Badge tone="green">Doğrulandı</Badge>}{x.previouslyRejected && <Badge tone="orange">Önceki ret</Badge>}{x.hasGithub && <Badge tone="gray">GitHub</Badge>}</div>
                               </div>
                             </div>
                           </td>
                           <td className="whitespace-nowrap">{x.classYear}. sınıf · {x.gpa.toFixed(2)}</td>
-                          <td className="whitespace-nowrap tabular-nums"><div className="flex items-center gap-2"><strong className="w-10 font-mono text-[15px]">{x.total.toFixed(1)}</strong><span className="h-1.5 w-16 overflow-hidden rounded-full bg-surface-2"><span className="bar-fill block h-full rounded-full bg-[rgb(var(--coral))]" style={{ width: `${Math.max(0, Math.min(100, x.total))}%` }} /></span></div><div className="text-xs text-muted">{x.base.toFixed(1)} + {x.bonus} bonus{x.manualCount ? ` · ${x.scoredCount}/${x.manualCount} puanlandı` : ""}</div>
-                            <details className="mt-1 text-xs"><summary className="cursor-pointer text-[rgb(var(--coral-text))]">Döküm</summary>
+                          <td className="whitespace-nowrap tabular-nums"><div className="flex items-center gap-2"><strong className="w-10 text-[15px]">{x.total.toFixed(1)}</strong><span className="h-1.5 w-16 overflow-hidden bg-surface-2"><span className="bar-fill block h-full bg-[rgb(var(--lamp))]" style={{ width: `${Math.max(0, Math.min(100, x.total))}%` }} /></span></div><div className="text-xs text-muted">{x.base.toFixed(1)} + {x.bonus} bonus{x.manualCount ? ` · ${x.scoredCount}/${x.manualCount} puanlandı` : ""}</div>
+                            <details className="mt-1 text-xs"><summary className="cursor-pointer text-[rgb(var(--lamp-deep))]">Döküm</summary>
                               <ul className="mt-1 space-y-0.5 text-muted">{x.parts.map((p) => <li key={p.name} className="flex justify-between gap-3"><span>{p.name}{p.auto && " ⚙"} ×{p.weight}</span><span className="tabular-nums">{p.value === null ? "—" : p.value.toFixed(0)}</span></li>)}</ul>
                             </details></td>
                           <td><StatusBadge status={x.status} labels={APP_STATUS_LABEL} />{x.invitationStatus && <div className="mt-1 text-xs text-muted">{INVITE_STATUS_LABEL[x.invitationStatus]}</div>}</td>
@@ -147,9 +147,9 @@ async function RankingTab({ eventId, archived }: { eventId: string; archived: bo
       })}
 
       <section aria-labelledby="davet-baslik">
-        <div className="sec-head"><span className="sec-no">03</span><h2 id="davet-baslik">Davetleri yönet</h2></div>
+        <div className="sec-head"><h2 id="davet-baslik">Davetleri yönet</h2></div>
         <div className="-mt-1 mb-5 flex flex-wrap items-center justify-between gap-3">
-          <p className="flex max-w-2xl items-start gap-2.5 text-sm text-muted"><Mail className="mt-0.5 h-4 w-4 shrink-0 text-[rgb(var(--coral-text))]" aria-hidden />Kabul edilen adaylar süre içinde katılımı onaylamalıdır. Onaylamayanların hakkı sona erer.</p>
+          <p className="flex max-w-2xl items-start gap-2.5 text-sm text-muted"><Mail className="mt-0.5 h-4 w-4 shrink-0 text-[rgb(var(--lamp-deep))]" aria-hidden />Kabul edilen adaylar süre içinde katılımı onaylamalıdır. Onaylamayanların hakkı sona erer.</p>
           {!archived && <ActionForm action={processExpiredInvitations}><input type="hidden" name="eventId" value={eventId} /><SubmitButton className="btn-secondary btn-sm">Süresi dolanları işle</SubmitButton></ActionForm>}
         </div>
         <div className="space-y-5">
@@ -160,10 +160,10 @@ async function RankingTab({ eventId, archived }: { eventId: string; archived: bo
                 const waiting = r.rows.filter((x) => x.category === c && x.status === "WAITLIST").length;
                 return (
                   <div key={c} className="tile flex flex-wrap items-center justify-between gap-3 text-sm">
-                    <div><div className="font-display text-[17px] font-semibold tracking-tight">{CATEGORY_LABEL[c]}</div><div className="mt-0.5 text-xs text-muted">{q.free} boş kontenjan · {waiting} yedek</div></div>
+                    <div><div className="font-sans text-[17px] font-semibold">{CATEGORY_LABEL[c]}</div><div className="mt-0.5 text-xs text-muted">{q.free} boş kontenjan · {waiting} yedek</div></div>
                     {q.free > 0 && waiting > 0
                       ? <ActionButton action={inviteNextWaitlist} fields={{ eventId, category: c }} className="btn-primary btn-sm" confirm="Yedek listesindeki en yüksek puanlı aday davet edilecek. Onaylıyor musunuz?"><UserPlus className="h-3.5 w-3.5" /> Sıradaki yedeği davet et</ActionButton>
-                      : <span className="rounded-full bg-surface-2 px-3 py-1 text-xs text-muted">{q.free === 0 ? "Kontenjan dolu" : "Yedek yok"}</span>}
+                      : <span className="bg-surface-2 px-3 py-1 text-xs text-muted">{q.free === 0 ? "Kontenjan dolu" : "Yedek yok"}</span>}
                   </div>
                 );
               })}
@@ -177,7 +177,7 @@ async function RankingTab({ eventId, archived }: { eventId: string; archived: bo
                   <tbody>
                     {invitations.map((i) => (
                       <tr key={i.id}>
-                        <td><div className="flex items-center gap-3"><Avatar name={i.application.fullName} size={28} /><Link href={`/panel/e/${eventId}/basvurular/${i.application.id}`} className="whitespace-nowrap font-medium underline-offset-4 hover:underline hover:decoration-[rgb(var(--coral))]">{i.application.fullName}</Link></div></td>
+                        <td><div className="flex items-center gap-3"><Avatar name={i.application.fullName} size={28} /><Link href={`/panel/e/${eventId}/basvurular/${i.application.id}`} className="whitespace-nowrap font-medium underline-offset-4 hover:underline hover:decoration-[rgb(var(--lamp))]">{i.application.fullName}</Link></div></td>
                         <td>{CATEGORY_LABEL[i.application.category]}</td>
                         <td><StatusBadge status={i.status} labels={INVITE_STATUS_LABEL} />{i.status === "PENDING" && i.deadline < now && <span className="ml-1 text-xs text-danger">süresi geçti</span>}</td>
                         <td className="whitespace-nowrap text-xs">{fmtDateTime(i.deadline)}</td>
@@ -206,21 +206,21 @@ async function CriteriaTab({ eventId, archived }: { eventId: string; archived: b
         <section className="ink-panel p-6 sm:p-8" aria-label="Ağırlık dağılımı">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className="ink-muted flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.16em]"><Scale className="h-3.5 w-3.5" aria-hidden /> Ağırlık dağılımı</p>
-              <p className="big-num mt-3 text-[52px]">{criteria.length} <span className="ink-muted text-[22px]">kriter</span></p>
+              <p className="ink-muted flex items-center gap-2 text-[13px]"><Scale className="h-3.5 w-3.5" aria-hidden /> Ağırlık dağılımı</p>
+              <p className="big-num mt-3 text-[68px]">{criteria.length} <span className="ink-muted text-[22px]">kriter</span></p>
             </div>
             <span className="ink-chip">Toplam ağırlık: {total}</span>
           </div>
           {criteria.length > 0 && (
             <>
-              <div className="mt-6 flex h-3 gap-0.5 overflow-hidden rounded-full" aria-hidden>
-                {criteria.map((c, i) => <span key={c.id} className="bar-fill h-full bg-[rgb(var(--coral))]" style={{ width: `${share(c.weight)}%`, opacity: 1 - (i % 4) * 0.2, animationDelay: `${200 + i * 90}ms` }} />)}
+              <div className="mt-6 flex h-3 gap-0.5 overflow-hidden" aria-hidden>
+                {criteria.map((c, i) => <span key={c.id} className="bar-fill h-full bg-[rgb(var(--lamp))]" style={{ width: `${share(c.weight)}%`, opacity: 1 - (i % 4) * 0.2, animationDelay: `${200 + i * 90}ms` }} />)}
               </div>
-              <ul className="stagger mt-5 grid gap-x-8 gap-y-3 sm:grid-cols-2">
+              <ul className=" mt-5 grid gap-x-8 gap-y-3 sm:grid-cols-2">
                 {criteria.map((c, i) => (
                   <li key={c.id} className="flex items-baseline justify-between gap-3 text-sm" style={{ ["--i" as string]: Math.min(i, 8) }}>
-                    <span className="flex min-w-0 items-center gap-2"><span className="h-2 w-2 shrink-0 rounded-full bg-[rgb(var(--coral))]" style={{ opacity: 1 - (i % 4) * 0.2 }} aria-hidden /><span className="truncate">{c.name}{c.source !== "MANUAL" && " ⚙"}</span></span>
-                    <span className="ink-muted whitespace-nowrap font-mono text-xs tabular-nums">×{c.weight} · %{Math.round(share(c.weight))}</span>
+                    <span className="flex min-w-0 items-center gap-2"><span className="h-2 w-2 shrink-0 bg-[rgb(var(--lamp))]" style={{ opacity: 1 - (i % 4) * 0.2 }} aria-hidden /><span className="truncate">{c.name}{c.source !== "MANUAL" && " ⚙"}</span></span>
+                    <span className="ink-muted whitespace-nowrap text-xs tabular-nums">×{c.weight} · %{Math.round(share(c.weight))}</span>
                   </li>
                 ))}
               </ul>
@@ -229,17 +229,17 @@ async function CriteriaTab({ eventId, archived }: { eventId: string; archived: b
         </section>
 
         <section aria-labelledby="kriter-baslik">
-          <div className="sec-head"><span className="sec-no">01</span><h2 id="kriter-baslik">Seçim kriterleri</h2></div>
+          <div className="sec-head"><h2 id="kriter-baslik">Seçim kriterleri</h2></div>
           <p className="-mt-1 mb-5 max-w-3xl text-sm leading-relaxed text-muted">{`Toplam ağırlık: ${total}. Manuel kriterde organizatörlerin bağımsız puan ortalaması (ort−min)/(max−min)×100'e çevrilir; otomatik kriterler (⚙) sistemce 0-100 hesaplanır. Sonuç ağırlıklı ortalamadır.`}</p>
           {criteria.length === 0 ? <EmptyState title="Kriter tanımlı değil" description="Sağdaki formdan ilk kriteri ekleyin." /> : (
-            <div className="stagger grid gap-4">
+            <div className=" grid gap-4">
               {criteria.map((c, i) => (
                 <div key={c.id} className="card overflow-hidden" style={{ ["--i" as string]: Math.min(i, 8) }}>
-                  <div className="h-1 bg-surface-2" aria-hidden><div className="bar-fill h-full bg-[rgb(var(--coral))]" style={{ width: `${share(c.weight)}%` }} /></div>
+                  <div className="h-1 bg-surface-2" aria-hidden><div className="bar-fill h-full bg-[rgb(var(--lamp))]" style={{ width: `${share(c.weight)}%` }} /></div>
                   <div className="grid gap-4 p-4 sm:grid-cols-[auto_1fr] sm:p-5">
                     <div className="flex items-baseline gap-2 sm:block sm:w-16">
-                      <div className="big-num text-[30px] text-[rgb(var(--coral-text))]">%{Math.round(share(c.weight))}</div>
-                      <div className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted sm:mt-1">pay</div>
+                      <div className="big-num text-[41px] text-[rgb(var(--lamp-deep))]">%{Math.round(share(c.weight))}</div>
+                      <div className="text-[13px] text-muted sm:mt-1">pay</div>
                     </div>
                     <div className="min-w-0">
                       <ActionForm action={updateCriterion} className="space-y-3">
@@ -276,7 +276,7 @@ async function CriteriaTab({ eventId, archived }: { eventId: string; archived: b
         <aside className="card p-5 sm:p-6 lg:sticky lg:top-24" aria-labelledby="yeni-kriter-baslik">
           <div className="mb-5 flex items-center gap-3">
             <span className="kit-ico h-10 w-10"><Plus className="h-4 w-4" aria-hidden /></span>
-            <h2 id="yeni-kriter-baslik" className="font-display text-[19px] font-semibold tracking-tight">Yeni kriter</h2>
+            <h2 id="yeni-kriter-baslik" className="font-display text-[37px]">Yeni kriter</h2>
           </div>
           <ActionForm action={createCriterion} resetOnSuccess className="space-y-4">
             <input type="hidden" name="eventId" value={eventId} />

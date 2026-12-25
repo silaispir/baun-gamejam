@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 
 /** Etkinlik görsel teması yardımcıları (sunucu ve istemci tarafından kullanılabilir). */
-export const THEME_FONTS = ["Space Grotesk", "Inter", "Poppins", "Press Start 2P", "Rubik", "Outfit"] as const;
+export const THEME_FONTS = ["Jersey 15", "Space Grotesk", "Inter", "Poppins", "Press Start 2P", "Rubik", "Outfit"] as const;
 export const LAYOUTS = ["hero", "split", "minimal"] as const;
 export const LAYOUT_LABEL: Record<string, string> = { hero: "Geniş kapak (hero)", split: "İki sütun (split)", minimal: "Sade (minimal)" };
 
@@ -10,8 +10,8 @@ export type ThemeData = {
   font: string; layout: string; logoUrl: string | null; coverUrl: string | null; backgroundUrl: string | null;
 };
 export const DEFAULT_THEME: ThemeData = {
-  primaryColor: "#7c3aed", accentColor: "#f59e0b", bgColor: "#0b0b14", textColor: "#f4f4f5",
-  font: "Space Grotesk", layout: "hero", logoUrl: null, coverUrl: null, backgroundUrl: null,
+  primaryColor: "#3a49a8", accentColor: "#d9573f", bgColor: "#e9f3f7", textColor: "#1d2347",
+  font: "Jersey 15", layout: "hero", logoUrl: null, coverUrl: null, backgroundUrl: null,
 };
 
 export const isHex = (s: unknown): s is string => typeof s === "string" && /^#[0-9a-fA-F]{6}$/.test(s);
@@ -47,7 +47,7 @@ export function normalizeTheme(t: Partial<ThemeData> | null | undefined): ThemeD
 export function fontHref(font: string) {
   const f = (THEME_FONTS as readonly string[]).includes(font) ? font : DEFAULT_THEME.font;
   const fam = f.replace(/ /g, "+");
-  return `https://fonts.googleapis.com/css2?family=${fam}${f === "Press Start 2P" ? "" : ":wght@400;500;600;700"}&display=swap`;
+  return `https://fonts.googleapis.com/css2?family=${fam}${f === "Press Start 2P" || f === "Jersey 15" ? "" : ":wght@400;500;600;700"}&display=swap`;
 }
 
 /** Tema renklerini projenin CSS değişkenlerine ("R G B" üçlüsü) çevirir. */
@@ -64,6 +64,6 @@ export function themeStyle(raw: Partial<ThemeData>): CSSProperties {
     "--font-display": family,
     colorScheme: dark ? "dark" : "light",
   };
-  // Gövde metni platform fontunda (Geist) kalır; etkinlik fontu başlıklara uygulanır — okunurluk ve tutarlılık için
+  // Gövde metni platform fontunda kalır; etkinlik fontu başlıklara uygulanır — okunurluk ve tutarlılık için
   return vars as CSSProperties;
 }

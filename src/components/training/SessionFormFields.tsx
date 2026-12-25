@@ -29,11 +29,11 @@ export function SessionFormFields({ eventId, instructors, assistants, session, i
 }
 
 function Checks({ name, opts, checked, empty }: { name: string; opts: Opt[]; checked: Set<string>; empty: string }) {
-  if (!opts.length) return <p className="rounded-xl border border-dashed border-border p-3 text-sm text-muted">{empty}</p>;
+  if (!opts.length) return <p className="border border-dashed border-border p-3 text-sm text-muted">{empty}</p>;
   return (
-    <div className="max-h-44 space-y-1 overflow-y-auto rounded-xl border border-border bg-surface-2/40 p-2">
+    <div className="max-h-44 space-y-1 overflow-y-auto border border-border bg-surface-2/40 p-2">
       {opts.map((o) => (
-        <label key={o.id} className="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-sm hover:bg-surface-2">
+        <label key={o.id} className="flex cursor-pointer items-center gap-2 px-2 py-1.5 text-sm hover:bg-surface-2">
           <input type="checkbox" name={name} value={o.id} defaultChecked={checked.has(o.id)} className="h-4 w-4 accent-[rgb(var(--brand))]" /> {o.name}
         </label>
       ))}

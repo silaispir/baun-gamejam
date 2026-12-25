@@ -8,8 +8,8 @@ export function ColorField({ name, defaultValue = "", id, disabled }: { name: st
   return (
     <div className="flex items-center gap-2">
       <input type="color" aria-label="Renk seç" disabled={disabled} value={valid ? v.toLowerCase() : "#2540c8"} onChange={(e) => setV(e.target.value)}
-        className="h-10 w-12 shrink-0 cursor-pointer rounded-lg border border-border bg-surface-2 p-1 disabled:opacity-60" />
-      <input id={id} name={name} type="text" className="input font-mono" placeholder="#RRGGBB" maxLength={7} disabled={disabled} value={v}
+        className="h-10 w-12 shrink-0 cursor-pointer border border-border bg-surface-2 p-1 disabled:opacity-60" />
+      <input id={id} name={name} type="text" className="input" placeholder="#RRGGBB" maxLength={7} disabled={disabled} value={v}
         onChange={(e) => setV(e.target.value.trim())} pattern={v === "" ? undefined : "#[0-9a-fA-F]{6}"} title="#RRGGBB biçiminde (ör. #2540c8)" />
     </div>
   );

@@ -60,33 +60,33 @@ export default async function ArchiveEventPage({ params }: { params: Promise<{ s
       <div className="mx-auto max-w-5xl space-y-20 px-4 py-16 sm:px-6">
         <section>
           <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            {stats.map((s) => <div key={s.l} className="card p-4 text-center"><dt className="text-xs text-muted">{s.l}</dt><dd className="font-display text-3xl font-semibold">{s.v}</dd></div>)}
+            {stats.map((s) => <div key={s.l} className="card p-4 text-center"><dt className="text-xs text-muted">{s.l}</dt><dd className="font-display text-[41px]">{s.v}</dd></div>)}
           </dl>
         </section>
 
         <section>
-          <SectionTitle eyebrow="Hakkında" title="Etkinlik" />
+          <SectionTitle title="Etkinlik" />
           <p className="whitespace-pre-line leading-relaxed">{event.description}</p>
           <div className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted">
             <span>Konum: <b className="text-fg">{event.location}</b></span>
             <span>Game Jam: <b className="text-fg">{fmtDate(event.jamStart)} – {fmtDate(event.jamEnd)}</b></span>
             <ContactLine contact={event.contact} />
           </div>
-          {event.jamTheme && <div className="card mt-6 p-5"><div className="text-xs font-semibold uppercase tracking-wider text-brand">Yarışma teması</div><p className="mt-1 font-display text-2xl font-semibold">{event.jamTheme}</p></div>}
+          {event.jamTheme && <div className="card mt-6 p-5"><div className="text-[13px] font-semibold r text-brand">Yarışma teması</div><p className="mt-1 font-display text-[33px]">{event.jamTheme}</p></div>}
         </section>
 
         <section>
-          <SectionTitle eyebrow="Takvim" title="Etkinlik süreci" />
+          <SectionTitle title="Etkinlik süreci" />
           <Timeline e={event} />
         </section>
 
         {winners.length > 0 && (
           <section>
-            <SectionTitle eyebrow="Ödüller" title="Kazananlar" />
+            <SectionTitle title="Kazananlar" />
             <ul className="grid gap-3 sm:grid-cols-2">
               {winners.map((a) => (
                 <li key={a.id} className="card flex items-center gap-4 p-4">
-                  <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-accent/15 text-accent"><AwardIcon className="h-6 w-6" aria-hidden /></span>
+                  <span className="grid h-12 w-12 shrink-0 place-items-center bg-accent/15 text-accent"><AwardIcon className="h-6 w-6" aria-hidden /></span>
                   <div className="min-w-0">
                     <div className="text-xs text-muted">{a.name}</div>
                     <div className="truncate font-semibold">{a.game!.published ? <Link href={`/oyun/${a.game!.slug}`} className="hover:text-brand">{a.game!.title}</Link> : a.game!.title}</div>
@@ -99,7 +99,7 @@ export default async function ArchiveEventPage({ params }: { params: Promise<{ s
         )}
 
         <section>
-          <SectionTitle eyebrow="Oyunlar" title="Yayınlanan oyunlar" />
+          <SectionTitle title="Yayınlanan oyunlar" />
           {games.length === 0 ? <EmptyState icon={<Gamepad2 className="h-5 w-5" />} title="Yayınlanmış oyun yok" /> : (
             <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {games.map((g) => (
@@ -112,7 +112,7 @@ export default async function ArchiveEventPage({ params }: { params: Promise<{ s
         </section>
 
         <section>
-          <SectionTitle eyebrow="Takımlar" title="Takımlar ve üyeler" />
+          <SectionTitle title="Takımlar ve üyeler" />
           {teams.length === 0 ? <EmptyState icon={<Users className="h-5 w-5" />} title="Takım kaydı yok" /> : (
             <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {teams.map((t) => (
@@ -129,7 +129,7 @@ export default async function ArchiveEventPage({ params }: { params: Promise<{ s
 
         {sessions.length > 0 && (
           <section>
-            <SectionTitle eyebrow="Eğitim" title="Eğitim programı" />
+            <SectionTitle title="Eğitim programı" />
             <ul className="card divide-y divide-border">
               {sessions.map((s) => <li key={s.id} className="flex items-center gap-3 px-5 py-3 text-sm"><FileText className="h-4 w-4 text-brand" aria-hidden /><span className="font-medium">{s.title}</span><span className="ml-auto text-muted">{fmtDateTime(s.startsAt)}</span></li>)}
             </ul>
@@ -137,7 +137,7 @@ export default async function ArchiveEventPage({ params }: { params: Promise<{ s
         )}
 
         <section className="space-y-8">
-          <SectionTitle eyebrow="Ekip" title="Organizatörler, eğitmenler ve jüri" />
+          <SectionTitle title="Organizatörler, eğitmenler ve jüri" />
           {vis.showOrganizers && <PeopleGroup title="Organizatörler" names={people.organizers} />}
           {vis.showInstructors && <PeopleGroup title="Eğitmenler" names={people.instructors} />}
           {vis.showInstructors && <PeopleGroup title="Yardımcı eğitmenler" names={people.assistants} />}
@@ -145,12 +145,12 @@ export default async function ArchiveEventPage({ params }: { params: Promise<{ s
         </section>
 
         {vis.showSponsors && sponsors.length > 0 && (
-          <section><SectionTitle eyebrow="Destekçiler" title="Sponsorlar" /><SponsorGroups groups={sponsors} /></section>
+          <section><SectionTitle title="Sponsorlar" /><SponsorGroups groups={sponsors} /></section>
         )}
 
         {media.length > 0 && (
           <section>
-            <SectionTitle eyebrow="Galeri" title="Etkinlikten kareler" />
+            <SectionTitle title="Etkinlikten kareler" />
             <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
               {media.map((m) => {
                 const src = mediaSrc(m);

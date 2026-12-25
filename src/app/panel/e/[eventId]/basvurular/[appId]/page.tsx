@@ -17,10 +17,10 @@ import { FIXED_KEYS, parseExtra } from "@/components/applications/shared";
 export const metadata = { title: "Başvuru detayı" };
 export const dynamic = "force-dynamic";
 
-function Sec({ no, title, description, children }: { no: string; title: string; description?: string; children: React.ReactNode }) {
+function Sec({ title, description, children }: { title: string; description?: string; children: React.ReactNode }) {
   return (
     <section>
-      <div className="sec-head"><span className="sec-no">{no}</span><h2>{title}</h2></div>
+      <div className="sec-head"><h2>{title}</h2></div>
       {description && <p className="-mt-1 mb-4 text-sm text-muted">{description}</p>}
       {children}
     </section>
@@ -78,19 +78,19 @@ export default async function ApplicationDetail({ params }: { params: Promise<{ 
         <section className="ink-panel p-6">
           <Link href={base} className="ink-muted text-sm transition-colors hover:text-white">← Başvurular</Link>
           <div className="mt-6 flex items-center gap-4">
-            <span className="pop-in shrink-0 rounded-full ring-2 ring-white/20 ring-offset-2 ring-offset-[rgb(var(--mark-ink))]"><Avatar name={app.fullName} size={56} /></span>
+            <span className="pop-in shrink-0 ring-2 ring-white/20 ring-offset-2 ring-offset-[rgb(var(--night))]"><Avatar name={app.fullName} size={56} /></span>
             <div className="min-w-0">
-              <p className="ink-muted font-mono text-[10.5px] uppercase tracking-[0.14em]">{CATEGORY_LABEL[app.category]} · {app.classYear}. sınıf</p>
-              <h1 className="mt-1 break-words font-display text-[26px] font-semibold leading-[1.08] tracking-[-0.025em]">{app.fullName}</h1>
+              <p className="ink-muted text-[13px]">{CATEGORY_LABEL[app.category]} · {app.classYear}. sınıf</p>
+              <h1 className="mt-1 break-words font-display text-[46px] leading-[1.08]">{app.fullName}</h1>
             </div>
           </div>
           <div className="mt-8">
-            <p className="ink-muted font-mono text-[10.5px] uppercase tracking-[0.14em]">Hesaplanan puan</p>
-            <p className="big-num pop-in mt-2 text-[68px] text-[rgb(var(--coral))]">{app.computedScore == null ? "—" : app.computedScore.toFixed(1)}</p>
+            <p className="ink-muted text-[13px]">Hesaplanan puan</p>
+            <p className="big-num pop-in mt-2 text-[88px] text-[rgb(var(--lamp))]">{app.computedScore == null ? "—" : app.computedScore.toFixed(1)}</p>
           </div>
           <dl className="mt-6 grid grid-cols-2 gap-4">
-            <div className="ink-stat"><dd className="big-num text-[26px]">{app.gpa.toFixed(2)}</dd><dt className="ink-muted mt-1 font-mono text-[10px] uppercase tracking-[0.14em]">GNO</dt></div>
-            <div className="ink-stat"><dd className="big-num text-[26px]">{app.notes.length}</dd><dt className="ink-muted mt-1 font-mono text-[10px] uppercase tracking-[0.14em]">Not</dt></div>
+            <div className="ink-stat"><dd className="big-num text-[35px]">{app.gpa.toFixed(2)}</dd><dt className="ink-muted mt-1 text-[13px]">GNO</dt></div>
+            <div className="ink-stat"><dd className="big-num text-[35px]">{app.notes.length}</dd><dt className="ink-muted mt-1 text-[13px]">Not</dt></div>
           </dl>
         </section>
         <div className="card space-y-4 p-5">
@@ -109,46 +109,46 @@ export default async function ApplicationDetail({ params }: { params: Promise<{ 
 
       {/* Dosya */}
       <div className="min-w-0 space-y-10">
-        <Sec no="01" title="Başvuru bilgileri">
+        <Sec title="Başvuru bilgileri">
           <div className="card p-5 sm:p-6">
-            <dl className="stagger grid gap-x-6 gap-y-5 text-sm sm:grid-cols-2 xl:grid-cols-3">
-              {rows.map(([k, v], i) => <div key={k} className="border-l-2 border-fg/10 pl-3" style={{ ["--i" as string]: Math.min(i, 8) }}><dt className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-muted">{k}</dt><dd className="mt-0.5 break-words font-medium">{v}</dd></div>)}
+            <dl className=" grid gap-x-6 gap-y-5 text-sm sm:grid-cols-2 xl:grid-cols-3">
+              {rows.map(([k, v], i) => <div key={k} className="border-l-2 border-fg/10 pl-3" style={{ ["--i" as string]: Math.min(i, 8) }}><dt className="text-[13px] text-muted">{k}</dt><dd className="mt-0.5 break-words font-medium">{v}</dd></div>)}
             </dl>
-            {app.manualReason && <p className="mt-5 rounded-2xl border border-dashed border-fg/15 bg-surface-2/60 p-4 text-sm"><span className="text-xs text-muted">Karar gerekçesi: </span>{app.manualReason}</p>}
+            {app.manualReason && <p className="mt-5 border border-dashed border-fg/15 bg-surface-2/60 p-4 text-sm"><span className="text-xs text-muted">Karar gerekçesi: </span>{app.manualReason}</p>}
           </div>
         </Sec>
 
-        <Sec no="02" title="Profil ve motivasyon">
+        <Sec title="Profil ve motivasyon">
           <div className="card divide-y divide-border text-sm">
             {([["Deneyim", app.experience], ["Bilinen teknoloji / araçlar", app.tools], ["Motivasyon", app.motivation]] as const).map(([k, v]) => (
-              <div key={k} className="grid gap-1 p-5 sm:grid-cols-[180px_1fr] sm:gap-6"><div className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-muted sm:pt-0.5">{k}</div><p className="whitespace-pre-wrap break-words leading-relaxed">{v || <span className="text-muted">Belirtilmemiş</span>}</p></div>
+              <div key={k} className="grid gap-1 p-5 sm:grid-cols-[180px_1fr] sm:gap-6"><div className="text-[13px] text-muted sm:pt-0.5">{k}</div><p className="whitespace-pre-wrap break-words leading-relaxed">{v || <span className="text-muted">Belirtilmemiş</span>}</p></div>
             ))}
             <div className="grid gap-1 p-5 sm:grid-cols-[180px_1fr] sm:gap-6">
-              <div className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-muted sm:pt-0.5">Portfolyo</div>
+              <div className="text-[13px] text-muted sm:pt-0.5">Portfolyo</div>
               <div>{app.portfolio ? <a href={app.portfolio} target="_blank" rel="noopener noreferrer" className="link inline-flex items-center gap-1 break-all">{app.portfolio} <ExternalLink className="h-3 w-3 shrink-0" /></a> : <span className="text-muted">Belirtilmemiş</span>}</div>
             </div>
-            {extraRows.map((r) => <div key={r.label} className="grid gap-1 p-5 sm:grid-cols-[180px_1fr] sm:gap-6"><div className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-muted sm:pt-0.5">{r.label}</div><p className="whitespace-pre-wrap break-words leading-relaxed">{r.value}</p></div>)}
+            {extraRows.map((r) => <div key={r.label} className="grid gap-1 p-5 sm:grid-cols-[180px_1fr] sm:gap-6"><div className="text-[13px] text-muted sm:pt-0.5">{r.label}</div><p className="whitespace-pre-wrap break-words leading-relaxed">{r.value}</p></div>)}
           </div>
         </Sec>
 
-        <Sec no="03" title="Transkript analizi" description={tr ? `${tr.courses.length} ders satırı · ${tr.credits ?? "?"} kredi başarılmış · belge tarihi ${tr.issuedAt ?? "—"}` : undefined}>
+        <Sec title="Transkript analizi" description={tr ? `${tr.courses.length} ders satırı · ${tr.credits ?? "?"} kredi başarılmış · belge tarihi ${tr.issuedAt ?? "—"}` : undefined}>
           <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_320px]">
             <div className="card p-5 text-sm sm:p-6">
-              <div className="mb-4 flex items-center gap-3"><span className="kit-ico h-9 w-9"><GraduationCap className="h-4 w-4" aria-hidden /></span><h3 className="font-display text-[16.5px] font-semibold tracking-tight">Dersler ve ortalamalar</h3></div>
+              <div className="mb-4 flex items-center gap-3"><span className="kit-ico h-9 w-9"><GraduationCap className="h-4 w-4" aria-hidden /></span><h3 className="font-sans text-[16.5px] font-semibold">Dersler ve ortalamalar</h3></div>
               {!tr || !prog ? <p className="text-muted">Bu başvuruda ayrıştırılmış transkript verisi yok (eski başvuru veya manuel giriş). PDF&apos;i açarak inceleyin.</p> : (
                 <div className="space-y-5">
-                  <div className="stagger grid grid-cols-1 gap-2.5 min-[420px]:grid-cols-3">
-                    <div className="rounded-2xl border border-fg/10 bg-surface-2/40 p-3.5"><div className="eyebrow !text-[10px]">GNO</div><div className="big-num mt-2 text-[26px]">{tr.gpa.toFixed(2)}</div></div>
-                    <div className="rounded-2xl border border-fg/10 bg-surface-2/40 p-3.5" style={{ ["--i" as string]: 1 }}><div className="eyebrow !text-[10px]">Programlama</div><div className="big-num mt-2 text-[26px]">{prog.avg?.toFixed(2) ?? "—"} <span className="text-sm font-medium tracking-normal text-[rgb(var(--coral-text))]">({prog.score.toFixed(0)}/100)</span></div></div>
-                    <div className="rounded-2xl border border-fg/10 bg-surface-2/40 p-3.5" style={{ ["--i" as string]: 2 }}><div className="eyebrow !text-[10px]" title="Programlama derslerinde kalınan deneme sayısı">Kalınan deneme</div><div className="big-num mt-2 text-[26px]">{prog.failedAttempts}</div></div>
+                  <div className=" grid grid-cols-1 gap-2.5 min-[420px]:grid-cols-3">
+                    <div className="border border-fg/10 bg-surface-2/40 p-3.5"><div className="eyebrow text-[13px]">GNO</div><div className="big-num mt-2 text-[35px]">{tr.gpa.toFixed(2)}</div></div>
+                    <div className="border border-fg/10 bg-surface-2/40 p-3.5"><div className="eyebrow text-[13px]">Programlama</div><div className="big-num mt-2 text-[35px]">{prog.avg?.toFixed(2) ?? "—"} <span className="text-sm font-medium text-[rgb(var(--lamp-deep))]">({prog.score.toFixed(0)}/100)</span></div></div>
+                    <div className="border border-fg/10 bg-surface-2/40 p-3.5"><div className="eyebrow text-[13px]" title="Programlama derslerinde kalınan deneme sayısı">Kalınan deneme</div><div className="big-num mt-2 text-[35px]">{prog.failedAttempts}</div></div>
                   </div>
                   {prog.courses.length > 0 ? (
                     <div>
                       <div className="mb-2 text-xs font-medium text-muted">Programlama dersleri (son denemeler, AKTS ağırlıklı)</div>
                       <div className="flex flex-wrap gap-1.5">
                         {prog.courses.map((c) => (
-                          <span key={c.code} className="inline-flex items-center gap-1.5 rounded-full border border-fg/15 bg-surface px-2.5 py-1 text-xs">
-                            <span className="font-mono text-[10.5px] text-muted">{c.code}</span> {c.name}
+                          <span key={c.code} className="inline-flex items-center gap-1.5 border border-fg/15 bg-surface px-2.5 py-1 text-xs">
+                            <span className="text-[13px] text-muted">{c.code}</span> {c.name}
                             <strong className={["AA", "BA"].includes(c.grade) ? "text-success" : ["DD", "DC", "FD", "FF"].includes(c.grade) ? "text-danger" : ""}>{c.grade}</strong>
                           </span>
                         ))}
@@ -156,13 +156,13 @@ export default async function ApplicationDetail({ params }: { params: Promise<{ 
                     </div>
                   ) : <p className="text-muted">Transkriptte programlama ile ilgili ders bulunamadı.</p>}
                   <details className="group">
-                    <summary className="cursor-pointer text-xs font-medium text-[rgb(var(--coral-text))]">Tüm dersler ({tr.courses.length})</summary>
-                    <div className="mt-2 max-h-80 overflow-auto rounded-xl border border-border">
+                    <summary className="cursor-pointer text-xs font-medium text-[rgb(var(--lamp-deep))]">Tüm dersler ({tr.courses.length})</summary>
+                    <div className="mt-2 max-h-80 overflow-auto border border-border">
                       <table className="w-full text-xs">
                         <thead className="sticky top-0 bg-surface"><tr className="text-left text-muted"><th className="px-2 py-1.5">Dönem</th><th className="px-2 py-1.5">Kod</th><th className="px-2 py-1.5">Ders</th><th className="px-2 py-1.5">AKTS</th><th className="px-2 py-1.5">Not</th></tr></thead>
                         <tbody>
                           {tr.courses.map((c, i) => (
-                            <tr key={i} className={`border-t border-border ${isProgrammingCourse(c) ? "bg-[rgb(var(--coral)/0.08)]" : ""}`}>
+                            <tr key={i} className={`border-t border-border ${isProgrammingCourse(c) ? "bg-[rgb(var(--lamp)/0.08)]" : ""}`}>
                               <td className="px-2 py-1 text-muted">{c.term}</td><td className="px-2 py-1">{c.code}</td><td className="px-2 py-1">{c.name}{c.status === "S" ? <span className="text-muted"> (seçmeli)</span> : null}</td>
                               <td className="px-2 py-1 tabular-nums">{c.ects}</td><td className={`px-2 py-1 font-semibold ${c.passed ? "" : "text-danger"}`}>{c.grade}</td>
                             </tr>
@@ -177,16 +177,16 @@ export default async function ApplicationDetail({ params }: { params: Promise<{ 
             </div>
 
             <div className="card space-y-3 p-5 text-sm">
-              <div className="mb-1 flex items-center gap-3"><span className="kit-ico h-9 w-9"><FileText className="h-4 w-4" aria-hidden /></span><h3 className="font-display text-[16.5px] font-semibold tracking-tight">Transkript ve doğrulama</h3></div>
+              <div className="mb-1 flex items-center gap-3"><span className="kit-ico h-9 w-9"><FileText className="h-4 w-4" aria-hidden /></span><h3 className="font-sans text-[16.5px] font-semibold">Transkript ve doğrulama</h3></div>
               {transcript ? (
                 <a href={fileUrl(transcript.id)} target="_blank" rel="noopener noreferrer" className="btn-secondary w-full"><FileText className="h-4 w-4" /> Transkripti aç ({(transcript.size / 1024 / 1024).toFixed(2)} MB)</a>
               ) : <p className="text-muted">Transkript dosyası yok (saklama süresi dolduğu için silinmiş olabilir).</p>}
               {tr && (
-                <dl className="grid grid-cols-2 gap-x-3 gap-y-2 rounded-2xl border border-fg/10 p-3 text-xs">
+                <dl className="grid grid-cols-2 gap-x-3 gap-y-2 border border-fg/10 p-3 text-xs">
                   <div><dt className="text-muted">Öğrenim durumu</dt><dd className="font-medium">{tr.statusText}</dd></div>
                   <div><dt className="text-muted">Sınıf / dönem</dt><dd className="font-medium">{tr.classYear}. sınıf{tr.semester ? ` / ${tr.semester}` : ""}</dd></div>
                   <div className="col-span-2"><dt className="text-muted">Program</dt><dd className="font-medium">{tr.faculty} — {tr.program}</dd></div>
-                  <div className="col-span-2"><dt className="text-muted">Barkod (e-Devlet doğrulama)</dt><dd className="break-all font-mono font-medium">{tr.barcode ?? "—"}</dd></div>
+                  <div className="col-span-2"><dt className="text-muted">Barkod (e-Devlet doğrulama)</dt><dd className="break-all font-medium">{tr.barcode ?? "—"}</dd></div>
                 </dl>
               )}
               {trAge !== null && trAge > 90 && <p className="flex items-start gap-2 alert alert-warning text-xs text-warning"><TriangleAlert className="mt-0.5 h-4 w-4 shrink-0" /> Belge {trAge} gün önce düzenlenmiş; güncel olmayabilir.</p>}
@@ -203,7 +203,7 @@ export default async function ApplicationDetail({ params }: { params: Promise<{ 
           </div>
         </Sec>
 
-        <Sec no="04" title="GitHub özeti">
+        <Sec title="GitHub özeti">
           <div className="card p-5 text-sm sm:p-6">
             {!app.github ? <p className="flex items-center gap-3 text-muted"><span className="kit-ico h-9 w-9"><Github className="h-4 w-4" aria-hidden /></span>Aday GitHub profili belirtmemiş.</p> : (
               <>
@@ -217,10 +217,10 @@ export default async function ApplicationDetail({ params }: { params: Promise<{ 
                 {gh.summary && (
                   <div className="mt-5 grid gap-5 lg:grid-cols-[1fr_260px]">
                     <div className="space-y-4">
-                      <div className="stagger grid grid-cols-3 gap-2.5">
-                        <div className="rounded-2xl bg-surface-2 p-3.5"><div className="big-num text-[26px]">{gh.summary.publicRepos}</div><div className="mt-1.5 text-xs text-muted">Herkese açık repo</div></div>
-                        <div className="rounded-2xl bg-surface-2 p-3.5" style={{ ["--i" as string]: 1 }}><div className="big-num text-[26px]">{gh.summary.followers}</div><div className="mt-1.5 text-xs text-muted">Takipçi</div></div>
-                        <div className="rounded-2xl bg-surface-2 p-3.5" style={{ ["--i" as string]: 2 }}><div className="pt-1.5 text-sm font-bold">{gh.summary.lastActivity ? fmtDate(gh.summary.lastActivity) : "—"}</div><div className="mt-1.5 text-xs text-muted">Son aktivite</div></div>
+                      <div className=" grid grid-cols-3 gap-2.5">
+                        <div className="bg-surface-2 p-3.5"><div className="big-num text-[35px]">{gh.summary.publicRepos}</div><div className="mt-1.5 text-xs text-muted">Herkese açık repo</div></div>
+                        <div className="bg-surface-2 p-3.5"><div className="big-num text-[35px]">{gh.summary.followers}</div><div className="mt-1.5 text-xs text-muted">Takipçi</div></div>
+                        <div className="bg-surface-2 p-3.5"><div className="pt-1.5 text-sm font-bold">{gh.summary.lastActivity ? fmtDate(gh.summary.lastActivity) : "—"}</div><div className="mt-1.5 text-xs text-muted">Son aktivite</div></div>
                       </div>
                       <div>
                         <div className="mb-1.5 text-xs text-muted">En çok kullanılan diller</div>
@@ -229,14 +229,14 @@ export default async function ApplicationDetail({ params }: { params: Promise<{ 
                       <p className="text-xs text-muted">Veri zamanı: {fmtDateTime(gh.summary.fetchedAt)}</p>
                     </div>
                     {ghBreak && (
-                      <div className="rounded-2xl border border-[rgb(var(--coral)/0.35)] bg-[rgb(var(--coral)/0.07)] p-4">
+                      <div className="border border-[rgb(var(--lamp)/0.35)] bg-[rgb(var(--lamp)/0.07)] p-4">
                         <div className="font-medium">Otomatik GitHub puanı</div>
-                        <strong className="big-num mt-2 block text-[34px] text-[rgb(var(--coral-text))]">{ghBreak.total.toFixed(0)} / 100</strong>
+                        <strong className="big-num mt-2 block text-[44px] text-[rgb(var(--lamp-deep))]">{ghBreak.total.toFixed(0)} / 100</strong>
                         <ul className="mt-3 space-y-2 text-xs text-muted">
                           {([["Depo", ghBreak.repos, 35], ["Aktivite", ghBreak.activity, 30], ["Dil çeşitliliği", ghBreak.languages, 20], ["Takipçi", ghBreak.followers, 15]] as const).map(([l, v, m], i) => (
                             <li key={l}>
                               <span className="flex justify-between"><span>{l}: {v}/{m}</span></span>
-                              <span className="mt-1 block h-1 overflow-hidden rounded-full bg-fg/10" aria-hidden><span className="bar-fill block h-full rounded-full bg-[rgb(var(--coral))]" style={{ width: `${Math.max(0, Math.min(100, (v / m) * 100))}%`, animationDelay: `${200 + i * 80}ms` }} /></span>
+                              <span className="mt-1 block h-1 overflow-hidden bg-fg/10" aria-hidden><span className="bar-fill block h-full bg-[rgb(var(--lamp))]" style={{ width: `${Math.max(0, Math.min(100, (v / m) * 100))}%`, animationDelay: `${200 + i * 80}ms` }} /></span>
                             </li>
                           ))}
                         </ul>
@@ -251,7 +251,7 @@ export default async function ApplicationDetail({ params }: { params: Promise<{ 
         </Sec>
 
         <div className="grid items-start gap-8 xl:grid-cols-2">
-          <Sec no="05" title="Bağımsız puanlama" description="Puanınızı kendi başınıza verin. Diğer organizatörlerin ortalaması, kendi puanınızı verdikten sonra görünür.">
+          <Sec title="Bağımsız puanlama" description="Puanınızı kendi başınıza verin. Diğer organizatörlerin ortalaması, kendi puanınızı verdikten sonra görünür.">
             {criteria.length === 0 ? (
               <EmptyState title="Değerlendirme kriteri yok" description="Seçim ve kabul sayfasından kriter ekleyin." action={<Link href={`/panel/e/${eventId}/secim?tab=kriterler`} className="btn-secondary btn-sm">Kriterler</Link>} />
             ) : (
@@ -262,12 +262,12 @@ export default async function ApplicationDetail({ params }: { params: Promise<{ 
                   {criteria.filter((c) => c.source !== "MANUAL").map((c) => {
                     const v = autoCriterionValue(c.source, { gpa: app.gpa, transcriptData: app.transcriptData, githubSummary: gh?.summary ? JSON.stringify(gh.summary) : app.githubSummary });
                     return (
-                      <div key={c.id} className="rounded-2xl border border-fg/10 bg-surface-2/50 px-3.5 py-3 text-sm">
+                      <div key={c.id} className="border border-fg/10 bg-surface-2/50 px-3.5 py-3 text-sm">
                         <div className="flex items-center justify-between gap-3">
                           <span>{c.name} <span className="text-xs text-muted">({SOURCE_LABEL[c.source]}, ağırlık {c.weight})</span></span>
-                          <strong className="whitespace-nowrap font-mono tabular-nums">{v === null ? "—" : `${v.toFixed(0)} / 100`}</strong>
+                          <strong className="whitespace-nowrap tabular-nums">{v === null ? "—" : `${v.toFixed(0)} / 100`}</strong>
                         </div>
-                        <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-fg/10" aria-hidden><div className="bar-fill h-full rounded-full bg-[rgb(var(--coral))]" style={{ width: `${v === null ? 0 : Math.max(0, Math.min(100, v))}%` }} /></div>
+                        <div className="mt-2 h-1.5 overflow-hidden bg-fg/10" aria-hidden><div className="bar-fill h-full bg-[rgb(var(--lamp))]" style={{ width: `${v === null ? 0 : Math.max(0, Math.min(100, v))}%` }} /></div>
                       </div>
                     );
                   })}
@@ -287,7 +287,7 @@ export default async function ApplicationDetail({ params }: { params: Promise<{ 
             )}
           </Sec>
 
-          <Sec no="06" title="Özel notlar" description="Yalnızca organizatörler görür.">
+          <Sec title="Özel notlar" description="Yalnızca organizatörler görür.">
             <div className="space-y-5">
               {!archived && (
                 <ActionForm action={addApplicationNote} resetOnSuccess className="card space-y-2 p-4">
@@ -301,8 +301,8 @@ export default async function ApplicationDetail({ params }: { params: Promise<{ 
                 <ol className="tl">
                   {app.notes.map((n, i) => (
                     <li key={n.id} data-on={i === 0 ? "" : undefined} style={{ ["--i" as string]: Math.min(i, 8) }} className="text-sm">
-                      <p className="font-mono text-[10.5px] uppercase tracking-[0.1em] text-muted">{authorName.get(n.authorId) ?? "Organizatör"} · {fmtDateTime(n.createdAt)}</p>
-                      <p className="mt-1.5 whitespace-pre-wrap break-words rounded-2xl bg-surface p-3.5 shadow-[0_0_0_1px_rgb(var(--fg)/0.08)]">{n.body}</p>
+                      <p className="text-[13px] text-muted">{authorName.get(n.authorId) ?? "Organizatör"} · {fmtDateTime(n.createdAt)}</p>
+                      <p className="mt-1.5 whitespace-pre-wrap break-words bg-surface p-3.5">{n.body}</p>
                     </li>
                   ))}
                 </ol>
@@ -311,9 +311,9 @@ export default async function ApplicationDetail({ params }: { params: Promise<{ 
           </Sec>
         </div>
 
-        <Sec no="07" title="Önceki başvurular" description="Aynı öğrenci numarasıyla yapılmış diğer başvurular.">
+        <Sec title="Önceki başvurular" description="Aynı öğrenci numarasıyla yapılmış diğer başvurular.">
           {history.length === 0 ? <p className="card p-5 text-sm text-muted">Önceki başvuru bulunmuyor.</p> : (
-            <ul className="stagger grid gap-2.5 text-sm sm:grid-cols-2">
+            <ul className=" grid gap-2.5 text-sm sm:grid-cols-2">
               {history.map((h, i) => (
                 <li key={h.id} className="tile flex flex-wrap items-center justify-between gap-2" style={{ ["--i" as string]: Math.min(i, 8) }}>
                   <span>{h.event.name} <span className="text-muted">({h.event.year}) · {CATEGORY_LABEL[h.category]}</span></span>

@@ -17,7 +17,7 @@ function Shell({ tone, icon, title, children }: { tone: "ok" | "bad" | "warn"; i
     <div className="mx-auto max-w-lg px-4 py-16">
       <Card>
         <CardBody className="text-center">
-          <div className={`mx-auto mb-4 grid h-16 w-16 place-items-center rounded-xl ${c}`}>{icon}</div>
+          <div className={`mx-auto mb-4 grid h-16 w-16 place-items-center ${c}`}>{icon}</div>
           <h1 className={`text-xl font-semibold sm:text-2xl ${tone === "ok" ? "text-success" : tone === "bad" ? "text-danger" : ""}`}>{title}</h1>
           {children}
           <div className="mt-6"><Link href="/dogrula" className="link text-sm">Başka bir belgeyi doğrula</Link></div>
@@ -51,7 +51,7 @@ export default async function Page({ params }: { params: Promise<{ code: string 
   const rows: [string, string][] = [["Ad Soyad", cert.user.name], ["Belge türü", CERT_TYPE_LABEL[cert.type] ?? cert.type], ...(cert.type === "AWARD" ? [["Ödül", cert.title] as [string, string]] : []), ["Etkinlik", `${cert.event.name} (${cert.event.year})`], ["Düzenlenme tarihi", fmtDate(cert.issuedAt)]];
   return (
     <Shell tone="ok" icon={<CheckCircle2 className="h-8 w-8" />} title="Belge geçerli">
-      <dl className="mt-5 divide-y divide-border rounded-xl border border-border text-left text-sm">
+      <dl className="mt-5 divide-y divide-border border border-border text-left text-sm">
         {rows.map(([k, v]) => <div key={k} className="flex justify-between gap-4 px-4 py-2.5"><dt className="text-muted">{k}</dt><dd className="text-right font-medium">{v}</dd></div>)}
       </dl>
     </Shell>
